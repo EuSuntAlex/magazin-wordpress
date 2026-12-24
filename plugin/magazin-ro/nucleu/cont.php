@@ -23,12 +23,21 @@ add_action( 'woocommerce_email_header', fn( $t, $e = null ) => mro_comanda_din_e
 /** Comanda a plecat cu un curier: are AWB, scris de mana sau facut din pluginul curierului. */
 function mro_expediata( ?WC_Order $o ): bool { return $o && function_exists( 'mro_awb_html' ) && mro_activ( 'awb' ) && '' !== mro_awb_html( $o ); }
 
+/**
+ * Ce spune emailul. „Finalizată” nu inseamna mereu „pe drum”: poate fi un card cadou, o ridicare personala sau un colet deja livrat.
+ * O comanda care a trecut prin „Expediată” a ajuns; una finalizata direct, cu AWB, abia pleaca; in rest, doar s-a incheiat.
+ */
+function mro_fel_email( ?WC_Order $o ): string {
+	if ( $o && $o->has_status( 'expediata' ) ) { return 'plecat'; }
+	return $o && $o->get_meta( '_mro_plecata' ) ? 'ajuns' : ( mro_expediata( $o ) ? 'plecat' : 'gata' );
+}
+
 // Un subiect scris de tine in WooCommerce > Setari > Emailuri ramane cum l-ai scris.
-// „Finalizată” nu inseamna mereu „pe drum”: poate fi un card cadou, o ridicare personala sau o comanda deja livrata. Emailul spune ca a plecat doar cand are AWB.
-foreach ( array( 'subject' => array( 'Comanda %s a plecat', 'Comanda %s e finalizată' ), 'heading' => array( 'Comanda ta a plecat', 'Comanda ta e finalizată' ) ) as $k => $x ) {
-	add_filter( "woocommerce_email_{$k}_customer_completed_order", fn( $t, $o, $e = null ) => $o instanceof WC_Order && $e instanceof WC_Email && in_array( (string) $e->get_option( $k ), array( '', $e->{"get_default_$k"}() ), true ) ? sprintf( $x[ mro_expediata( $o ) ? 0 : 1 ], $o->get_order_number() ) : $t, 10, 3 );
+foreach ( array( 'subject' => array( 'plecat' => 'Comanda %s a plecat', 'ajuns' => 'Comanda %s a ajuns', 'gata' => 'Comanda %s e finalizată' ), 'heading' => array( 'plecat' => 'Comanda ta a plecat', 'ajuns' => 'Comanda ta a ajuns', 'gata' => 'Comanda ta e finalizată' ) ) as $k => $x ) {
+	add_filter( "woocommerce_email_{$k}_customer_completed_order", fn( $t, $o, $e = null ) => $o instanceof WC_Order && $e instanceof WC_Email && in_array( (string) $e->get_option( $k ), array( '', $e->{"get_default_$k"}() ), true ) ? sprintf( $x[ mro_fel_email( $o ) ], $o->get_order_number() ) : $t, 10, 3 );
 }
 add_filter( 'gettext_woocommerce', function ( $t, $o ) {
 	if ( 'We have finished processing your order.' !== $o ) { return $t; }
-	return mro_expediata( mro_comanda_din_email() ) ? 'Am predat coletul curierului. Îl urmărești cu linkul de mai jos.' : 'Comanda ta e finalizată. Îți mulțumim!';
+	$c = mro_comanda_din_email(); $f = mro_fel_email( $c );
+	return 'ajuns' === $f ? 'Coletul a fost livrat. Îți mulțumim că ai cumpărat de la noi!' : ( 'gata' === $f ? 'Comanda ta e finalizată. Îți mulțumim!' : 'Am predat coletul curierului.' . ( mro_expediata( $c ) ? ' Îl urmărești cu linkul de mai jos.' : '' ) );
 }, 9, 2 );

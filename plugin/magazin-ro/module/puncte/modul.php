@@ -40,7 +40,7 @@ return array(
 			mro_puncte_scrie( $u, (int) $o->get_meta( '_mro_puncte_folosite' ), 'returnate', $id );
 			$c = (int) $wpdb->get_var( $wpdb->prepare( "SELECT SUM(puncte) FROM {$wpdb->prefix}mro_puncte WHERE client=%d AND motiv IN ('comanda','retur') AND comanda=%d", $u, $id ) ); if ( $c ) { mro_puncte_scrie( $u, -$c, 'anulate', $id ); }
 		};
-		foreach ( array( 'cancelled', 'refunded', 'failed' ) as $s ) { add_action( "woocommerce_order_status_$s", $inapoi, 10, 2 ); }
+		foreach ( array( 'cancelled', 'refunded', 'failed', 'returnata' ) as $s ) { add_action( "woocommerce_order_status_$s", $inapoi, 10, 2 ); }
 		add_action( 'woocommerce_created_customer', fn( $u ) => mro_puncte_scrie( $u, (int) mro_set( 'puncte', 'bun_venit' ), 'bun venit' ) );
 		add_action( 'init', fn() => add_rewrite_endpoint( 'puncte', EP_PAGES ) );
 		add_filter( 'woocommerce_get_query_vars', fn( $q ) => $q + array( 'puncte' => 'puncte' ) );

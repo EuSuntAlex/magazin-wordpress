@@ -40,7 +40,7 @@ return array(
 			if ( $f ) { $o->update_meta_data( '_mro_sold_scazut', $semn < 0 ? 1 : '' ); $o->save(); }
 		};
 		add_action( 'woocommerce_checkout_order_processed', fn( $id, $d, $o ) => $sold( $o, -1 ), 20, 3 );
-		foreach ( array( 'cancelled', 'refunded', 'failed' ) as $s ) { add_action( "woocommerce_order_status_$s", fn( $id, $o ) => $sold( $o, 1 ), 20, 2 ); }
+		foreach ( array( 'cancelled', 'refunded', 'failed', 'returnata' ) as $s ) { add_action( "woocommerce_order_status_$s", fn( $id, $o ) => $sold( $o, 1 ), 20, 2 ); }
 		add_filter( 'woocommerce_coupon_is_valid', fn( $v, $k ) => '' !== $k->get_meta( '_mro_sold' ) && (float) $k->get_meta( '_mro_sold' ) <= 0 ? throw new Exception( 'Cardul cadou nu mai are sold.' ) : $v, 10, 2 );
 	},
 );

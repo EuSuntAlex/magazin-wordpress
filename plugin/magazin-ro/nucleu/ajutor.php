@@ -198,12 +198,12 @@ function mro_semneaza( string $ce ): string {
 }
 
 // Traduceri din WooCommerce care suna nefiresc. Textul butonului final e cerut de OUG 34/2014, art. 8.
-add_filter( 'gettext_woocommerce', fn( $t, $o ) => array( 'Product' => 'Produs', 'Cart totals' => 'Total coș', 'Billing details' => 'Datele tale', 'Returning customer?' => 'Ai deja cont?', 'Click here to login' => 'Autentifică-te', 'Have a coupon?' => 'Ai un cupon?', 'Click here to enter your code' => 'Scrie codul', 'Place order' => 'Comandă cu obligație de plată', 'Additional information' => 'Alte informații', 'Ship to a different address?' => 'Livrăm la altă adresă?', 'Create an account?' => 'Vreau și cont', 'privacy policy' => 'politica de confidențialitate', 'terms and conditions' => 'termenii și condițiile' )[ $o ] ?? $t, 9, 2 );
+add_filter( 'gettext_woocommerce', fn( $t, $o ) => array( 'Product' => 'Produs', 'Cart totals' => 'Total coș', 'Billing details' => 'Datele tale', 'Returning customer?' => 'Ai deja cont?', 'Click here to login' => 'Autentifică-te', 'Have a coupon?' => 'Ai un cupon?', 'Click here to enter your code' => 'Scrie codul', 'Place order' => 'Comandă cu obligație de plată', 'Additional information' => 'Alte informații', 'Ship to a different address?' => 'Livrăm la altă adresă?', 'Create an account?' => 'Vreau și cont', 'privacy policy' => 'politica de confidențialitate', 'terms and conditions' => 'termenii și condițiile', 'Change status to on-hold' => 'Schimbă starea în așteptare', 'Change status to processing' => 'Schimbă starea în procesare' )[ $o ] ?? $t, 9, 2 );
 
-// „Plătești la livrare” nu are ce cauta in emailul unei comenzi anulate sau rambursate.
+// „Plătești la livrare” nu are ce cauta in emailul unei comenzi anulate, rambursate sau deja platite curierului.
 add_action( 'woocommerce_email_before_order_table', function ( $o ) {
-	$g = WC()->payment_gateways()->payment_gateways()['cod'] ?? null;
-	if ( $g ) { $g->instructions = $o->has_status( array( 'cancelled', 'refunded', 'failed' ) ) ? '' : $g->get_option( 'instructions' ); }
+	$fara = $o->has_status( array( 'cancelled', 'refunded', 'failed', 'refuzata', 'returnata' ) ) || 'ajuns' === mro_fel_email( $o );
+	foreach ( $GLOBALS['wp_filter']['woocommerce_email_before_order_table']->callbacks as $l ) { foreach ( $l as $x ) { $g = is_array( $x['function'] ) ? $x['function'][0] : null; if ( $g instanceof WC_Gateway_COD ) { $g->instructions = $fara ? '' : $g->get_option( 'instructions' ); } } }
 }, 1 );
 
 /** Formularul-tip din anexa OUG 34/2014, partea B, cu datele vanzatorului si, in email, cu cele ale comenzii. */

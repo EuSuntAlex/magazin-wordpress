@@ -67,6 +67,8 @@ return array(
 			$oprit = fn( $o ) => $o instanceof WC_Order && in_array( wp_hash( strtolower( $o->get_billing_email() ) ), (array) get_option( 'mro_recenzii_stop', array() ), true );
 			add_filter( 'woocommerce_should_send_review_request', fn( $da, $o ) => $da && ! $oprit( $o ), 10, 2 );
 			add_filter( 'woocommerce_email_enabled_customer_review_request', fn( $da, $o = null ) => $da && ! $oprit( $o ), 10, 2 );
+			// WooCommerce lasa in email ultima comanda careia i-a scris. Daca acel client a cerut intre timp sa nu mai primeasca, emailul ar parea oprit pentru toti cei care urmeaza.
+			add_action( 'woocommerce_send_review_request', function () { $e = WC()->mailer()->get_emails()['WC_Email_Customer_Review_Request'] ?? null; if ( $e ) { $e->object = false; } }, 99 );
 			add_filter( 'woocommerce_email_additional_content_customer_review_request', function ( $t, $o = null, $e = null ) {
 				if ( ! $o instanceof WC_Order || ! $o->get_id() ) { return $t; }
 				$u = add_query_arg( array( 'mro_recenzii_stop' => $o->get_id(), 'k' => mro_semneaza( 'recenzii-stop-' . $o->get_id() ) ), home_url( '/' ) );

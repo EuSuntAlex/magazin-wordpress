@@ -58,7 +58,7 @@ return array(
 	'porneste' => function () {
 		// Primul email spre client pune semnul; acelasi email retrimis il cuprinde din nou, urmatoarele nu.
 		add_action( 'woocommerce_email_customer_details', function ( $o, $admin, $text, $e = null ) {
-			if ( $admin || ! $o instanceof WC_Order || ! $e || ! in_array( $e->id, array( 'customer_on_hold_order', 'customer_processing_order', 'customer_completed_order', 'customer_invoice' ), true ) ) { return; }
+			if ( $admin || ! $o instanceof WC_Order || ! $e || ! in_array( $e->id, array( 'customer_on_hold_order', 'customer_processing_order', 'customer_mro_expediata', 'customer_completed_order', 'customer_invoice' ), true ) ) { return; }
 			$proba = apply_filters( 'woocommerce_is_email_preview', false ); $pus = $proba ? '' : (string) $o->get_meta( '_mro_contract' ); // phpcs:ignore
 			if ( 'customer_invoice' !== $e->id ) { if ( $pus && $pus !== $e->id ) { return; } if ( ! $pus && ! $proba ) { $o->update_meta_data( '_mro_contract', $e->id ); $o->save_meta_data(); } }
 			$h = mro_contract_html( $o ); echo $text ? "\n" . mro_html_text( $h ) . "\n" : $h; // phpcs:ignore

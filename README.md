@@ -1,6 +1,6 @@
 # Magazin WordPress, șablon
 
-WordPress + WooCommerce, cu 62 de funcții care se opresc dintr-un comutator. Pentru un client nou schimbi aspectul și scoți ce nu îi trebuie.
+WordPress + WooCommerce, cu 66 de funcții care se opresc dintr-un comutator. Pentru un client nou schimbi aspectul și scoți ce nu îi trebuie.
 
 ## Pornire
 
@@ -71,7 +71,8 @@ Pagina Magazin > Funcții e împărțită pe grupurile de mai jos și are căuta
 | Folder | Funcție | Ce face |
 |---|---|---|
 | `ambalaj-cadou` | Ambalaj cadou | Bifă la comandă pentru ambalaj cadou, cu preț și mesaj pentru destinatar. |
-| `awb` | AWB și urmărire colet | Scrii curierul și AWB-ul în comandă; clientul primește email cu linkul de urmărire. Cu contul Sameday conectat, AWB-ul se face din butonul „Generează AWB”, iar câmpurile rămân pentru alt curier. |
+| `awb` | AWB și urmărire colet | Scrii curierul și AWB-ul în comandă: comanda trece în „Expediată”, iar clientul primește linkul de urmărire. Cu contul Sameday conectat, AWB-ul se face din butonul „Generează AWB”, iar câmpurile rămân pentru alt curier. |
+| `stari-comanda` | Starea comenzii după colet | Stări noi: Expediată, Refuzată, Returnată. Magazinul întreabă Sameday de fiecare colet și schimbă singur starea. Opțional, AWB-ul se face singur. Vezi „Drumul unei comenzi”. |
 | `sameday` | Sameday și easybox | Livrare la adresă sau la easybox ales pe hartă, prin pluginul oficial Sameday. Aici pui prețurile finale; transportul gratuit se aplică și la easybox. Easybox apare doar când coletul încape într-un sertar; altfel, clientul vede de ce. Formularul de AWB e în română. |
 | `checkout-simplu` | Checkout scurt pentru România | Scoate câmpurile care nu se folosesc, pune județul înaintea localității și verifică numărul de telefon. |
 | `comanda-minima` | Comandă minimă și cantități | Valoare minimă a comenzii, plus cantitate minimă, maximă și multiplu pe produs (fila Inventar). |
@@ -80,7 +81,9 @@ Pagina Magazin > Funcții e împărțită pe grupurile de mai jos și are căuta
 | `firma-checkout` | Facturare pe firmă | Persoană fizică sau firmă la comandă. Verifică CUI-ul și completează datele firmei din ANAF. Dacă clientul se răzgândește și comandă ca persoană fizică, datele firmei nu ajung nici în comandă, nici în cont. Compatibil cu SmartBill. |
 | `livrare-estimata` | Livrare estimată | Arată ziua în care ajunge comanda. Sare peste weekend și sărbătorile legale din România, inclusiv Paștele. Nu apare la produsele și variantele epuizate. |
 | `taxa-ramburs` | Taxă de ramburs | Adaugă o taxă când clientul plătește la livrare, cu TVA-ul ei în comandă. Suma se vede lângă metoda de plată. Se poate anula peste o valoare a coșului. |
+| `transfer-termen` | Termen la transferul bancar | Clientul vede până când poate plăti și primește un memento. Dacă banii nu ajung, comanda se anulează și produsele revin în stoc. Implicit: termen de 5 zile lucrătoare, memento după 2. |
 | `transport-gratuit` | Bară transport gratuit | „Mai adaugă X lei pentru transport gratuit”, în coș, în coșul lateral și la comandă. Pragul vine din metoda de livrare gratuită. |
+| `urmarire` | Unde e comanda mea | Pagină în care clientul scrie numărul comenzii și emailul și vede ce s-a făcut, unde e coletul și cum plătește, fără cont. Emailurile de comandă duc direct la ea. Nu arată adresa și telefonul. |
 
 ### Pagina de produs și catalog
 
@@ -136,13 +139,33 @@ Pagina Magazin > Funcții e împărțită pe grupurile de mai jos și are căuta
 | `doi-pasi` | Autentificare în doi pași | După parolă, administratorii scriu și un cod primit pe email sau luat din aplicația de pe telefon, prin pluginul oficial Two Factor. Pornește singură după ce confirmi emailul de probă. |
 | `erori` | Alertă la erori | Când o pagină se oprește cu eroare, apare în WooCommerce > Stare > Jurnale și primești un email, cel mult unul pe oră pentru aceeași eroare. Când un email nu pleacă, vezi în administrare care și către cine. |
 | `imagini-webp` | Imagini WebP | Pozele JPG și PNG încărcate se transformă în WebP la toate mărimile. Originalul rămâne pe server. |
-| `lista-pregatire` | Listă de pregătire pentru depozit | Tipărește comenzile selectate: produse, cantități, SKU, adresă, mesaj de cadou și observații. |
+| `lista-comenzi` | Plata și livrarea în lista de comenzi | În lista de comenzi vezi dacă s-a plătit, AWB-ul, ultima veste despre colet și cererile de retragere. |
+| `lista-pregatire` | Liste pentru depozit | Din comenzile selectate: o listă de cules, cu totalul pe produse, și câte o pagină de pregătire pe comandă, cu adresa, mesajul de cadou și observațiile. |
 | `panou-client` | Administrare simplificată | Pentru rolul „Administrator magazin”: meniu scurt, fără reclame și notificări de la pluginuri, cu lista „De făcut azi” pe prima pagină. Pagina de autentificare poartă sigla magazinului. |
 | `raport-email` | Raport săptămânal pe email | Lunea dimineața: comenzi, vânzări față de săptămâna trecută, produsele cele mai vândute și stocul pe terminate. |
 | `securitate` | Securitate | Limitează încercările de autentificare, corect și în spatele Cloudflare, închide XML-RPC, ascunde numele utilizatorilor, adaugă antete de securitate și capcană anti-bot la înregistrare și recenzii. |
 | `smtp` | Email prin SMTP | Emailurile pleacă de pe adresa domeniului, ca să nu ajungă în spam. Fără server completat, WordPress trimite ca de obicei. |
 
-În plus, din WooCommerce: variante, stocuri, cupoane, recenzii, rapoarte, conturi, rambursări. Clientul primește email și când îi anulezi comanda; îl oprești din WooCommerce > Setări > Emailuri. Emailul de comandă finalizată spune „a plecat” doar dacă are AWB.
+În plus, din WooCommerce: variante, stocuri, cupoane, recenzii, rapoarte, conturi, rambursări. Clientul primește email și când îi anulezi comanda; îl oprești din WooCommerce > Setări > Emailuri. Ce spune emailul de comandă finalizată depinde de drumul ei: „a ajuns” dacă a trecut prin „Expediată”, „a plecat” dacă are doar AWB, altfel „e finalizată”.
+
+### Drumul unei comenzi
+
+| Stare | Când | Ce se întâmplă |
+|---|---|---|
+| În așteptare | Transfer bancar, până ajung banii | Memento, apoi anulare la termen. Când banii au ajuns, o treci tu în „În procesare”. |
+| În procesare | Ramburs sau plătită | O pregătești și faci AWB-ul. |
+| Expediată | Curierul a ridicat coletul | Emailul „a plecat”, cu linkul de urmărire. |
+| Finalizată | Coletul a ajuns | Emailul „a ajuns”, punctele, cererea de recenzie. |
+| Refuzată | Clientul nu l-a primit | Nu mai contează ca vânzare, iar cuponul se poate folosi din nou. Produsele nu sunt încă în stoc. |
+| Returnată | Coletul e înapoi la tine | Produsele revin în stoc. Dacă era plătită, apare în „De făcut azi” până dai banii înapoi. |
+
+- **Cu Sameday**, de la „Expediată” încolo stările se schimbă singure, cam la o oră după ce se mișcă coletul. Un colet pierdut sau deteriorat apare în „De făcut azi”; starea o hotărăști tu.
+- **Cu alt curier** sau fără contul Sameday, le schimbi tu, din listă sau din comandă. „Expediată” se pune singură când scrii AWB-ul.
+- Dacă finalizezi comenzile la expediere, cum se obișnuiește în WooCommerce, merge și așa: treci direct în „Finalizată”.
+- **AWB făcut singur**: `"setari": { "stari-comanda": { "awb_auto": 30 } }` îl face la 30 de minute după plată sau, la ramburs, după comandă. Până atunci poți schimba comanda. Dacă nu reușește, vezi de ce în „De făcut azi”.
+- Analizele WooCommerce numără o comandă la data plății. La ramburs, asta e ziua livrării.
+
+Legătura cu Sameday e testată doar cu răspunsuri simulate, după documentația și pluginul lor. La primul client cu cont, urmărește câteva colete până la capăt.
 
 ### Producătorul, avertismentele și eticheta GARAN
 
@@ -176,6 +199,7 @@ Când ai contul clientului:
 1. WooCommerce > Setări > Livrare > SamedayCourier: utilizator și parolă, salvezi.
 2. Tot acolo, imporți serviciile, punctele de ridicare și lockerele. Prețurile și numele din șablon se pun la loc singure.
 3. O comandă de probă la easybox și un AWB, apoi îl anulezi.
+4. În Magazin > Verificare, rândul „Contul Sameday” trebuie să fie în regulă. De atunci, stările comenzilor se schimbă după colet.
 
 **Când apare easybox.** Dimensiunile și greutatea produselor din coș se compară cu cel mai mare sertar (47 × 44,5 × 39 cm, 20 kg). În setări am lăsat loc de ambalaj: 45 × 42 × 37 cm și 19 kg. Dacă produsele tale se împachetează gros, micșorează-le. Produsele fără dimensiuni nu pot fi verificate: la ele, easybox apare la cel mult 5 produse diferite în coș. Completează deci lungimea, lățimea, înălțimea și greutatea la fiecare produs (fila Livrare).
 
@@ -192,7 +216,7 @@ Coșul și comanda folosesc varianta clasică WooCommerce, nu cea cu blocuri, pe
 Pe găzduire, în ordinea asta:
 
 - [ ] În `wp-config.php`: `define( 'MRO_SMTP_PAROLA', '…' );` și `define( 'DISABLE_WP_CRON', true );`. Parola de email se pune doar acolo, nu în panou
-- [ ] Cronul, la 5 minute: linia exactă e în Magazin > Verificare. De el depind copiile de siguranță, coșurile abandonate, alertele de stoc, cererile de recenzie și feedul
+- [ ] Cronul, la 5 minute: linia exactă e în Magazin > Verificare. De el depind stările după colet, termenul la transfer, copiile de siguranță, coșurile abandonate, alertele de stoc, cererile de recenzie și feedul
 - [ ] Emailul de probă din Magazin > Verificare: îl trimiți, apeși butonul din el. De atunci administratorii intră cu parolă și cod
 - [ ] Parola de admin din `gata/<site>/parola-admin.txt` (exportul pune singur una nouă, nu „admin”)
 - [ ] Google Drive sau Dropbox legat în Setări > UpdraftPlus, o copie făcută și una restaurată de probă

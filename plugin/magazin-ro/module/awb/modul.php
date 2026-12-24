@@ -9,15 +9,29 @@ if ( ! function_exists( 'mro_curieri' ) ) {
 			'gls' => array( 'GLS', 'https://gls-group.com/RO/ro/urmarire-colet?match=%s' ), 'posta' => array( 'Poșta Română', 'https://www.posta-romana.ro/track-trace.html?track=%s' ),
 		) );
 	}
+	/** Numarul si curierul: scrise de mana sau facute de pluginul curierului. */
+	function mro_awb_al( WC_Order $o ): array {
+		$n = (string) $o->get_meta( '_mro_awb' ); $k = (string) $o->get_meta( '_mro_curier' );
+		if ( ! $n ) { list( $n, $k ) = apply_filters( 'mro_awb', null, $o ) ?: array( '', '' ); }
+		return array( $n, $k );
+	}
+	function mro_awb_link( WC_Order $o ): string {
+		list( $n, $k ) = mro_awb_al( $o ); $c = mro_curieri()[ $k ] ?? null;
+		return $n && $c ? '<a href="' . esc_url( sprintf( $c[1], rawurlencode( $n ) ) ) . '">' . esc_html( $n ) . '</a>' : '';
+	}
 	function mro_awb_html( WC_Order $o ): string {
-		$n = $o->get_meta( '_mro_awb' ); $k = $o->get_meta( '_mro_curier' );
-		if ( ! $n ) { list( $n, $k ) = apply_filters( 'mro_awb', null, $o ) ?: array( '', '' ); } // AWB facut de pluginul curierului
-		$c = mro_curieri()[ $k ] ?? null;
-		return $n && $c ? 'Comanda a plecat cu ' . esc_html( $c[0] ) . '. AWB <a href="' . esc_url( sprintf( $c[1], rawurlencode( $n ) ) ) . '">' . esc_html( $n ) . '</a>' : '';
+		$a = mro_awb_link( $o ); if ( ! $a ) { return ''; }
+		$c = esc_html( mro_curieri()[ mro_awb_al( $o )[1] ][0] );
+		// Un AWB facut nu inseamna ca a si plecat coletul: cu functia „Starea comenzii” pornita, asta o spune starea.
+		if ( $o->has_status( array( 'refuzata', 'returnata' ) ) ) { $t = "Coletul trimis cu $c " . ( $o->has_status( 'returnata' ) ? 's-a întors' : 'se întoarce' ) . ' la noi.'; }
+		elseif ( $o->has_status( 'completed' ) && $o->get_meta( '_mro_plecata' ) ) { $t = "Comanda a ajuns cu $c."; }
+		elseif ( $o->has_status( array( 'processing', 'on-hold' ) ) && mro_activ( 'stari-comanda' ) ) { $t = "Coletul e pregătit și așteaptă curierul ($c)."; }
+		else { $t = "Comanda a plecat cu $c."; }
+		return "$t AWB $a";
 	}
 }
 return array(
-	'titlu' => 'AWB și urmărire colet', 'grup' => 'comanda', 'descriere' => 'Scrii curierul și AWB-ul în comandă; clientul primește email cu linkul de urmărire. Cu contul Sameday conectat, AWB-ul se face din butonul „Generează AWB”, iar câmpurile rămân pentru alt curier.',
+	'titlu' => 'AWB și urmărire colet', 'grup' => 'comanda', 'descriere' => 'Scrii curierul și AWB-ul în comandă, iar comanda trece în „Expediată”; clientul primește email cu linkul de urmărire. Cu contul Sameday conectat, AWB-ul se face din butonul „Generează AWB”, iar câmpurile rămân pentru alt curier.',
 	'porneste' => function () {
 		add_action( 'woocommerce_admin_order_data_after_shipping_address', function ( $o ) {
 			// Un singur loc pentru AWB: cat timp contul Sameday nu e conectat, butonul lor nu poate face nimic si e ascuns.
@@ -28,11 +42,18 @@ return array(
 			woocommerce_wp_text_input( array( 'id' => '_mro_awb', 'label' => 'AWB (se trimite clientului la salvare)', 'value' => $o->get_meta( '_mro_awb' ), 'wrapper_class' => 'form-field-wide' ) );
 			echo $sameday ? '</details>' : '</div>';
 		} );
-		add_action( 'woocommerce_process_shop_order_meta', function ( $id ) {
+		// Se scrie inaintea starii (WooCommerce o salveaza la 40), ca emailul starii noi sa aiba deja numarul in el.
+		$schimbat = array();
+		add_action( 'woocommerce_process_shop_order_meta', function ( $id ) use ( &$schimbat ) {
 			$o = wc_get_order( $id ); $n = mro_cere( '_mro_awb' ); $c = mro_cere( '_mro_curier' );
 			if ( ! $o || ! isset( $_POST['_mro_awb'] ) || ( $o->get_meta( '_mro_awb' ) === $n && $o->get_meta( '_mro_curier' ) === $c ) ) { return; } // phpcs:ignore
-			$o->update_meta_data( '_mro_awb', $n ); $o->update_meta_data( '_mro_curier', isset( mro_curieri()[ $c ] ) ? $c : '' ); $o->save();
-			if ( mro_awb_html( $o ) ) { $o->add_order_note( mro_awb_html( $o ), 1, true ); }
+			$o->update_meta_data( '_mro_awb', $n ); $o->update_meta_data( '_mro_curier', isset( mro_curieri()[ $c ] ) ? $c : '' ); $o->save(); $schimbat[ $id ] = $o->get_status();
+		}, 30 );
+		add_action( 'woocommerce_process_shop_order_meta', function ( $id ) use ( &$schimbat ) {
+			$o = isset( $schimbat[ $id ] ) ? wc_get_order( $id ) : null; if ( ! $o || ! mro_awb_html( $o ) ) { return; }
+			// Clientul afla o singura data: din emailul starii, daca starea s-a schimbat acum, altfel printr-o nota.
+			if ( $o->get_status() !== $schimbat[ $id ] && $o->has_status( array( 'expediata', 'completed' ) ) || apply_filters( 'mro_awb_scris', false, $o ) ) { return; }
+			$o->add_order_note( mro_awb_html( $o ), 1, true );
 		}, 60 );
 		add_action( 'woocommerce_view_order', function ( $id ) { $h = mro_awb_html( wc_get_order( $id ) ); echo $h ? '<p class="woocommerce-info">' . $h . '</p>' : ''; }, 5 ); // phpcs:ignore
 		add_action( 'woocommerce_email_before_order_table', function ( $o, $a ) { $h = $a ? '' : mro_awb_html( $o ); echo $h ? "<p>$h</p>" : ''; }, 10, 2 ); // phpcs:ignore

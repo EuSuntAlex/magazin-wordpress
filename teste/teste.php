@@ -1,5 +1,6 @@
 <?php
 /** Teste cap la cap: cereri HTTP reale catre magazinul de proba, apoi verificare in baza de date si in emailuri. */
+require __DIR__ . '/_sameday.php'; // inainte sa incarce cineva clasa adevarata
 require __DIR__ . '/_ajutor.php';
 setari( 'comenzi-false', array( 'persoana' => 0, 'adresa' => 0 ) ); // testele comanda de zeci de ori cu acelasi telefon; limita are testele ei in siguranta.php
 
@@ -208,6 +209,7 @@ $id = (int) get_option( 'mro_pagini' )['retur-si-rambursare']; $h = $c->cere( '/
 wp_update_post( array( 'ID' => $id, 'post_content' => wp_slash( $v ) ) ); update_post_meta( $id, '_mro_text', md5( get_post( $id )->post_content ) );
 
 require __DIR__ . '/siguranta.php';
+require __DIR__ . '/comanda.php';
 
 echo "Legaturile dintre foldere\n"; $def = array(); $cod = array(); $fise = fn( $x ) => glob( $x, GLOB_BRACE ) ?: array();
 foreach ( $fise( MRO_DIR . 'module/*/*.php' ) as $f ) { $m = basename( dirname( $f ) ); $cod[ $f ] = array( $m, (string) file_get_contents( $f ) ); preg_match_all( '/function\s+(mro_\w+)\s*\(/', $cod[ $f ][1], $y ); $def += array_fill_keys( $y[1], $m ); }
