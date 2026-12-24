@@ -1,1 +1,1 @@
-.mro-livrare{display:flex;gap:.6rem;align-items:flex-start;margin:.4rem 0}.mro-livrare .mro-ic{margin-top:.1em}
+.mro-livrare{display:flex;gap:.6rem;align-items:flex-start;margin:.4rem 0}.mro-livrare[hidden]{display:none}.mro-livrare .mro-ic{margin-top:.1em}

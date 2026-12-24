@@ -155,6 +155,12 @@ function mro_cui_valid( string $cui ): string {
 	return ( ( $s * 10 ) % 11 ) % 10 === (int) substr( $c, -1 ) ? $c : '';
 }
 
+/** Numar cu substantiv: „1 produs”, „5 produse”, „20 de produse”. */
+function mro_cate( int $n, string $unu, string $multe ): string {
+	$r = abs( $n ) % 100;
+	return $n . ( 1 === $n ? " $unu" : ( 0 === $n || ( $r > 0 && $r < 20 ) ? " $multe" : " de $multe" ) );
+}
+
 function mro_nou_token( int $n = 32 ): string {
 	return bin2hex( random_bytes( intdiv( $n, 2 ) ) );
 }

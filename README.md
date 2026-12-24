@@ -24,6 +24,8 @@ Vrei mai mulți clienți în paralel? Pune înaintea comenzilor `MAGAZIN_SITE=~/
 
 Fișierul de client se poate aplica din nou oricând: `wp magazin aplica clienti/firma.json`. Suprascrie setările din el și zona de livrare „România”, nu și produsele, comenzile sau paginile editate.
 
+Când urci o versiune nouă a pluginului peste una veche, tabelele și adresele noi se fac singure la prima vizită (de la versiunea 1.1.0). La un catalog mare, căutarea se completează apoi în fundal, în câteva minute.
+
 ## Aspectul
 
 | Vrei să schimbi | Unde |
@@ -32,6 +34,7 @@ Fișierul de client se poate aplica din nou oricând: `wp magazin aplica clienti
 | Tot stilul dintr-o dată | `"stil"`: `cobalt`, `padure`, `editorial`, `nocturn` |
 | Fonturi, mărimi, spații | `tema/magazin-baza/theme.json` |
 | Detalii de CSS | `tema/magazin-baza/style.css` |
+| Lățimea de la care apare meniul întreg | `style.css`, cele două reguli cu `1240px`; la un meniu scurt o poți micșora |
 | Prima pagină | `patterns/acasa.php`, apoi `wp magazin acasa`; sau din Pagini > Acasă |
 | Așezarea în pagina de produs, în catalog | `templates/*.html`, sau Aspect > Editor |
 | Cum arată o funcție | `tema/magazin-baza/magazin-ro/<funcție>/stil.css` înlocuiește stilul ei |
@@ -67,7 +70,7 @@ Se pornesc și se opresc din Magazin > Funcții, din `module` în fișierul clie
 | `comanda-minima` | Comandă minimă și cantități | Valoare minimă a comenzii, plus cantitate minimă, maximă și multiplu pe produs (fila Inventar). |
 | `cos-lateral` | Coș lateral | Coșul se deschide în lateral când adaugi un produs. Cantitățile se schimbă pe loc. |
 | `firma-checkout` | Facturare pe firmă | Persoană fizică sau firmă la comandă. Verifică CUI-ul și completează datele firmei din ANAF. Dacă clientul se răzgândește și comandă ca persoană fizică, datele firmei nu ajung nici în comandă, nici în cont. Compatibil cu SmartBill. |
-| `livrare-estimata` | Livrare estimată | Arată ziua în care ajunge comanda. Sare peste weekend și sărbătorile legale din România, inclusiv Paștele. |
+| `livrare-estimata` | Livrare estimată | Arată ziua în care ajunge comanda. Sare peste weekend și sărbătorile legale din România, inclusiv Paștele. Nu apare la produsele și variantele epuizate. |
 | `taxa-ramburs` | Taxă de ramburs | Adaugă o taxă când clientul plătește la livrare, cu TVA-ul ei în comandă. Suma se vede lângă metoda de plată. Se poate anula peste o valoare a coșului. |
 | `transport-gratuit` | Bară transport gratuit | „Mai adaugă X lei pentru transport gratuit”, în coș, în coșul lateral și la comandă. Pragul vine din metoda de livrare gratuită. |
 
@@ -75,19 +78,19 @@ Se pornesc și se opresc din Magazin > Funcții, din `module` în fișierul clie
 
 | Folder | Funcție | Ce face |
 |---|---|---|
-| `cautare-live` | Căutare cu rezultate pe loc | Produse și categorii pe măsură ce scrii. Găsește după SKU și fără diacritice. Ține minte ce au căutat clienții și nu au găsit. |
+| `cautare-live` | Căutare cu rezultate pe loc | Produse și categorii pe măsură ce scrii. Înțelege pluralul, mai multe cuvinte, greșelile mici de scriere, lipsa diacriticelor și codul unei variante. Ține minte ce au căutat clienții și nu au găsit. |
 | `comparare` | Comparare produse | Până la 4 produse alăturate: preț, stoc, dimensiuni și toate atributele. |
 | `cos-lipit` | Buton de coș mereu vizibil | Pe pagina de produs, numele, prețul și butonul rămân jos pe ecran când derulezi. |
 | `favorite` | Favorite | Inimă pe fiecare produs și pagină cu lista. Merge și fără cont; după autentificare, lista rămâne în cont. |
 | `ghid-marimi` | Ghid de mărimi | O pagină aleasă pe categorie se deschide în fereastră, lângă alegerea mărimii. |
 | `insigne` | Insigne pe produse | Reducerea în procente, „Nou”, „Ultimele bucăți”, „Cel mai vândut” și un text propriu pe produs. Se calculează din date reale. |
 | `intrebari` | Întrebări despre produs | Clienții întreabă pe pagina produsului. Răspunzi din administrare; clientul primește răspunsul pe email, iar întrebarea apare public. |
-| `mostre` | Mostre de culoare și butoane pentru variante | Înlocuiește listele de variante cu butoane și mostre de culoare. Arată culorile și în grila de produse. |
+| `mostre` | Mostre de culoare și butoane pentru variante | Înlocuiește listele de variante cu butoane și mostre de culoare. Arată culorile și în grila de produse. Varianta epuizată e tăiată cu o linie, dar se poate alege pentru alerta de stoc. |
 | `partajare` | Trimite unui prieten | Buton care deschide meniul de partajare al telefonului sau copiază linkul. Fără scripturi de la rețele sociale. |
 | `precomanda` | Precomandă | Pentru produse care încă nu au sosit: butonul devine „Precomandă”, iar data livrării apare pe produs, în coș și în comandă. |
 | `pret-euro` (oprit) | Preț orientativ în euro | Sub prețul în lei apare echivalentul în euro, la cursul BNR al zilei. Plata rămâne în lei. |
-| `recenzii` | Recenzii verificate, cu poze | Doar cine a cumpărat poate scrie. Se pot adăuga până la 3 poze. După livrare, clientul primește un email care îi cere părerea. |
-| `stoc-alerta` | Anunță-mă când revine în stoc | Pe produsele epuizate, clientul lasă emailul și primește un mesaj automat când revin. Lista e în WooCommerce > Notificări. |
+| `recenzii` | Recenzii verificate, cu poze | Doar cine a cumpărat poate scrie. Se pot adăuga până la 3 poze. După livrare, clientul primește un email care îi cere părerea; linkul din el merge și pentru comenzile fără cont. Pe site, „Ana Pop” apare ca „Ana P.”. |
+| `stoc-alerta` | Anunță-mă când revine în stoc | La produsele și variantele epuizate, clientul lasă emailul și primește un mesaj automat când revin. Lista e în WooCommerce > Notificări. |
 | `vazute-recent` | Văzute recent | Ultimele produse văzute, pe pagina de produs și oriunde pui [vazute_recent]. Lista stă doar în browserul clientului. |
 | `vizualizare-rapida` | Vizualizare rapidă | Produsul într-o fereastră, direct din listă, cu alegerea variantei și adăugare în coș. |
 
@@ -113,7 +116,7 @@ Se pornesc și se opresc din Magazin > Funcții, din `module` în fișierul clie
 | `feed-produse` | Feed Google, Meta și TikTok | Fișier XML cu toate produsele și variantele, la /feed-produse.xml. Se pune în Merchant Center, Meta Commerce Manager sau TikTok. |
 | `masurare` | Evenimente GA4 pentru Tag Manager | Vizualizare produs și listă, adăugare în coș, început de comandă și achiziție, cu valoarea reală. Fiecare are event_id, pentru deduplicare cu trimiterea de pe server. |
 | `seo` | SEO | Titlu și descriere pentru fiecare pagină, produs și categorie, imagine pentru rețele sociale, date structurate despre firmă. Se oprește singur dacă instalezi Yoast sau Rank Math. |
-| `whatsapp` | Buton WhatsApp | Buton fix pentru WhatsApp. Pe pagina unui produs, mesajul începe cu numele și linkul lui. Apare doar dacă scrii numărul. |
+| `whatsapp` | Buton WhatsApp | Buton fix pentru WhatsApp, care se dă la o parte când ar acoperi un buton sau un link. În coș e un rând sub total, iar la comandă lipsește. Pe pagina unui produs, mesajul începe cu numele și linkul lui. Apare doar dacă scrii numărul. |
 
 ### Tehnic și administrare
 
@@ -175,7 +178,7 @@ Coșul și comanda folosesc varianta clasică WooCommerce, nu cea cu blocuri, pe
 - [ ] HTTPS, parola de admin din `gata/<site>/parola-admin.txt` (exportul pune singur una nouă, nu „admin”), 2FA pentru administratori
 - [ ] SMTP setat; parola se pune în `wp-config.php` (vezi funcția SMTP), nu în panou
 - [ ] Comandă de probă cu fiecare metodă de plată, inclusiv rambursare și factură
-- [ ] Un cron real pe server, la 5 minute (`wp-cron.php`): de el depind coșurile abandonate și feedul
+- [ ] Un cron real pe server, la 5 minute (`wp-cron.php`): de el depind coșurile abandonate, alertele de stoc, cererile de recenzie și feedul
 - [ ] Copii de siguranță zilnice, cu o restaurare încercată
 - [ ] Întreabă contabilul cum se facturează cardurile cadou: aici se aplică la comandă ca reducere, nu ca metodă de plată
 

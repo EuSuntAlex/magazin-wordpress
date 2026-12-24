@@ -24,6 +24,10 @@ M.pastreaza=function(k,v){try{if(v===undefined)return JSON.parse(localStorage.ge
 M.numar=function(n){document.querySelectorAll('.mro-cos-nr').forEach(e=>{e.textContent=n;e.dataset.nr=n})};
 /* pagina poate veni din cache: numarul din cos se cere separat */
 M.gata(async function(){if(/woocommerce_items_in_cart=1/.test(document.cookie)){try{M.numar(await M.cere('cos_nr'))}catch(e){}}});
+/* f(formular, varianta) cand clientul alege o varianta, f(formular, null) cand sterge alegerea. Merge si in vizualizarea rapida. */
+M.varianta=function(f){M.gata(function(){if(window.jQuery)jQuery(document.body).on('found_variation reset_data','.variations_form',function(e,v){f(this,e.type==='reset_data'?null:v)})})};
+/* Ce se afla pe aceeasi pagina de produs (sau in aceeasi fereastra) cu elementul dat. */
+M.langa=function(el,sel){return[...(el.closest('dialog,main')||document).querySelectorAll(sel)]};
 M.cosSchimbat=function(){if(M.deschideCos)M.deschideCos();else M.cere('cos_nr').then(M.numar)};
 /* Formular simplu: <form data-mro-trimite="nume_actiune"> cu un <p class="mro-mesaj"> */
 M.pe('submit','form[data-mro-trimite]',async function(e,f){

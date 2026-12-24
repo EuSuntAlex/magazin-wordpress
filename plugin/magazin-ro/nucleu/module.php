@@ -65,6 +65,11 @@ function mro_activari(): void {
 	flush_rewrite_rules();
 }
 add_action( 'wp_loaded', function () {
+	// Dupa ce pluginul e inlocuit cu unul mai nou, tabelele si paginile noi se fac singure.
+	if ( MRO_VERSIUNE !== get_option( 'mro_versiune' ) ) {
+		update_option( 'mro_versiune', MRO_VERSIUNE );
+		set_transient( 'mro_reactiveaza', 1, HOUR_IN_SECONDS );
+	}
 	if ( get_transient( 'mro_reactiveaza' ) && class_exists( 'WooCommerce' ) ) {
 		delete_transient( 'mro_reactiveaza' );
 		mro_activari();

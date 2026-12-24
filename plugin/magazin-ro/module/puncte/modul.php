@@ -40,10 +40,12 @@ return array(
 		add_filter( 'woocommerce_account_menu_items', fn( $m ) => array_slice( $m, 0, 2, true ) + array( 'puncte' => 'Puncte' ) + $m );
 		add_action( 'woocommerce_account_puncte_endpoint', function () {
 			global $wpdb; $u = get_current_user_id(); $n = mro_puncte( $u );
-			echo '<p class="mro-puncte-total">Ai <strong>' . (int) $n . '</strong> puncte, adică ' . wc_price( mro_puncte_lei( max( 0, $n ) ) ) . '.</p><table class="mro-tabel"><tbody>'; // phpcs:ignore
+			echo '<p class="mro-puncte-total">Ai <strong>' . esc_html( mro_cate( $n, 'punct', 'puncte' ) ) . '</strong>, adică ' . wc_price( mro_puncte_lei( max( 0, $n ) ) ) . '.</p><table class="mro-tabel"><tbody>'; // phpcs:ignore
 			foreach ( $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$wpdb->prefix}mro_puncte WHERE client=%d ORDER BY id DESC LIMIT 50", $u ) ) as $r ) { echo '<tr><td>' . esc_html( get_date_from_gmt( $r->creat, 'j M Y' ) ) . '</td><td>' . esc_html( ucfirst( $r->motiv ) . ( $r->comanda > 0 ? ' ' . $r->comanda : '' ) ) . '</td><td>' . ( $r->puncte > 0 ? '+' : '−' ) . (int) abs( $r->puncte ) . '</td></tr>'; }
 			echo '</tbody></table>';
 		} );
-		add_action( 'mro_zona_produs-pret', fn( $p ) => $p && $p->get_price() && $cate( (float) wc_get_price_to_display( $p ) ) ? print '<p class="mro-puncte-produs">Primești ' . (int) $cate( (float) wc_get_price_to_display( $p ) ) . ' puncte</p>' : null, 8 );
+		$primesti = fn( float $pret ) => ( $n = $cate( $pret ) ) > 0 ? 'Primești ' . mro_cate( $n, 'punct', 'puncte' ) : '';
+		add_action( 'mro_zona_produs-pret', function ( $p ) use ( $primesti ) { $t = $p && $p->is_in_stock() && $p->get_price() ? $primesti( (float) wc_get_price_to_display( $p ) ) : ''; if ( $t ) { echo '<p class="mro-puncte-produs">' . esc_html( $t ) . '</p>'; } }, 8 );
+		add_filter( 'woocommerce_available_variation', fn( $d ) => array( 'mro_puncte' => $primesti( (float) $d['display_price'] ) ) + $d );
 	},
 );

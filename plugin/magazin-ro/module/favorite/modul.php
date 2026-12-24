@@ -13,7 +13,7 @@ return array(
 		add_action( 'mro_zona_produs-cos', function ( $p ) {
 			echo $p ? '<div class="mro-actiuni"><button type="button" class="mro-link" data-mro-favorit="' . (int) $p->get_id() . '" aria-pressed="false">' . mro_icon( 'inima' ) . '<span>Adaugă la favorite</span></button></div>' : ''; // phpcs:ignore
 		}, 10 );
-		add_action( 'mro_zona_cont', fn() => print '<a class="mro-antet-link" href="' . esc_url( mro_pagina_url( 'favorite' ) ) . '">Favorite <span class="mro-fav-nr" hidden></span></a>' );
+		add_action( 'mro_zona_cont', fn() => print '<a class="mro-antet-link mro-antet-fav" href="' . esc_url( mro_pagina_url( 'favorite' ) ) . '">' . mro_icon( 'inima' ) . '<span class="mro-antet-fav__text">Favorite</span> <span class="mro-fav-nr" hidden></span></a>' );
 		add_shortcode( 'favorite', fn() => '<div class="mro-favorite" data-gol="Apasă pe inima unui produs ca să îl găsești aici."></div>' );
 		mro_ajax( 'favorite', function () {
 			$ids = array_slice( array_unique( array_filter( array_map( 'absint', explode( ',', mro_cere( 'ids' ) ) ) ) ), 0, 100 );

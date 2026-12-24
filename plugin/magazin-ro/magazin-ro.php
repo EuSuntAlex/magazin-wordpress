@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Magazin RO
  * Description: Functii pentru magazine online din Romania, pe module care se pornesc si se opresc separat. Aspectul vine din tema.
- * Version: 1.0.0
+ * Version: 1.1.0
  * Requires at least: 6.9
  * Requires PHP: 8.1
  * Requires Plugins: woocommerce
@@ -11,7 +11,7 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-define( 'MRO_VERSIUNE', '1.0.0' );
+define( 'MRO_VERSIUNE', '1.1.0' );
 define( 'MRO_DIR', plugin_dir_path( __FILE__ ) );
 define( 'MRO_URL', plugin_dir_url( __FILE__ ) );
 define( 'MRO_FISIER', __FILE__ );

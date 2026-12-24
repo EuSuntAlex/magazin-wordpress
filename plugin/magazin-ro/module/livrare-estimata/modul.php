@@ -2,7 +2,7 @@
 defined( 'ABSPATH' ) || exit;
 return array(
 	'titlu' => 'Livrare estimată', 'grup' => 'comanda',
-	'descriere' => 'Arată ziua în care ajunge comanda. Sare peste weekend și sărbătorile legale din România, inclusiv Paștele.',
+	'descriere' => 'Arată ziua în care ajunge comanda. Sare peste weekend și sărbătorile legale din România, inclusiv Paștele. Nu apare la produsele și variantele epuizate.',
 	'setari' => array(
 		'ora'  => array( 'eticheta' => 'Comenzile până la ora', 'tip' => 'numar', 'implicit' => 14 ),
 		'pregatire' => array( 'eticheta' => 'Zile lucrătoare de pregătire', 'tip' => 'numar', 'implicit' => 0, 'ajutor' => 'Se poate schimba și pe produs, în fila Livrare.' ),

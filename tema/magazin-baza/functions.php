@@ -51,6 +51,17 @@ add_shortcode( 'link_cont', fn() => '<a class="antet__cont" href="' . esc_url( m
 // WooCommerce adauga singur in meniu iconite pentru cont si cos; tema le are deja in antet.
 add_filter( 'hooked_block_types', fn( $b ) => array_diff( $b, array( 'woocommerce/customer-account', 'woocommerce/mini-cart' ) ), 99 );
 
+// Cand nu e niciun produs, catalogul are butoane care scot filtrele sau arata tot.
+add_filter( 'render_block_woocommerce/product-collection-no-results', function ( $h ) {
+	if ( '' === trim( (string) $h ) ) {
+		return $h;
+	}
+	$f = preg_grep( '/^(min_price|max_price|rating_filter|filter_|query_type_|categories|tags|brands)/', array_map( 'strval', array_keys( $_GET ) ) ); // phpcs:ignore
+	$u = preg_replace( '#/page/\d+/#', '/', remove_query_arg( $f ) ); $m = magazin_baza_link( 'magazin' );
+	$b = fn( $u, $t, $x = '' ) => '<a class="wp-block-button__link wp-element-button' . $x . '" href="' . esc_url( $u ) . '">' . $t . '</a>';
+	return $h . ( is_search() && ! $f ? '<p>Încearcă un cuvânt mai scurt sau doar numele produsului.</p>' : '' ) . '<p class="catalog__gol">' . ( $f ? $b( $u, 'Scoate filtrele' ) : '' ) . ( $f && wp_make_link_relative( $m ) === $u ? '' : $b( $m, 'Vezi toate produsele', $f ? ' contur' : '' ) ) . '</p>';
+} );
+
 // Completeaza ultimul rand din catalog cu un indemn, ca sa nu ramana un produs singur.
 add_filter( 'render_block_woocommerce/product-template', function ( $h, $b, $i ) {
 	if ( empty( $i->context['query']['inherit'] ) || ! ( $n = preg_match_all( '/<li[\s>]/', $h ) ) ) {

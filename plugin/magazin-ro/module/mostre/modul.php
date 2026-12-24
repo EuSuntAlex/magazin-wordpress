@@ -2,8 +2,10 @@
 /** Variantele se aleg din butoane sau mostre de culoare, nu din liste. Culoarea se pune pe valoarea atributului (Produse > Atribute). */
 defined( 'ABSPATH' ) || exit;
 return array(
-	'titlu' => 'Mostre de culoare și butoane pentru variante', 'grup' => 'produs', 'descriere' => 'Înlocuiește listele de variante cu butoane și mostre de culoare. Arată culorile și în grila de produse.',
+	'titlu' => 'Mostre de culoare și butoane pentru variante', 'grup' => 'produs', 'descriere' => 'Înlocuiește listele de variante cu butoane și mostre de culoare. Arată culorile și în grila de produse. Varianta epuizată e tăiată cu o linie, dar se poate alege pentru alerta de stoc.',
 	'porneste' => function () {
+		// Pana la 100 de variante, pagina stie de la inceput care sunt epuizate (WooCommerce se opreste la 30 si apoi intreaba la fiecare alegere).
+		add_filter( 'woocommerce_ajax_variation_threshold', fn( $n ) => max( (int) $n, 100 ) );
 		$cul = fn( $t ) => preg_match( '/^#[0-9a-f]{6}$/i', (string) get_term_meta( $t, '_mro_culoare', true ) ) ? get_term_meta( $t, '_mro_culoare', true ) : '';
 		add_filter( 'woocommerce_dropdown_variation_attribute_options_html', function ( $h, $a ) use ( $cul ) {
 			$p = $a['product']; $n = $a['attribute']; if ( ! $p || ! $a['options'] ) { return $h; }
@@ -17,7 +19,7 @@ return array(
 			foreach ( $p->get_variation_attributes() as $n => $o ) {
 				if ( ! taxonomy_exists( $n ) ) { continue; }
 				$c = array(); foreach ( wc_get_product_terms( $p->get_id(), $n, array( 'fields' => 'all' ) ) as $t ) { if ( $cul( $t->term_id ) && in_array( $t->slug, $o, true ) ) { $c[] = '<i style="--c:' . esc_attr( $cul( $t->term_id ) ) . '" title="' . esc_attr( $t->name ) . '"></i>'; } }
-				if ( $c ) { echo '<span class="mro-puncte" aria-label="' . count( $c ) . ' culori">' . implode( '', array_slice( $c, 0, 6 ) ) . '</span>'; return; } // phpcs:ignore
+				if ( $c ) { echo '<span class="mro-puncte" aria-label="' . esc_attr( mro_cate( count( $c ), 'culoare', 'culori' ) ) . '">' . implode( '', array_slice( $c, 0, 6 ) ) . '</span>'; return; } // phpcs:ignore
 			}
 		} );
 		add_action( 'admin_init', function () {
