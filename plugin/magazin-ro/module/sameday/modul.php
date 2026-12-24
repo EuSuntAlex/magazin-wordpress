@@ -31,24 +31,40 @@ if ( ! function_exists( 'mro_sameday_e' ) ) {
 }
 return array(
 	'titlu' => 'Sameday și easybox', 'grup' => 'comanda',
-	'descriere' => 'Livrare la adresă sau la easybox ales pe hartă, prin pluginul oficial Sameday. Aici pui prețurile finale; transportul gratuit se aplică și la easybox. Fără pluginul Sameday nu face nimic.',
+	'descriere' => 'Livrare la adresă sau la easybox ales pe hartă, prin pluginul oficial Sameday. Aici pui prețurile finale; transportul gratuit se aplică și la easybox. Easybox apare doar când coletul încape într-un sertar; altfel, clientul vede de ce. Fără pluginul Sameday nu face nimic.',
 	'setari' => array(
 		'pret_acasa'   => array( 'eticheta' => 'Livrare la adresă (lei, cu TVA; 0 = oprită)', 'tip' => 'numar', 'implicit' => 19.99, 'pas' => '0.01' ),
 		'pret_easybox' => array( 'eticheta' => 'Livrare la easybox (lei, cu TVA; 0 = oprită)', 'tip' => 'numar', 'implicit' => 12.99, 'pas' => '0.01' ),
 		'nume_acasa'   => array( 'eticheta' => 'Numele livrării la adresă', 'tip' => 'text', 'implicit' => 'Curier la adresă' ),
 		'nume_easybox' => array( 'eticheta' => 'Numele livrării la easybox', 'tip' => 'text', 'implicit' => 'Easybox Sameday' ),
+		'colet'        => array( 'eticheta' => 'Cel mai mare colet la easybox (cm; 0 = fără verificare)', 'tip' => 'text', 'implicit' => '45 x 42 x 37', 'ajutor' => 'Sertarul mare are 47 × 44,5 × 39 cm; aici am lăsat loc de ambalaj. Se compară cu dimensiunile produselor din coș. Fără dimensiuni completate, easybox apare la cel mult 5 produse diferite.' ),
+		'greutate'     => array( 'eticheta' => 'Greutate maximă la easybox (kg; 0 = fără limită)', 'tip' => 'numar', 'implicit' => 19, 'pas' => '0.1', 'ajutor' => 'Limita Sameday e de 20 kg, cu tot cu ambalaj.' ),
 	),
 	'activare' => 'mro_sameday_potriveste',
 	'porneste' => function () {
 		if ( ! mro_sameday_e() ) { return; }
+		require_once __DIR__ . '/colet.php';
 		add_action( 'admin_init', fn() => wp_doing_ajax() || ! current_user_can( 'manage_woocommerce' ) ? null : mro_sameday_potriveste() );
 		add_action( 'admin_notices', function () {
 			if ( ! mro_sameday_cont() && current_user_can( 'manage_woocommerce' ) && in_array( get_current_screen()->id ?? '', array( 'woocommerce_page_wc-settings', 'woocommerce_page_wc-orders', 'dashboard' ), true ) ) {
 				echo '<div class="notice notice-info"><p><strong>Sameday merge fără cont, de probă.</strong> Clientul poate alege un easybox, dar AWB-ul cere contul Sameday: <a href="' . esc_url( admin_url( 'admin.php?page=wc-settings&tab=shipping&section=samedaycourier' ) ) . '">conectează-l</a>, apoi importă serviciile, punctele de ridicare și lockerele.</p></div>';
 			}
 		} );
+		$easybox = fn( $x ) => 'samedaycourier' === $x->get_method_id() && 'LN' === ( $x->get_meta_data()['service_code'] ?? '' );
+		// Pluginul ascunde easybox dupa numarul de randuri din cos. Cat calculeaza el, limita se ridica; regula de aici se uita la dimensiuni si greutate.
+		$fara_limita = fn( $s ) => is_array( $s ) ? array( 'locker_max_items' => PHP_INT_MAX ) + $s : $s;
+		add_action( 'woocommerce_before_get_rates_for_package', fn() => add_filter( 'option_woocommerce_samedaycourier_settings', $fara_limita ) );
+		add_action( 'woocommerce_after_get_rates_for_package', fn() => remove_filter( 'option_woocommerce_samedaycourier_settings', $fara_limita ) );
+		foreach ( array( 'cart_totals', 'review_order' ) as $unde ) {
+			add_action( "woocommerce_{$unde}_after_shipping", function () {
+				$m = (float) mro_set( 'sameday', 'pret_easybox' ) > 0 ? mro_sameday_nu_incape( WC()->cart->get_cart() ) : '';
+				echo $m ? '<tr class="mro-easybox-nu"><td colspan="2">' . esc_html( "Easybox nu e disponibil: $m" ) . '</td></tr>' : '';
+			}, 5 );
+		}
+		add_action( 'update_option_mro_setari', fn( $v, $n ) => ( $v['sameday'] ?? '' ) !== ( $n['sameday'] ?? '' ) ? WC_Cache_Helper::get_transient_version( 'shipping', true ) : null, 10, 2 );
 		// Pretul exact din setari (pluginul stie doar pretul fara TVA, la cota standard) si transport gratuit peste prag.
-		add_filter( 'woocommerce_package_rates', function ( $r ) {
+		add_filter( 'woocommerce_package_rates', function ( $r, $colet ) use ( $easybox ) {
+			if ( array_filter( $r, $easybox ) && mro_sameday_nu_incape( $colet['contents'] ) ) { $r = array_filter( $r, fn( $x ) => ! $easybox( $x ) ); }
 			$ale = array_filter( $r, fn( $x ) => 'samedaycourier' === $x->get_method_id() ); if ( ! $ale ) { return $r; }
 			$gratis = array_filter( $r, fn( $x ) => 'free_shipping' === $x->get_method_id() );
 			$fix = 'no' === ( get_option( 'woocommerce_samedaycourier_settings', array() )['estimated_cost'] ?? 'no' ); $cote = WC_Tax::get_shipping_tax_rates();
@@ -58,10 +74,10 @@ return array(
 				elseif ( $fix && $p > 0 ) { list( $n, $tva ) = mro_imparte_tva( $p, $cote ); $x->set_cost( $n ); $x->set_taxes( $tva ); }
 			}
 			return array_diff_key( $r, $gratis );
-		}, 40 );
+		}, 40, 2 );
 		// Se vede din prima ca exista o harta, chiar daca e bifat curierul la adresa.
-		add_action( 'woocommerce_after_shipping_rate', function ( $m ) {
-			if ( 'samedaycourier' === $m->get_method_id() && 'LN' === ( $m->get_meta_data()['service_code'] ?? '' ) ) { echo '<span class="mro-easybox-nota">' . ( is_cart() ? 'Alegi lockerul de pe hartă, la comandă' : 'Alegi lockerul de pe hartă' ) . '</span>'; }
+		add_action( 'woocommerce_after_shipping_rate', function ( $m ) use ( $easybox ) {
+			if ( $easybox( $m ) ) { echo '<span class="mro-easybox-nota">' . ( is_cart() ? 'Alegi lockerul de pe hartă, la comandă' : 'Alegi lockerul de pe hartă' ) . '</span>'; }
 		} );
 		// La easybox nu vine un curier la usa.
 		add_filter( 'woocommerce_gateway_description', fn( $d, $id ) => 'cod' === $id && 'LN' === mro_sameday_ales() ? 'Plătești când ridici coletul.' : $d, 10, 2 );

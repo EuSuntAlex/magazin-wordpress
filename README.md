@@ -62,13 +62,13 @@ Se pornesc și se opresc din Magazin > Funcții, din `module` în fișierul clie
 |---|---|---|
 | `ambalaj-cadou` | Ambalaj cadou | Bifă la comandă pentru ambalaj cadou, cu preț și mesaj pentru destinatar. |
 | `awb` | AWB și urmărire colet | Scrii curierul și AWB-ul în comandă; clientul primește email cu linkul de urmărire. AWB-urile din pluginul Sameday apar singure. |
-| `sameday` | Sameday și easybox | Livrare la adresă sau la easybox ales pe hartă, prin pluginul oficial Sameday. Aici pui prețurile finale; transportul gratuit se aplică și la easybox. |
+| `sameday` | Sameday și easybox | Livrare la adresă sau la easybox ales pe hartă, prin pluginul oficial Sameday. Aici pui prețurile finale; transportul gratuit se aplică și la easybox. Easybox apare doar când coletul încape într-un sertar; altfel, clientul vede de ce. |
 | `checkout-simplu` | Checkout scurt pentru România | Scoate câmpurile care nu se folosesc, pune județul înaintea localității și verifică numărul de telefon. |
 | `comanda-minima` | Comandă minimă și cantități | Valoare minimă a comenzii, plus cantitate minimă, maximă și multiplu pe produs (fila Inventar). |
 | `cos-lateral` | Coș lateral | Coșul se deschide în lateral când adaugi un produs. Cantitățile se schimbă pe loc. |
-| `firma-checkout` | Facturare pe firmă | Persoană fizică sau firmă la comandă. Verifică CUI-ul și completează datele firmei din ANAF. Compatibil cu SmartBill. |
+| `firma-checkout` | Facturare pe firmă | Persoană fizică sau firmă la comandă. Verifică CUI-ul și completează datele firmei din ANAF. Dacă clientul se răzgândește și comandă ca persoană fizică, datele firmei nu ajung nici în comandă, nici în cont. Compatibil cu SmartBill. |
 | `livrare-estimata` | Livrare estimată | Arată ziua în care ajunge comanda. Sare peste weekend și sărbătorile legale din România, inclusiv Paștele. |
-| `taxa-ramburs` | Taxă de ramburs | Adaugă o taxă când clientul plătește la livrare, cu TVA-ul ei în comandă. Se poate anula peste o valoare a coșului. |
+| `taxa-ramburs` | Taxă de ramburs | Adaugă o taxă când clientul plătește la livrare, cu TVA-ul ei în comandă. Suma se vede lângă metoda de plată. Se poate anula peste o valoare a coșului. |
 | `transport-gratuit` | Bară transport gratuit | „Mai adaugă X lei pentru transport gratuit”, în coș, în coșul lateral și la comandă. Pragul vine din metoda de livrare gratuită. |
 
 ### Pagina de produs și catalog
@@ -129,7 +129,7 @@ Se pornesc și se opresc din Magazin > Funcții, din `module` în fișierul clie
 | `securitate` | Securitate | Limitează încercările de autentificare, închide XML-RPC, ascunde numele utilizatorilor, adaugă antete de securitate și capcană anti-bot la înregistrare și recenzii. |
 | `smtp` | Email prin SMTP | Emailurile pleacă de pe adresa domeniului, ca să nu ajungă în spam. Fără server completat, WordPress trimite ca de obicei. |
 
-În plus, din WooCommerce: variante, stocuri, cupoane, recenzii, rapoarte, conturi, rambursări.
+În plus, din WooCommerce: variante, stocuri, cupoane, recenzii, rapoarte, conturi, rambursări. Clientul primește email și când îi anulezi comanda; îl oprești din WooCommerce > Setări > Emailuri.
 
 ## Integrări
 
@@ -155,6 +155,8 @@ Când ai contul clientului:
 2. Tot acolo, imporți serviciile, punctele de ridicare și lockerele. Prețurile și numele din șablon se pun la loc singure.
 3. O comandă de probă la easybox și un AWB, apoi îl anulezi.
 
+**Când apare easybox.** Dimensiunile și greutatea produselor din coș se compară cu cel mai mare sertar (47 × 44,5 × 39 cm, 20 kg). În setări am lăsat loc de ambalaj: 45 × 42 × 37 cm și 19 kg. Dacă produsele tale se împachetează gros, micșorează-le. Produsele fără dimensiuni nu pot fi verificate: la ele, easybox apare la cel mult 5 produse diferite în coș. Completează deci lungimea, lățimea, înălțimea și greutatea la fiecare produs (fila Livrare).
+
 Prețurile se schimbă din Magazin > Funcții > Sameday, nu din pluginul Sameday: ce scrii acolo se suprascrie. Dacă magazinul livrează doar cu alt curier, scoți `sameday` din `livrare` și pui `"curier": { "nume": "Curier la adresă", "pret": 19.99 }`.
 
 Pentru EuPlătesc, FGO și FAN Courier nu am găsit plugin oficial pe wordpress.org; se iau de la furnizor.
@@ -166,6 +168,7 @@ Coșul și comanda folosesc varianta clasică WooCommerce, nu cea cu blocuri, pe
 - [ ] Datele firmei reale; `"indexare": true`
 - [ ] Adresa reală la `magazin.email` și `firma.email`; comenzile, conturile și înscrierile de probă, șterse definitiv
 - [ ] Taxa de ramburs nu trece de cât te costă pe tine rambursul la curier (OUG 34/2014, art. 19¹)
+- [ ] Dimensiuni și greutate la toate produsele, dacă livrezi la easybox
 - [ ] Magazin mutat de pe alt site: istoricul prețurilor pornește de la zero. În primele 30 de zile, prețul obișnuit trebuie să fie cel mai mic preț practicat înainte de reducere
 - [ ] Textele legale citite de un avocat: sunt un punct de plecare, nu consultanță
 - [ ] Pictograma SAL oficială, încărcată la „ANPC și SAL”

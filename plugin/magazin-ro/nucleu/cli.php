@@ -55,6 +55,8 @@ class MRO_CLI {
 		$m = $j['magazin'] ?? array();
 		$this->pune( array( 'blogname' => $m['nume'] ?? 'Magazin', 'blogdescription' => $m['slogan'] ?? '', 'timezone_string' => 'Europe/Bucharest', 'date_format' => 'j F Y', 'time_format' => 'H:i', 'start_of_week' => 1, 'permalink_structure' => '/%postname%/', 'default_comment_status' => 'closed', 'default_ping_status' => 'closed', 'default_pingback_flag' => '', 'users_can_register' => 0, 'blog_public' => empty( $m['indexare'] ) ? 0 : 1, 'uploads_use_yearmonth_folders' => 1 ) );
 		$this->adresa( sanitize_email( ( $m['email'] ?? '' ) ?: ( $j['firma']['email'] ?? '' ) ), $m['nume'] ?? '' );
+		// Din fabrica, WooCommerce nu il anunta pe client ca i-ai anulat comanda. Daca il opresti din panou, ramane oprit.
+		if ( false === get_option( 'woocommerce_customer_cancelled_order_settings' ) ) { update_option( 'woocommerce_customer_cancelled_order_settings', array( 'enabled' => 'yes' ) ); }
 		foreach ( get_posts( array( 'post_type' => 'page', 'numberposts' => -1, 'post_status' => 'any' ) ) as $p ) { if ( in_array( $p->post_title, array( 'Pagină exemplu', 'Sample Page' ), true ) ) { wp_delete_post( $p->ID, true ); } }
 		foreach ( array( 'hello-world', 'salut-lume', 'sample-page', 'pagina-exemplu', 'refund_returns', 'privacy-policy', 'politica-de-confidentialitate' ) as $s ) { foreach ( array( 'post', 'page' ) as $t ) { $p = get_page_by_path( $s, OBJECT, $t ); if ( $p ) { $p->ID !== (int) ( get_option( 'mro_pagini', array() )['confidentialitate'] ?? 0 ) && wp_delete_post( $p->ID, true ); } } }
 	}
@@ -144,7 +146,7 @@ class MRO_CLI {
 		}
 		$p = get_option( 'mro_pagini', array() );
 		if ( isset( $p['termeni-si-conditii'] ) ) { update_option( 'woocommerce_terms_page_id', $p['termeni-si-conditii'] ); } if ( isset( $p['confidentialitate'] ) ) { update_option( 'wp_page_for_privacy_policy', $p['confidentialitate'] ); }
-		$this->pune( array( 'woocommerce_checkout_privacy_policy_text' => 'Folosim datele tale ca să livrăm comanda, conform [privacy_policy].', 'woocommerce_registration_privacy_policy_text' => 'Folosim datele tale pentru contul din magazin, conform [privacy_policy].', 'woocommerce_checkout_terms_and_conditions_checkbox_text' => 'Am citit și accept [terms]' ) );
+		$this->pune( array( 'woocommerce_checkout_privacy_policy_text' => 'Folosim datele tale ca să livrăm comanda. Detalii în [privacy_policy].', 'woocommerce_registration_privacy_policy_text' => 'Folosim datele tale pentru contul din magazin. Detalii în [privacy_policy].', 'woocommerce_checkout_terms_and_conditions_checkbox_text' => 'Am citit și accept [terms]' ) );
 		$ac = mro_pagina( 'acasa', 'Acasă', '' ); $bl = mro_pagina( 'jurnal', 'Jurnal', '' ); $this->pune( array( 'show_on_front' => 'page', 'page_on_front' => $ac, 'page_for_posts' => $bl ) );
 	}
 	private function aspect( $a ) {

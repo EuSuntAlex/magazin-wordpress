@@ -16,6 +16,8 @@
 .mro-ascuns{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .mro-capcana{position:absolute;left:-9999px}
 .mro-zona--produs-cos{display:flex;flex-direction:column;gap:.9rem}
+/* − si + in cos */
+[data-pas]{display:none}.js-actualizare .woocommerce-cart-form .quantity:has([data-pas]:not([hidden])){display:inline-flex;align-items:stretch;border:1px solid var(--mro-linie);border-radius:var(--mro-raza);background:var(--mro-fundal)}.js-actualizare [data-pas]:not([hidden]){display:block;width:44px;border:0;padding:0;background:none;color:inherit;font:inherit;font-size:1.2em;cursor:pointer}.js-actualizare [data-pas]:disabled{opacity:.35;cursor:default}.js-actualizare .quantity [data-pas]:not([hidden])~.qty{border:0!important;width:2.6em!important;min-height:44px;padding:0!important;appearance:textfield;-moz-appearance:textfield}.js-actualizare .quantity [data-pas]~.qty::-webkit-inner-spin-button{display:none}
 /* peste poza din grila */
 .wc-block-components-product-image,.woocommerce ul.products li.product{position:relative}
 .mro-card{position:absolute;inset:0;pointer-events:none;z-index:2}

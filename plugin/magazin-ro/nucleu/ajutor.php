@@ -165,4 +165,10 @@ function mro_semneaza( string $ce ): string {
 }
 
 // Traduceri din WooCommerce care suna nefiresc. Textul butonului final e cerut de OUG 34/2014, art. 8.
-add_filter( 'gettext_woocommerce', fn( $t, $o ) => array( 'Product' => 'Produs', 'Cart totals' => 'Total coș', 'Billing details' => 'Datele tale', 'Returning customer?' => 'Ai deja cont?', 'Click here to login' => 'Autentifică-te', 'Have a coupon?' => 'Ai un cupon?', 'Click here to enter your code' => 'Scrie codul', 'Place order' => 'Comandă cu obligație de plată', 'Additional information' => 'Alte informații', 'Ship to a different address?' => 'Livrăm la altă adresă?', 'Create an account?' => 'Vreau și cont' )[ $o ] ?? $t, 9, 2 );
+add_filter( 'gettext_woocommerce', fn( $t, $o ) => array( 'Product' => 'Produs', 'Cart totals' => 'Total coș', 'Billing details' => 'Datele tale', 'Returning customer?' => 'Ai deja cont?', 'Click here to login' => 'Autentifică-te', 'Have a coupon?' => 'Ai un cupon?', 'Click here to enter your code' => 'Scrie codul', 'Place order' => 'Comandă cu obligație de plată', 'Additional information' => 'Alte informații', 'Ship to a different address?' => 'Livrăm la altă adresă?', 'Create an account?' => 'Vreau și cont', 'privacy policy' => 'politica de confidențialitate', 'terms and conditions' => 'termenii și condițiile' )[ $o ] ?? $t, 9, 2 );
+
+// „Plătești la livrare” nu are ce cauta in emailul unei comenzi anulate sau rambursate.
+add_action( 'woocommerce_email_before_order_table', function ( $o ) {
+	$g = WC()->payment_gateways()->payment_gateways()['cod'] ?? null;
+	if ( $g ) { $g->instructions = $o->has_status( array( 'cancelled', 'refunded', 'failed' ) ) ? '' : $g->get_option( 'instructions' ); }
+}, 1 );

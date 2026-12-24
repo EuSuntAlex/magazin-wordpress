@@ -33,5 +33,14 @@ M.pe('submit','form[data-mro-trimite]',async function(e,f){
 });
 })(window.MRO=window.MRO||{});
 
-// In cos, cantitatea se actualizeaza singura; butonul ramane pentru cine nu are JavaScript.
-window.MRO&&window.MRO.gata(function(){const c=document.querySelector('.woocommerce-cart-form');if(!c||!window.jQuery)return;document.body.classList.add('js-actualizare');let t;document.addEventListener('change',e=>{if(!e.target.matches('.woocommerce-cart-form .qty'))return;clearTimeout(t);t=setTimeout(()=>{const b=document.querySelector('[name=update_cart]');if(b){b.disabled=false;b.click()}},500)})});
+// In cos, cantitatea se actualizeaza singura, din − si + sau scrisa; butonul „Actualizeaza” ramane pentru cine nu are JavaScript.
+window.MRO&&window.MRO.gata(function(){
+	const F='.woocommerce-cart-form';if(!document.querySelector(F)||!window.jQuery)return;document.body.classList.add('js-actualizare');let t,ultim;
+	const stare=()=>document.querySelectorAll(F+' .quantity').forEach(q=>{const i=q.querySelector('.qty');q.querySelectorAll('[data-pas]').forEach(b=>{b.hidden=i.type==='hidden'||i.readOnly;b.disabled=b.dataset.pas<0?+i.value<=Math.max(1,+i.min):!!i.max&&+i.value>=+i.max})});
+	stare();
+	window.MRO.pe('click',F+' [data-pas]',(e,b)=>{const i=b.parentNode.querySelector('.qty');b.dataset.pas<0?i.stepDown():i.stepUp();ultim=[i.name,b.dataset.pas];stare();i.dispatchEvent(new Event('change',{bubbles:true}))});
+	document.addEventListener('change',e=>{if(!e.target.matches(F+' .qty'))return;clearTimeout(t);t=setTimeout(()=>{const b=document.querySelector('[name=update_cart]');if(b){b.disabled=false;b.click()}},500)});
+	// Formularul vine din nou de pe server: butonul apasat isi pastreaza locul la tastatura.
+	const stire=document.createElement('p');stire.className='mro-ascuns';stire.setAttribute('role','status');document.body.append(stire);
+	jQuery(document.body).on('updated_wc_div',()=>{stare();const s=document.querySelector('.order-total .amount');stire.textContent=s?'Coș actualizat. Total: '+s.textContent:'';if(!ultim)return;const i=document.querySelector(`${F} .qty[name="${ultim[0]}"]`),b=i&&i.parentNode.querySelector(`[data-pas="${ultim[1]}"]`);ultim=null;if(b)(b.disabled?i:b).focus({preventScroll:true})});
+});

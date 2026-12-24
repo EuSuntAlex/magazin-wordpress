@@ -9,15 +9,18 @@ return array(
 		'maxim'     => array( 'eticheta' => 'Ramburs disponibil până la (lei, 0 = fără limită)', 'tip' => 'numar', 'implicit' => 5000, 'ajutor' => 'Verifică plafonul legal de încasare în numerar și limita curierului.' ),
 	),
 	'porneste' => function () {
-		add_action( 'woocommerce_cart_calculate_fees', function ( $c ) {
-			if ( is_admin() && ! wp_doing_ajax() || 'cod' !== ( WC()->session ? WC()->session->get( 'chosen_payment_method' ) : '' ) || ! is_checkout() && ! wp_doing_ajax() && ! defined( 'WC_DOING_AJAX' ) || ! $c->needs_shipping() ) {
+		$taxa = function ( WC_Cart $c ): float {
+			$t = (float) mro_set( 'taxa-ramburs', 'suma' ); $g = (float) mro_set( 'taxa-ramburs', 'gratuit' );
+			return $c->needs_shipping() && ( ! $g || $c->get_displayed_subtotal() < $g ) ? max( 0, $t ) : 0;
+		};
+		add_action( 'woocommerce_cart_calculate_fees', function ( $c ) use ( $taxa ) {
+			if ( is_admin() && ! wp_doing_ajax() || 'cod' !== ( WC()->session ? WC()->session->get( 'chosen_payment_method' ) : '' ) || ! is_checkout() && ! wp_doing_ajax() && ! defined( 'WC_DOING_AJAX' ) || ! $taxa( $c ) ) {
 				return;
 			}
-			$t = (float) mro_set( 'taxa-ramburs', 'suma' ); $g = (float) mro_set( 'taxa-ramburs', 'gratuit' );
-			if ( $t > 0 && ( ! $g || $c->get_displayed_subtotal() < $g ) ) {
-				mro_taxa( $c, 'Taxă ramburs', $t );
-			}
+			mro_taxa( $c, 'Taxă ramburs', $taxa( $c ) );
 		} );
+		// Taxa se vede langa metoda, inainte sa fie aleasa. Nu in titlu: titlul se salveaza in comanda.
+		add_filter( 'woocommerce_gateway_icon', fn( $i, $id ) => 'cod' === $id && is_checkout() && ! is_checkout_pay_page() && WC()->cart && $taxa( WC()->cart ) ? $i . '<span class="mro-taxa">+ ' . wc_price( $taxa( WC()->cart ) ) . '</span>' : $i, 10, 2 );
 		add_filter( 'woocommerce_available_payment_gateways', function ( $g ) {
 			$max = (float) mro_set( 'taxa-ramburs', 'maxim' );
 			if ( $max && isset( $g['cod'] ) && ! is_admin() && WC()->cart && (float) WC()->cart->get_total( 'edit' ) > $max ) {

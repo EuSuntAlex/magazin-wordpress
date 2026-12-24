@@ -114,4 +114,11 @@ add_action( 'mro_zona_cos', function () {
 	$n = WC()->cart ? WC()->cart->get_cart_contents_count() : 0;
 	echo '<a class="mro-antet-link" href="' . esc_url( wc_get_cart_url() ) . '" data-mro-cos><span>Coș</span> <span class="mro-cos-nr" data-nr="' . (int) $n . '">' . (int) $n . '</span></a>';
 } );
+
+// In cos, − si + langa cantitate. Le face sa mearga nucleu/script.js; fara JavaScript nu se vad.
+foreach ( array( 'before' => array( -1, 'Scade cantitatea', '−' ), 'after' => array( 1, 'Crește cantitatea', '+' ) ) as $k => $b ) {
+	add_action( "woocommerce_{$k}_quantity_input_field", function () use ( $b ) { if ( is_cart() ) { vprintf( '<button type="button" data-pas="%d" aria-label="%s">%s</button>', $b ); } } );
+}
+// Cosul actualizat din script nu mai arata „Am actualizat coșul”: mesajul muta pagina la fiecare apasare. Scriptul il citeste doar cititoarelor de ecran.
+add_filter( 'woocommerce_add_success', fn( $m ) => 'XMLHttpRequest' === ( $_SERVER['HTTP_X_REQUESTED_WITH'] ?? '' ) && __( 'Cart updated.', 'woocommerce' ) === $m ? '' : $m );
 mro_ajax( 'cos_nr', fn() => WC()->cart->get_cart_contents_count(), false );

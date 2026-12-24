@@ -18,6 +18,12 @@ return array(
 			}
 			return $f;
 		}, 20 );
+		// Cu asterisc in pagina; verificarea se face mai jos, doar pentru firme.
+		add_filter( 'woocommerce_form_field_args', fn( $a, $k ) => in_array( $k, array( 'billing_cui', 'billing_company' ), true ) ? array( 'required' => true ) + $a : $a, 10, 2 );
+		// Campurile de firma raman completate, dar ascunse, cand clientul trece pe „Persoana fizica”. Golite aici, nu mai ajung la livrare si in cont.
+		foreach ( array( 'billing_company', 'billing_cui', 'billing_reg_com' ) as $k ) {
+			foreach ( array( 'checkout', 'myaccount' ) as $unde ) { add_filter( "woocommerce_process_{$unde}_field_$k", fn( $v ) => 'pj' === mro_cere( 'billing_tip' ) ? $v : '' ); }
+		}
 		$verifica = function ( array $d, callable $eroare ) {
 			if ( 'pj' !== ( $d['billing_tip'] ?? '' ) ) {
 				return;
@@ -30,11 +36,16 @@ return array(
 			}
 		};
 		add_action( 'woocommerce_after_checkout_validation', fn( $d, $e ) => $verifica( $d, fn( $c, $m ) => $e->add( $c, $m, array( 'id' => $c ) ) ), 10, 2 );
-		add_action( 'woocommerce_after_save_address_validation', function ( $id, $tip ) use ( $verifica ) {
-			if ( 'billing' === $tip ) {
-				$verifica( wp_unslash( $_POST ), fn( $c, $m ) => wc_add_notice( $m, 'error' ) ); // phpcs:ignore
+		add_action( 'woocommerce_after_save_address_validation', function ( $id, $tip, $campuri, $client ) use ( $verifica ) {
+			if ( 'billing' !== $tip ) {
+				return;
 			}
-		}, 10, 2 );
+			$verifica( wp_unslash( $_POST ), fn( $c, $m ) => wc_add_notice( $m, 'error' ) ); // phpcs:ignore
+			// O comanda mai veche a pus aceeasi firma si la livrare: pleaca odata cu ea.
+			if ( '' === $client->get_billing_company() && $client->get_shipping_company() === $client->get_data()['billing']['company'] ) {
+				$client->set_shipping_company( '' );
+			}
+		}, 10, 4 );
 		add_action( 'woocommerce_checkout_create_order', function ( $o, $d ) {
 			$pj = 'pj' === ( $d['billing_tip'] ?? 'pf' );
 			$o->update_meta_data( 'smartbill_billing_type', $pj ? 'pj' : 'pf' );
@@ -44,7 +55,6 @@ return array(
 				$o->update_meta_data( 'smartbill_billing_cif', $cui );
 				$o->update_meta_data( 'smartbill_billing_nr_reg_com', $d['billing_reg_com'] ?? '' );
 			} else {
-				$o->set_billing_company( '' );
 				$o->delete_meta_data( '_billing_cui' );
 				$o->delete_meta_data( '_billing_reg_com' );
 			}
@@ -68,7 +78,7 @@ return array(
 			if ( ! $cui || ! mro_set( 'firma-checkout', 'anaf' ) ) {
 				return new WP_Error( 'cui', 'CUI-ul nu este corect.' );
 			}
-			$r = get_transient( "mro_anaf_$cui" );
+			$r = get_transient( "mro_anaf2_$cui" );
 			if ( ! is_array( $r ) ) {
 				if ( mro_prea_des( 'anaf', 10, 10 * MINUTE_IN_SECONDS ) ) {
 					return new WP_Error( 'des', 'Completează datele firmei de mână.' );
@@ -83,9 +93,9 @@ return array(
 				$r = array(
 					'denumire' => $g['denumire'] ?? '', 'reg_com' => $g['nrRegCom'] ?? '', 'tva' => ! empty( $j['found'][0]['inregistrare_scop_Tva']['scpTVA'] ),
 					'judet' => $s['scod_JudetAuto'] ?? '', 'oras' => trim( preg_replace( '/^(Mun\.|Orș\.|Orş\.|Com\.|Sat)\s*/u', '', (string) ( $s['sdenumire_Localitate'] ?? '' ) ) ),
-					'strada' => trim( ( $s['sdenumire_Strada'] ?? '' ) . ' ' . ( $s['snumar_Strada'] ?? '' ) ), 'cod' => $s['scod_Postal'] ?? '',
+					'strada' => trim( $s['sdenumire_Strada'] ?? '' ), 'numar' => trim( $s['snumar_Strada'] ?? '' ), 'cod' => $s['scod_Postal'] ?? '',
 				);
-				set_transient( "mro_anaf_$cui", $r, DAY_IN_SECONDS );
+				set_transient( "mro_anaf2_$cui", $r, DAY_IN_SECONDS );
 			}
 			return $r;
 		} );

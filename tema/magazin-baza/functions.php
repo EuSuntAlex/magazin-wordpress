@@ -35,6 +35,9 @@ add_filter( 'woocommerce_product_tabs', function ( $t ) {
 	return $t;
 } );
 
+// La finalizarea comenzii, poza langa fiecare produs.
+add_filter( 'woocommerce_cart_item_name', fn( $n, $x ) => is_checkout() ? $x['data']->get_image( 'woocommerce_gallery_thumbnail', array( 'alt' => '', 'class' => 'comanda__poza' ) ) . $n : $n, 10, 2 );
+
 /** Linkul unei pagini create de sablon sau al unei pagini WooCommerce. */
 function magazin_baza_link( string $cheie ): string {
 	$wc = array( 'magazin' => 'shop', 'cont' => 'myaccount', 'cos' => 'cart' );
