@@ -213,7 +213,7 @@ Ce nu poate vedea verificarea:
 
 ## Copii de siguranță
 
-Le face UpdraftPlus în fiecare noapte, la ora din fișierul clientului: `"setari": { "copii-siguranta": { "ora": 3, "pastreaza": 14 } }`. Ce schimbi apoi în pagina lui rămâne; se rescrie doar dacă schimbi ora sau numărul de aici. Fără Google Drive sau Dropbox, copiile stau pe aceeași găzduire cu magazinul.
+Le face UpdraftPlus în fiecare noapte, la ora din fișierul clientului: `"setari": { "copii-siguranta": { "ora": 3, "pastreaza": 14 } }`. Ce schimbi apoi în pagina lui rămâne; se rescrie doar dacă schimbi ora sau numărul de aici. Fără Google Drive sau Dropbox, copiile stau pe aceeași găzduire cu magazinul. Pe calculatorul tău nu pornesc singure, ca să nu îți umple discul; una la cerere: `bin/wp.sh cron event run updraft_backup`.
 
 **Pe calculatorul tău**, din fișierele descărcate: `bin/restaureaza.sh ~/Downloads/copie-client` reface magazinul întreg, într-un loc gol; cu `--de-la-zero` îl înlocuiește pe cel local. Magazinul refăcut nu trimite emailuri și nu mai e legat la Google Drive-ul clientului. Are însă conturile lui de curier, facturare și plăți: nu face comenzi de probă cu ele.
 

@@ -29,6 +29,8 @@ return array(
 	'activare' => 'mro_copii_programeaza',
 	'porneste' => function () {
 		if ( ! defined( 'UPDRAFTPLUS_NOADS_B' ) ) { define( 'UPDRAFTPLUS_NOADS_B', true ); } add_filter( 'site_option_updraftplus_start_onboarding', '__return_false' ); // fara reclamele si fereastra lui de bun venit
+		// Pe calculatorul tau, vizitele nu pornesc copii: s-ar aduna sute de MB. La cerere merg, din „Backup Now” sau cu bin/wp.sh cron event run updraft_backup.
+		add_filter( 'updraftplus_boot_backup', fn( $da, $f, $b ) => $da && ! ( ( is_bool( $f ) || is_bool( $b ) ) && mro_local() && ! defined( 'WP_CLI' ) ), 10, 3 );
 		// Filtrul merge doar cand totul s-a terminat fara erori, inclusiv trimiterea in Google Drive sau Dropbox.
 		add_filter( 'updraftplus_backup_complete', function ( $d ) { update_option( 'mro_copie_buna', time(), false ); return $d; } );
 		add_filter( 'mro_de_facut', function ( $l ) { $z = mro_copii_e() && ! mro_local() ? mro_copii_zile() : 0; $l[] = array( $z >= 2 ? $z : 0, 'zi fără copie de siguranță', 'zile fără copie de siguranță', current_user_can( 'manage_options' ) ? 'options-general.php?page=updraftplus' : 'admin.php?page=magazin-ro#modul-copii-siguranta', current_user_can( 'manage_options' ) ? '' : 'Anunță-l pe cel care îți administrează site-ul.' ); return $l; } );
