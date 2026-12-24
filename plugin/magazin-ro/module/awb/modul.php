@@ -1,5 +1,5 @@
 <?php
-/** AWB scris de mana, pentru magazinele fara modul de curier. Pluginurile Sameday / FAN / Cargus au propriul AWB; atunci opreste modulul. */
+/** AWB scris de mana si linkul de urmarire. Cand contul Sameday e conectat, AWB-ul se face din butonul lor, iar campurile de aici stau stranse. */
 defined( 'ABSPATH' ) || exit;
 if ( ! function_exists( 'mro_curieri' ) ) {
 	function mro_curieri(): array {
@@ -17,13 +17,16 @@ if ( ! function_exists( 'mro_curieri' ) ) {
 	}
 }
 return array(
-	'titlu' => 'AWB și urmărire colet', 'grup' => 'comanda', 'descriere' => 'Scrii curierul și AWB-ul în comandă; clientul primește email cu linkul de urmărire. AWB-urile din pluginul Sameday apar singure.',
+	'titlu' => 'AWB și urmărire colet', 'grup' => 'comanda', 'descriere' => 'Scrii curierul și AWB-ul în comandă; clientul primește email cu linkul de urmărire. Cu contul Sameday conectat, AWB-ul se face din butonul „Generează AWB”, iar câmpurile rămân pentru alt curier.',
 	'porneste' => function () {
 		add_action( 'woocommerce_admin_order_data_after_shipping_address', function ( $o ) {
-			echo '<div class="mro-awb"><h3>Expediere</h3>';
+			// Un singur loc pentru AWB: cat timp contul Sameday nu e conectat, butonul lor nu poate face nimic si e ascuns.
+			$sameday = function_exists( 'mro_sameday_e' ) && mro_activ( 'sameday' ) && mro_sameday_e() && mro_sameday_cont();
+			echo '<style>.mro-awb{clear:both;padding-top:12px}.mro-awb summary{cursor:pointer;color:#2271b1}.mro-awb h3{margin-top:0!important}' . ( $sameday ? '' : '[data-sameday-add-awb-order-id]{display:none!important}' ) . '</style>'; // phpcs:ignore
+			echo $sameday ? '<details class="mro-awb"' . ( $o->get_meta( '_mro_awb' ) ? ' open' : '' ) . '><summary>Trimiți cu alt curier? Scrie AWB-ul aici</summary>' : '<div class="mro-awb"><h3>Expediere</h3>';
 			woocommerce_wp_select( array( 'id' => '_mro_curier', 'label' => 'Curier', 'value' => $o->get_meta( '_mro_curier' ), 'options' => array( '' => 'Alege' ) + array_map( fn( $c ) => $c[0], mro_curieri() ), 'wrapper_class' => 'form-field-wide' ) );
 			woocommerce_wp_text_input( array( 'id' => '_mro_awb', 'label' => 'AWB (se trimite clientului la salvare)', 'value' => $o->get_meta( '_mro_awb' ), 'wrapper_class' => 'form-field-wide' ) );
-			echo '</div>';
+			echo $sameday ? '</details>' : '</div>';
 		} );
 		add_action( 'woocommerce_process_shop_order_meta', function ( $id ) {
 			$o = wc_get_order( $id ); $n = mro_cere( '_mro_awb' ); $c = mro_cere( '_mro_curier' );

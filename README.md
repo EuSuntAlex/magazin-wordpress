@@ -47,6 +47,8 @@ Pluginul merge și pe alte teme. Pe o temă clasică își pune singur elementel
 
 Se pornesc și se opresc din Magazin > Funcții, din `module` în fișierul clientului sau cu `wp magazin opreste puncte card-cadou`. Setările și datele rămân. Dacă nu vrei deloc o funcție, ștergi folderul ei din `plugin/magazin-ro/module/`; restul merge mai departe.
 
+Pagina Magazin > Funcții e împărțită pe grupurile de mai jos și are căutare. Clientul (rolul „Administrator magazin”) nu poate opri funcțiile din grupul „Legal și date firmă”; le poate opri doar administratorul site-ului.
+
 ### Legal și date firmă
 
 | Folder | Funcție | Ce face |
@@ -54,7 +56,7 @@ Se pornesc și se opresc din Magazin > Funcții, din `module` în fișierul clie
 | `anpc` | ANPC și SAL | Linkurile către ANPC și soluționarea alternativă a litigiilor, în subsol. Pictograma oficială se încarcă în Media și se alege aici. |
 | `cookies` | Cookies, consimțământ și Tag Manager | Banner cu „Accept” și „Refuz” la fel de vizibile, alegere pe categorii, Consent Mode v2. Încarcă GTM doar după acord. |
 | `date-firma` | Datele firmei | Denumire, CUI, sediu și contact, scrise o singură dată. Apar în subsol, în paginile legale și în emailuri. |
-| `gdpr` | Cereri GDPR din cont | Clientul cere din contul lui o copie a datelor sau ștergerea contului. Cererea apare în Instrumente, după ce o confirmă pe email. |
+| `gdpr` | Cereri GDPR din cont | Clientul cere din contul lui o copie a datelor sau ștergerea contului și confirmă pe email. Cererile apar în Magazin > Cereri GDPR și în „De făcut azi”, cu termenul de o lună. La ștergere dispar contul, abonarea, mesajele, coșurile și punctele; comenzile rămân. |
 | `pret-30-zile` | Cel mai mic preț din 30 de zile | Ține istoricul prețurilor. Prețul tăiat și procentul pornesc de la cel mai mic preț din cele 30 de zile dinaintea reducerii, cum cere legea. Dacă prețul nou nu e mai mic decât acela, produsul nu apare ca redus. |
 | `retragere` | Buton de retragere din contract | Obligatoriu din 19 iunie 2026. Pune „Retrageți-vă din contract aici” în subsol, în cont și în emailul de comandă; clientul primește confirmarea cu data și ora. |
 | `termeni` | Dovada acceptării termenilor | Salvează în comandă data și ora la care clientul a acceptat termenii, plus versiunea lor. |
@@ -64,8 +66,8 @@ Se pornesc și se opresc din Magazin > Funcții, din `module` în fișierul clie
 | Folder | Funcție | Ce face |
 |---|---|---|
 | `ambalaj-cadou` | Ambalaj cadou | Bifă la comandă pentru ambalaj cadou, cu preț și mesaj pentru destinatar. |
-| `awb` | AWB și urmărire colet | Scrii curierul și AWB-ul în comandă; clientul primește email cu linkul de urmărire. AWB-urile din pluginul Sameday apar singure. |
-| `sameday` | Sameday și easybox | Livrare la adresă sau la easybox ales pe hartă, prin pluginul oficial Sameday. Aici pui prețurile finale; transportul gratuit se aplică și la easybox. Easybox apare doar când coletul încape într-un sertar; altfel, clientul vede de ce. |
+| `awb` | AWB și urmărire colet | Scrii curierul și AWB-ul în comandă; clientul primește email cu linkul de urmărire. Cu contul Sameday conectat, AWB-ul se face din butonul „Generează AWB”, iar câmpurile rămân pentru alt curier. |
+| `sameday` | Sameday și easybox | Livrare la adresă sau la easybox ales pe hartă, prin pluginul oficial Sameday. Aici pui prețurile finale; transportul gratuit se aplică și la easybox. Easybox apare doar când coletul încape într-un sertar; altfel, clientul vede de ce. Formularul de AWB e în română. |
 | `checkout-simplu` | Checkout scurt pentru România | Scoate câmpurile care nu se folosesc, pune județul înaintea localității și verifică numărul de telefon. |
 | `comanda-minima` | Comandă minimă și cantități | Valoare minimă a comenzii, plus cantitate minimă, maximă și multiplu pe produs (fila Inventar). |
 | `cos-lateral` | Coș lateral | Coșul se deschide în lateral când adaugi un produs. Cantitățile se schimbă pe loc. |
@@ -105,7 +107,7 @@ Se pornesc și se opresc din Magazin > Funcții, din `module` în fișierul clie
 | `newsletter` | Newsletter cu cupon de bun venit | Formular [newsletter], bifă la comandă și fereastră opțională. Abonarea se confirmă pe email, apoi vine cuponul. Lista se exportă în CSV. |
 | `numaratoare` | Numărătoare la promoții | Arată cât mai ține reducerea, din data reală de sfârșit pusă pe produs. Fără dată de sfârșit, nu apare. |
 | `promotii` | Promoții pe categorii | Reducere procentuală pe o categorie sau pe tot magazinul, cu dată de început și de sfârșit. Dacă produsul are deja un preț redus, rămâne cel mai mic. |
-| `puncte` | Puncte de fidelitate | Clienții cu cont strâng puncte la fiecare comandă finalizată și le folosesc la următoarea. La anulare sau retur, punctele se întorc. |
+| `puncte` | Puncte de fidelitate | Clienții cu cont strâng puncte la fiecare comandă finalizată și le folosesc la următoarea. La anulare sau retur, punctele se întorc; la un retur parțial se scad cele primite pentru suma dată înapoi. |
 | `reducere-cantitate` | Reducere la cantitate | Preț mai mic de la un număr de bucăți în sus. Regula generală se pune aici, iar pe produs se poate schimba (fila General). |
 
 ### Marketing și SEO
@@ -114,7 +116,7 @@ Se pornesc și se opresc din Magazin > Funcții, din `module` în fișierul clie
 |---|---|---|
 | `anunt` | Bară de anunț | Un rând deasupra antetului, pentru transport gratuit, promoții sau program de sărbători. Se poate programa. |
 | `feed-produse` | Feed Google, Meta și TikTok | Fișier XML cu toate produsele și variantele, la /feed-produse.xml. Se pune în Merchant Center, Meta Commerce Manager sau TikTok. |
-| `masurare` | Evenimente GA4 pentru Tag Manager | Vizualizare produs și listă, adăugare în coș, început de comandă și achiziție, cu valoarea reală. Fiecare are event_id, pentru deduplicare cu trimiterea de pe server. |
+| `masurare` | Evenimente GA4 pentru Tag Manager | Vizualizare produs și listă, adăugare în coș, început de comandă și achiziție, cu valoarea reală. Achiziția se trimite o singură dată și are event_id; trimiterea de pe server nu e inclusă. |
 | `seo` | SEO | Titlu și descriere pentru fiecare pagină, produs și categorie, imagine pentru rețele sociale, date structurate despre firmă. Se oprește singur dacă instalezi Yoast sau Rank Math. |
 | `whatsapp` | Buton WhatsApp | Buton fix pentru WhatsApp, care se dă la o parte când ar acoperi un buton sau un link. În coș e un rând sub total, iar la comandă lipsește. Pe pagina unui produs, mesajul începe cu numele și linkul lui. Apare doar dacă scrii numărul. |
 
@@ -124,15 +126,15 @@ Se pornesc și se opresc din Magazin > Funcții, din `module` în fișierul clie
 |---|---|---|
 | `contact` | Formular de contact | Formular [contact], cu protecție anti-spam. Mesajele ajung pe email și rămân salvate în administrare. |
 | `curatenie` | Pagini mai ușoare | Scoate din pagini scripturile de emoji, versiunea WordPress și linkurile care nu se folosesc. |
-| `erori` | Alertă la erori | Când o pagină se oprește cu eroare sau un email nu pleacă, apare în WooCommerce > Stare > Jurnale și primești un email, cel mult unul pe oră pentru aceeași eroare. |
+| `erori` | Alertă la erori | Când o pagină se oprește cu eroare, apare în WooCommerce > Stare > Jurnale și primești un email, cel mult unul pe oră pentru aceeași eroare. Când un email nu pleacă, vezi în administrare care și către cine. |
 | `imagini-webp` | Imagini WebP | Pozele JPG și PNG încărcate se transformă în WebP la toate mărimile. Originalul rămâne pe server. |
 | `lista-pregatire` | Listă de pregătire pentru depozit | Tipărește comenzile selectate: produse, cantități, SKU, adresă, mesaj de cadou și observații. |
-| `panou-client` | Administrare simplificată | Pentru rolul „Administrator magazin”: meniu scurt, fără reclame și notificări de la pluginuri. Pagina de autentificare poartă sigla magazinului. |
+| `panou-client` | Administrare simplificată | Pentru rolul „Administrator magazin”: meniu scurt, fără reclame și notificări de la pluginuri, cu lista „De făcut azi” pe prima pagină. Pagina de autentificare poartă sigla magazinului. |
 | `raport-email` | Raport săptămânal pe email | Lunea dimineața: comenzi, vânzări față de săptămâna trecută, produsele cele mai vândute și stocul pe terminate. |
 | `securitate` | Securitate | Limitează încercările de autentificare, închide XML-RPC, ascunde numele utilizatorilor, adaugă antete de securitate și capcană anti-bot la înregistrare și recenzii. |
 | `smtp` | Email prin SMTP | Emailurile pleacă de pe adresa domeniului, ca să nu ajungă în spam. Fără server completat, WordPress trimite ca de obicei. |
 
-În plus, din WooCommerce: variante, stocuri, cupoane, recenzii, rapoarte, conturi, rambursări. Clientul primește email și când îi anulezi comanda; îl oprești din WooCommerce > Setări > Emailuri.
+În plus, din WooCommerce: variante, stocuri, cupoane, recenzii, rapoarte, conturi, rambursări. Clientul primește email și când îi anulezi comanda; îl oprești din WooCommerce > Setări > Emailuri. Emailul de comandă finalizată spune „a plecat” doar dacă are AWB.
 
 ## Integrări
 

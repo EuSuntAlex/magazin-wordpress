@@ -21,6 +21,7 @@ require MRO_DIR . 'nucleu/module.php';
 require MRO_DIR . 'nucleu/zone.php';
 require MRO_DIR . 'nucleu/resurse.php';
 require MRO_DIR . 'nucleu/preturi.php';
+require MRO_DIR . 'nucleu/cont.php';
 if ( is_admin() ) {
 	require MRO_DIR . 'nucleu/admin.php';
 }

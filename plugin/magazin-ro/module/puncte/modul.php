@@ -8,7 +8,7 @@ if ( ! function_exists( 'mro_puncte' ) ) {
 	function mro_puncte_lei( int $n ): float { return round( $n * (float) mro_set( 'puncte', 'valoare' ) / 100, 2 ); }
 }
 return array(
-	'titlu' => 'Puncte de fidelitate', 'grup' => 'vanzare', 'descriere' => 'Clienții cu cont strâng puncte la fiecare comandă finalizată și le folosesc la următoarea. La anulare sau retur, punctele se întorc.',
+	'titlu' => 'Puncte de fidelitate', 'grup' => 'vanzare', 'descriere' => 'Clienții cu cont strâng puncte la fiecare comandă finalizată și le folosesc la următoarea. La anulare sau retur, punctele se întorc; la un retur parțial se scad cele primite pentru suma dată înapoi.',
 	'setari' => array( 'la_leu' => array( 'eticheta' => 'Puncte la 1 leu cheltuit', 'tip' => 'numar', 'implicit' => 1, 'pas' => '0.1' ), 'valoare' => array( 'eticheta' => '100 de puncte valorează (lei)', 'tip' => 'numar', 'implicit' => 5, 'pas' => '0.1' ), 'maxim' => array( 'eticheta' => 'Se pot folosi pentru cel mult (% din produse)', 'tip' => 'numar', 'implicit' => 50 ), 'bun_venit' => array( 'eticheta' => 'Puncte la crearea contului', 'tip' => 'numar', 'implicit' => 100 ) ),
 	'lista' => array( 'titlu' => 'Puncte', 'tabel' => 'puncte', 'coloane' => array( 'client' => 'Client (ID)', 'puncte' => 'Puncte', 'motiv' => 'Motiv', 'comanda' => 'Comanda', 'creat' => 'Data' ) ),
 	'activare' => function () { mro_tabel( 'puncte', "id bigint unsigned NOT NULL AUTO_INCREMENT,\nclient bigint unsigned NOT NULL,\npuncte int NOT NULL,\nmotiv varchar(40) NOT NULL,\ncomanda bigint NOT NULL DEFAULT 0,\ncreat datetime NOT NULL,\nPRIMARY KEY  (id),\nUNIQUE KEY o_data (client,motiv,comanda)" ); },
@@ -26,11 +26,19 @@ return array(
 		add_action( 'woocommerce_checkout_order_processed', function ( $id, $d, $o ) {
 			foreach ( $o->get_items( 'coupon' ) as $c ) { if ( 'puncte' === $c->get_code() ) { $n = (int) ceil( ( (float) $c->get_discount() + (float) $c->get_discount_tax() ) / (float) mro_set( 'puncte', 'valoare' ) * 100 ); mro_puncte_scrie( $o->get_customer_id(), -$n, 'folosite', $id ); $o->update_meta_data( '_mro_puncte_folosite', $n ); $o->save(); } }
 		}, 10, 3 );
-		add_action( 'woocommerce_order_status_completed', function ( $id, $o ) use ( $cate ) { if ( $o->get_customer_id() ) { mro_puncte_scrie( $o->get_customer_id(), $cate( (float) $o->get_total() - (float) $o->get_shipping_total() - (float) $o->get_shipping_tax() ), 'comanda', $id ); } }, 10, 2 );
+		// Suma pentru care se dau puncte: fara transport si, daca s-au dat deja bani inapoi, fara ei.
+		$inapoiat = function ( $o ): float { $s = 0; foreach ( $o->get_refunds() as $r ) { $s += (float) $r->get_amount() + (float) $r->get_shipping_total() + (float) $r->get_shipping_tax(); } return max( 0, $s ); };
+		add_action( 'woocommerce_order_status_completed', function ( $id, $o ) use ( $cate, $inapoiat ) { if ( $o->get_customer_id() ) { mro_puncte_scrie( $o->get_customer_id(), $cate( max( 0, (float) $o->get_total() - (float) $o->get_shipping_total() - (float) $o->get_shipping_tax() - $inapoiat( $o ) ) ), 'comanda', $id ); } }, 10, 2 );
+		// Retur partial: randul „retur” tine totalul scazut pana acum, deci la al doilea retur se rescrie, nu se aduna.
+		add_action( 'woocommerce_order_partially_refunded', function ( $id ) use ( $cate, $inapoiat ) {
+			global $wpdb; $o = wc_get_order( $id ); $t = $wpdb->prefix . 'mro_puncte'; $u = $o ? $o->get_customer_id() : 0; if ( ! $u ) { return; }
+			$c = (int) $wpdb->get_var( $wpdb->prepare( "SELECT puncte FROM $t WHERE client=%d AND motiv='comanda' AND comanda=%d", $u, $id ) ); if ( $c <= 0 ) { return; }
+			$wpdb->query( $wpdb->prepare( "INSERT INTO $t (client,puncte,motiv,comanda,creat) VALUES (%d,%d,'retur',%d,%s) ON DUPLICATE KEY UPDATE puncte=VALUES(puncte)", $u, -min( $c, $cate( $inapoiat( $o ) ) ), $id, current_time( 'mysql', true ) ) );
+		} );
 		$inapoi = function ( $id, $o ) use ( $cate ) {
 			global $wpdb; $u = $o->get_customer_id(); if ( ! $u ) { return; }
 			mro_puncte_scrie( $u, (int) $o->get_meta( '_mro_puncte_folosite' ), 'returnate', $id );
-			$c = (int) $wpdb->get_var( $wpdb->prepare( "SELECT puncte FROM {$wpdb->prefix}mro_puncte WHERE client=%d AND motiv='comanda' AND comanda=%d", $u, $id ) ); if ( $c ) { mro_puncte_scrie( $u, -$c, 'anulate', $id ); }
+			$c = (int) $wpdb->get_var( $wpdb->prepare( "SELECT SUM(puncte) FROM {$wpdb->prefix}mro_puncte WHERE client=%d AND motiv IN ('comanda','retur') AND comanda=%d", $u, $id ) ); if ( $c ) { mro_puncte_scrie( $u, -$c, 'anulate', $id ); }
 		};
 		foreach ( array( 'cancelled', 'refunded', 'failed' ) as $s ) { add_action( "woocommerce_order_status_$s", $inapoi, 10, 2 ); }
 		add_action( 'woocommerce_created_customer', fn( $u ) => mro_puncte_scrie( $u, (int) mro_set( 'puncte', 'bun_venit' ), 'bun venit' ) );

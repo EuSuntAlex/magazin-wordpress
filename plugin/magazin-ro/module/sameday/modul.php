@@ -81,7 +81,14 @@ return array(
 		} );
 		// La easybox nu vine un curier la usa.
 		add_filter( 'woocommerce_gateway_description', fn( $d, $id ) => 'cod' === $id && 'LN' === mro_sameday_ales() ? 'Plătești când ridici coletul.' : $d, 10, 2 );
-		add_filter( 'gettext_samedaycourier-shipping', fn( $t, $o ) => array( 'Show Locations Map' => 'Deschide harta', 'Sameday Locker' => 'Easybox', 'Ship to' => 'Ridici din', 'Please choose your EasyBox Locker !' => 'Alege un easybox de pe hartă.' )[ $o ] ?? $t, 10, 2 );
+		$texte = require __DIR__ . '/texte.php'; add_filter( 'gettext_samedaycourier-shipping', fn( $t, $o ) => $texte[ $o ] ?? $t, 10, 2 );
+		// Cateva cuvinte din formularul de AWB sunt scrise direct in engleza, in afara traducerilor. Formularul vine prin AJAX.
+		add_action( 'admin_print_footer_scripts', function () {
+			if ( ! in_array( get_current_screen()->id ?? '', array( 'woocommerce_page_wc-orders', 'shop_order', 'edit-shop_order' ), true ) ) { return; }
+			echo '<script>window.jQuery&&jQuery(document).ajaxComplete(function(){document.querySelectorAll(".sameday-calculated-weight-field").forEach(function(c){c.value=c.value.replace("Calculated Weight","Greutate calculată")});document.querySelectorAll(".sameday-tooltiptext td").forEach(function(c){c.textContent=c.textContent.replace("Small","Mic").replace("Medium","Mediu").replace("Large","Mare")})});</script>';
+		} );
+		// Codurile serviciului, trecute de plugin la livrare, nu ii spun nimic celui care pregateste comanda.
+		add_filter( 'woocommerce_hidden_order_itemmeta', fn( $l ) => array_merge( $l, array( 'service_id', 'service_code' ) ) );
 		// AWB-ul facut din pluginul Sameday apare la client, in cont si in emailuri.
 		add_filter( 'mro_awb', function ( $a, $o ) {
 			global $wpdb; if ( $a ) { return $a; }

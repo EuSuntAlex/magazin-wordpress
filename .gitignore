@@ -5,3 +5,4 @@ gata/
 clienti/*
 !clienti/.gitkeep
 .DS_Store
+.serena/

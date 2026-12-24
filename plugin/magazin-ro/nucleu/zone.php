@@ -122,3 +122,12 @@ foreach ( array( 'before' => array( -1, 'Scade cantitatea', '−' ), 'after' => 
 // Cosul actualizat din script nu mai arata „Am actualizat coșul”: mesajul muta pagina la fiecare apasare. Scriptul il citeste doar cititoarelor de ecran.
 add_filter( 'woocommerce_add_success', fn( $m ) => 'XMLHttpRequest' === ( $_SERVER['HTTP_X_REQUESTED_WITH'] ?? '' ) && __( 'Cart updated.', 'woocommerce' ) === $m ? '' : $m );
 mro_ajax( 'cos_nr', fn() => WC()->cart->get_cart_contents_count(), false );
+// Cosul se salveaza imediat, nu dupa ce pagina a plecat spre client: altfel o cerere facuta repede dupa aceea il gaseste gol.
+add_action( 'woocommerce_add_to_cart', fn() => WC()->session instanceof WC_Session_Handler ? WC()->session->save_data() : null, 999 );
+// Cine apasa „Adauga in cos” inainte sa se incarce scriptul variantelor trimite culoarea, dar nu si varianta. O gaseste serverul.
+add_action( 'wp_loaded', function () {
+	$p = ! empty( $_REQUEST['add-to-cart'] ) && empty( $_REQUEST['variation_id'] ) && is_numeric( $_REQUEST['add-to-cart'] ) ? wc_get_product( absint( $_REQUEST['add-to-cart'] ) ) : null; // phpcs:ignore
+	if ( ! $p || ! $p->is_type( 'variable' ) ) { return; }
+	$a = array(); foreach ( array_keys( $p->get_variation_attributes() ) as $n ) { $k = 'attribute_' . sanitize_title( $n ); $a[ $k ] = mro_cere( $k ); }
+	if ( ! in_array( '', $a, true ) && ( $v = WC_Data_Store::load( 'product' )->find_matching_product_variation( $p, $a ) ) ) { $_REQUEST['variation_id'] = $_POST['variation_id'] = $v; }
+}, 19 );

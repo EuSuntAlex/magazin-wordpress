@@ -16,6 +16,11 @@ add_action( 'admin_menu', function () {
 } );
 add_filter( 'plugin_action_links_' . plugin_basename( MRO_FISIER ), fn( $l ) => array( '<a href="' . esc_url( admin_url( 'admin.php?page=magazin-ro' ) ) . '">Funcții</a>' ) + $l );
 
+/** Ce cere legea poate opri doar administratorul site-ului, nu si clientul. */
+function mro_blocat( string $slug ): bool {
+	return 'legal' === ( mro_module()[ $slug ]['grup'] ?? '' ) && mro_activ( $slug ) && ! current_user_can( 'manage_options' );
+}
+
 function mro_camp_curat( array $c, $v ) {
 	$v = is_scalar( $v ) ? (string) wp_unslash( $v ) : '';
 	return match ( $c['tip'] ?? 'text' ) {
@@ -38,7 +43,7 @@ add_action( 'admin_post_mro_salveaza', function () {
 	}
 	$activ = array(); $s = get_option( 'mro_setari', array() );
 	foreach ( mro_module() as $slug => $d ) {
-		$activ[ $slug ] = empty( $_POST['activ'][ $slug ] ) ? 0 : 1;
+		$activ[ $slug ] = empty( $_POST['activ'][ $slug ] ) && ! mro_blocat( $slug ) ? 0 : 1;
 		foreach ( $d['setari'] as $k => $c ) {
 			if ( isset( $_POST['set'][ $slug ][ $k ] ) ) {
 				$s[ $slug ][ $k ] = mro_camp_curat( $c, $_POST['set'][ $slug ][ $k ] ); // phpcs:ignore
@@ -49,7 +54,7 @@ add_action( 'admin_post_mro_salveaza', function () {
 	update_option( 'mro_setari', $s );
 	set_transient( 'mro_reactiveaza', 1, HOUR_IN_SECONDS );
 	WC_Cache_Helper::get_transient_version( 'product', true );
-	wp_safe_redirect( admin_url( 'admin.php?page=magazin-ro&salvat=1' ) );
+	wp_safe_redirect( admin_url( 'admin.php?page=magazin-ro&salvat=1&grup=' . sanitize_key( mro_cere( 'grup' ) ) ) );
 	exit;
 } );
 
@@ -79,24 +84,37 @@ function mro_admin_camp( string $slug, string $k, array $c ): void {
 }
 
 function mro_admin_module(): void {
-	$m = mro_module(); $n = count( array_filter( array_keys( $m ), 'mro_activ' ) );
+	$m = mro_module(); $n = count( array_filter( array_keys( $m ), 'mro_activ' ) ); $gr = array();
+	foreach ( mro_grupuri() as $g => $e ) { $x = array_filter( $m, fn( $d ) => $g === $d['grup'] ); if ( $x ) { $gr[ $g ] = array( $e, $x ); } }
+	$ales = isset( $gr[ mro_cere( 'grup' ) ] ) ? mro_cere( 'grup' ) : array_key_first( $gr );
 	?>
-<style>.mro-a{max-width:1080px}.mro-a h2{margin:2.2em 0 .6em;font-size:1.35em}.mro-l{background:#fff;border:1px solid #dcdcde}.mro-m{display:grid;grid-template-columns:54px 1fr;padding:14px 16px;border-top:1px solid #ececee}.mro-m:first-child{border:0}.mro-m[hidden]{display:none}.mro-m h3{margin:0;font-size:14.5px}.mro-m>div>p{margin:.25em 0 0;color:#50575e;max-width:78ch}.mro-m details{margin-top:8px}.mro-m summary{cursor:pointer;color:#2271b1;width:max-content}.mro-c{display:grid;grid-template-columns:minmax(180px,260px) minmax(0,420px);gap:4px 16px;align-items:center;margin:.7em 0!important}.mro-c small{grid-column:2;color:#646970}.mro-c input:not([type=checkbox]),.mro-c textarea,.mro-c select{width:100%;max-width:none}.mro-s{appearance:none;width:38px!important;height:22px!important;border-radius:22px!important;background:#a7aaad!important;border:0!important;position:relative;margin:0!important;cursor:pointer}.mro-s::before{content:""!important;position:absolute;left:3px;top:3px;width:16px!important;height:16px!important;border-radius:50%;background:#fff;margin:0!important;float:none!important}.mro-s:checked{background:#1a7f37!important}.mro-s:checked::before{left:19px}.mro-j{position:sticky;bottom:0;background:#f0f0f1;padding:12px 0;display:flex;gap:16px;align-items:center;z-index:2}@media(max-width:782px){.mro-c{grid-template-columns:1fr}.mro-c small{grid-column:1}}</style>
+<style>.mro-a{max-width:1080px}.mro-a h2.mro-g{margin:1.6em 0 .6em;font-size:1.35em}.mro-l{background:#fff;border:1px solid #dcdcde}.mro-m{display:grid;grid-template-columns:54px 1fr;padding:14px 16px;border-top:1px solid #ececee}.mro-m:first-child{border:0}.mro-m[hidden]{display:none}.mro-m h3{margin:0;font-size:14.5px}.mro-m>div>p{margin:.25em 0 0;color:#50575e;max-width:78ch}.mro-lege{max-width:78ch}.mro-m details{margin-top:8px}.mro-m summary{cursor:pointer;color:#2271b1;width:max-content}.mro-c{display:grid;grid-template-columns:minmax(180px,260px) minmax(0,420px);gap:4px 16px;align-items:center;margin:.7em 0!important}.mro-c small{grid-column:2;color:#646970}.mro-c input:not([type=checkbox]),.mro-c textarea,.mro-c select{width:100%;max-width:none}.mro-s{appearance:none;width:38px!important;height:22px!important;border-radius:22px!important;background:#a7aaad!important;border:0!important;position:relative;margin:0!important;cursor:pointer}.mro-s::before{content:""!important;position:absolute;left:3px;top:3px;width:16px!important;height:16px!important;border-radius:50%;background:#fff;margin:0!important;float:none!important}.mro-s:checked{background:#1a7f37!important}.mro-s:checked::before{left:19px}.mro-s:disabled{opacity:.55;cursor:not-allowed}.mro-j{position:sticky;bottom:0;background:#f0f0f1;padding:12px 0;display:flex;gap:16px;align-items:center;z-index:2}.mro-a .nav-tab-wrapper{margin:14px 0 0;display:flex;flex-wrap:wrap;padding:0}.mro-a .nav-tab{margin:0 6px -1px 0;font-weight:600}.mro-a.js section{display:none}.mro-a.js section.ales,.mro-a.cauta section{display:block}.mro-a.cauta section.gol{display:none}.mro-nimic{display:none}@media(max-width:782px){.mro-c{grid-template-columns:1fr}.mro-c small{grid-column:1}.mro-a .nav-tab{margin:0 6px 6px 0}}</style>
 <div class="wrap mro-a"><h1>Funcțiile magazinului</h1>
 	<?php if ( isset( $_GET['salvat'] ) ) : // phpcs:ignore ?><div class="notice notice-success is-dismissible"><p>Am salvat.</p></div><?php endif; ?>
 	<p>Sunt pornite <?php echo (int) $n; ?> din <?php echo count( $m ); ?>. Când oprești o funcție, dispare din magazin, dar setările și datele ei rămân.</p>
-	<p><label for="mro-f" class="screen-reader-text">Caută o funcție</label><input type="search" id="mro-f" class="regular-text" placeholder="Caută o funcție"></p>
-	<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>"><input type="hidden" name="action" value="mro_salveaza"><?php wp_nonce_field( 'mro_salveaza' ); ?>
-	<?php foreach ( mro_grupuri() as $g => $e ) : $x = array_filter( $m, fn( $d ) => $g === $d['grup'] ); if ( ! $x ) { continue; } ?>
-		<section><h2><?php echo esc_html( $e ); ?></h2><div class="mro-l">
-		<?php foreach ( $x as $slug => $d ) : ?>
-			<div class="mro-m" id="modul-<?php echo esc_attr( $slug ); ?>"><input type="checkbox" class="mro-s" name="activ[<?php echo esc_attr( $slug ); ?>]" value="1" <?php checked( mro_activ( $slug ) ); ?> aria-labelledby="mro-t-<?php echo esc_attr( $slug ); ?>">
+	<p><label for="mro-f" class="screen-reader-text">Caută în toate funcțiile</label><input type="search" id="mro-f" class="regular-text" placeholder="Caută în toate funcțiile"></p>
+	<nav class="nav-tab-wrapper" aria-label="Grupuri de funcții"><?php foreach ( $gr as $g => $x ) { echo '<a class="nav-tab' . ( $g === $ales ? ' nav-tab-active' : '' ) . '" href="#grup-' . esc_attr( $g ) . '">' . esc_html( $x[0] ) . '</a>'; } ?></nav>
+	<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>"><input type="hidden" name="action" value="mro_salveaza"><input type="hidden" name="grup" value="<?php echo esc_attr( $ales ); ?>"><?php wp_nonce_field( 'mro_salveaza' ); ?>
+	<?php foreach ( $gr as $g => list( $e, $x ) ) : ?>
+		<section id="grup-<?php echo esc_attr( $g ); ?>"<?php echo $g === $ales ? ' class="ales"' : ''; ?>><h2 class="mro-g"><?php echo esc_html( $e ); ?></h2><?php if ( array_filter( array_keys( $x ), 'mro_blocat' ) ) : ?><p class="mro-lege">Funcțiile de aici sunt cerute de lege, deci rămân pornite. Le poate opri doar cine administrează site-ul. Setările le schimbi tu.</p><?php endif; ?><div class="mro-l">
+		<?php foreach ( $x as $slug => $d ) : $lege = mro_blocat( $slug ); ?>
+			<div class="mro-m" id="modul-<?php echo esc_attr( $slug ); ?>"><input type="checkbox" class="mro-s" name="activ[<?php echo esc_attr( $slug ); ?>]" value="1" <?php checked( mro_activ( $slug ) ); disabled( $lege ); ?> aria-labelledby="mro-t-<?php echo esc_attr( $slug ); ?>">
 				<div><h3 id="mro-t-<?php echo esc_attr( $slug ); ?>"><?php echo esc_html( $d['titlu'] ); ?></h3><p><?php echo esc_html( $d['descriere'] ); ?></p>
 				<?php if ( $d['setari'] ) : ?><details><summary>Setări</summary><?php foreach ( $d['setari'] as $k => $c ) { mro_admin_camp( $slug, $k, $c ); } ?></details><?php endif; ?></div></div>
 		<?php endforeach; ?></div></section>
 	<?php endforeach; ?>
+	<p class="mro-nimic" role="status">Nicio funcție nu se potrivește.</p>
 	<div class="mro-j"><?php submit_button( 'Salvează', 'primary', '', false ); ?></div></form></div>
-<script>document.getElementById('mro-f').addEventListener('input',function(){const v=this.value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');document.querySelectorAll('.mro-a section').forEach(s=>{let n=0;s.querySelectorAll('.mro-m').forEach(m=>{const d=m.textContent.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').includes(v);m.hidden=!d;n+=d});s.hidden=!n})})</script>
+<script>(function(){
+const a=document.querySelector('.mro-a'),f=document.getElementById('mro-f'),g=a.querySelector('[name=grup]'),s=[...a.querySelectorAll('section')],t=[...a.querySelectorAll('.nav-tab')],gol=a.querySelector('.mro-nimic');
+const curat=x=>x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+function grup(id){g.value=id.slice(5);s.forEach(x=>x.classList.toggle('ales',x.id===id));t.forEach(x=>{const e=x.hash==='#'+id;x.classList.toggle('nav-tab-active',e);e?x.setAttribute('aria-current','true'):x.removeAttribute('aria-current')})}
+function cauta(){const v=curat(f.value.trim());let n=0;a.classList.toggle('cauta',!!v);s.forEach(x=>{let k=0;x.querySelectorAll('.mro-m').forEach(m=>{const d=!v||curat(m.textContent).includes(v);m.hidden=!d;k+=d});x.classList.toggle('gol',!k);n+=k});gol.style.display=n?'none':'block';t.forEach(x=>x.classList.toggle('nav-tab-active',!v&&x.hash==='#grup-'+g.value))}
+/* linkurile de forma #modul-retragere deschid grupul si setarile functiei */
+function adresa(){const x=/^#(modul|grup)-[\w-]+$/.test(location.hash)&&document.getElementById(location.hash.slice(1));if(!x)return;f.value='';cauta();grup(x.closest('section').id);const d=x.matches('.mro-m')&&x.querySelector('details');if(d)d.open=true;if(x.matches('.mro-m'))x.scrollIntoView({block:'center'})}
+a.classList.add('js');t.forEach(x=>x.addEventListener('click',e=>{e.preventDefault();f.value='';cauta();grup(x.hash.slice(1));history.replaceState(null,'',x.hash)}));
+f.addEventListener('input',cauta);addEventListener('hashchange',adresa);grup('grup-'+g.value);adresa();
+})()</script>
 	<?php
 }
 

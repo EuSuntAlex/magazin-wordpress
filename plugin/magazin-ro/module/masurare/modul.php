@@ -2,7 +2,7 @@
 /** Evenimentele GA4 de e-commerce in dataLayer. De aici, GTM le trimite la GA4, Google Ads, Meta si TikTok, dupa acord. */
 defined( 'ABSPATH' ) || exit;
 return array(
-	'titlu' => 'Evenimente GA4 pentru Tag Manager', 'grup' => 'marketing', 'descriere' => 'Vizualizare produs și listă, adăugare în coș, început de comandă și achiziție, cu valoarea reală. Fiecare are event_id, pentru deduplicare cu trimiterea de pe server.',
+	'titlu' => 'Evenimente GA4 pentru Tag Manager', 'grup' => 'marketing', 'descriere' => 'Vizualizare produs și listă, adăugare în coș, început de comandă și achiziție, cu valoarea reală. Achiziția se trimite o singură dată și are event_id, ca să nu fie numărată dublu dacă o trimiți și de pe un server; trimiterea de pe server nu e inclusă.',
 	'porneste' => function () {
 		$art = function ( WC_Product $p, int $q = 1, ?float $pret = null ): array {
 			$b = $p->is_type( 'variation' ) ? wc_get_product( $p->get_parent_id() ) : $p; $c = $b ? wc_get_product_terms( $b->get_id(), 'product_cat', array( 'fields' => 'names' ) ) : array();
