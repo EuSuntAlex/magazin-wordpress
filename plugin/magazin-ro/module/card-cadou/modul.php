@@ -24,7 +24,7 @@ return array(
 			foreach ( $o->get_items() as $i ) {
 				$c = $i->get_meta( '_mro_card' ); $p = $i->get_product(); if ( ! $c || ! $e( $p ) ) { continue; }
 				for ( $n = 0; $n < $i->get_quantity(); $n++ ) {
-					$cod = 'CADOU-' . strtoupper( implode( '-', str_split( substr( mro_nou_token(), 0, 12 ), 4 ) ) ); $v = (float) $p->get_regular_price();
+					$cod = 'CADOU-' . strtoupper( implode( '-', str_split( substr( mro_nou_token(), 0, 12 ), 4 ) ) ); $v = (float) $p->get_regular_price( 'edit' );
 					$k = new WC_Coupon(); $k->set_code( $cod ); $k->set_discount_type( 'fixed_cart' ); $k->set_amount( $v ); $k->set_date_expires( strtotime( '+' . max( 1, (int) mro_set( 'card-cadou', 'luni' ) ) . ' months' ) ); $k->set_description( 'Card cadou, comanda ' . $o->get_order_number() ); $k->update_meta_data( '_mro_sold', $v ); $k->save();
 					$coduri[] = $cod;
 					mro_email( $c['email'], 'Ai primit un card cadou de la ' . $c['dela'], 'Ai primit un cadou', '<p>' . esc_html( $c['dela'] ) . ' ți-a trimis un card cadou de ' . wc_price( $v ) . '.</p>' . ( $c['mesaj'] ? '<blockquote>' . nl2br( esc_html( $c['mesaj'] ) ) . '</blockquote>' : '' ) . '<p>Codul tău: <strong style="font-size:20px">' . esc_html( $cod ) . '</strong></p><p>Se scrie la „Cupon”, când comanzi. Ce nu folosești rămâne pe card. Valabil până la ' . esc_html( wp_date( 'j F Y', $k->get_date_expires()->getTimestamp() ) ) . '.</p>' . mro_buton_email( wc_get_page_permalink( 'shop' ), 'Vezi produsele' ) );

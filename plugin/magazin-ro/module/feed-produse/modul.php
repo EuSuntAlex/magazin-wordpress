@@ -3,7 +3,8 @@
 defined( 'ABSPATH' ) || exit;
 if ( ! function_exists( 'mro_feed_scrie' ) ) {
 	function mro_feed_cale(): string { return wp_upload_dir( null, false )['basedir'] . '/magazin-ro/feed-produse.xml'; }
-	function mro_feed_scrie(): int {
+	function mro_feed_scrie(): int { return mro_ca_vitrina( 'mro_feed_scrie_acum' ); }
+	function mro_feed_scrie_acum(): int {
 		$cale = mro_feed_cale(); wp_mkdir_p( dirname( $cale ) ); $n = 0;
 		$x = new XMLWriter(); $x->openUri( "$cale.tmp" ); $x->startDocument( '1.0', 'UTF-8' ); $x->startElement( 'rss' ); $x->writeAttribute( 'version', '2.0' ); $x->writeAttribute( 'xmlns:g', 'http://base.google.com/ns/1.0' );
 		$x->startElement( 'channel' ); $x->writeElement( 'title', get_bloginfo( 'name' ) ); $x->writeElement( 'link', home_url( '/' ) ); $x->writeElement( 'description', get_bloginfo( 'description' ) );

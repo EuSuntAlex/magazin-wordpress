@@ -1,9 +1,11 @@
 #!/bin/bash
 # Pregateste magazinul local pentru gazduire: fisierele si baza de date, cu adresa finala.
 #   bin/exporta.sh https://www.client.ro
+# Se opreste daca in baza de date au ramas adrese de proba (.test).
 source "$(dirname "$0")/_comun.sh"
 URL="${1%/}"; [[ "$URL" =~ ^https?://[^/]+ ]] || eroare "Spune-mi adresa finala: bin/exporta.sh https://www.client.ro"
 porneste_db; D="$BAZA/gata/$(echo "$URL" | sed -E 's#https?://##; s#[^A-Za-z0-9.-]#_#g')"; [ -e "$D" ] && eroare "Exista deja $D. Muta-l sau sterge-l, ca sa nu amestec doua exporturi."
+spune "Caut adrese de proba"; wp magazin verifica || eroare "exportul s-a oprit: in magazinul clientului, mesajele ar pleca la adrese inventate"
 mkdir -p "$D"; spune "Baza de date, cu adresa $URL"
 # Pe local parola e „admin”. In export intra una noua, scrisa in parola-admin.txt; apoi contul local revine la cea veche.
 NOUA="$(openssl rand -base64 24 | tr -d '/+=')"; inapoi() { wp user update admin --user_pass="$(cat "$LOCAL/.parola")" --skip-email --quiet; }

@@ -1,6 +1,6 @@
 <?php
 /**
- * Comenzi: wp magazin aplica client.json | wp magazin module | wp magazin porneste <modul> | wp magazin opreste <modul> | wp magazin demo <folder> | wp magazin demo_sterge | wp magazin meniu_din_categorii | wp magazin acasa
+ * Comenzi: wp magazin aplica client.json | wp magazin module | wp magazin porneste <modul> | wp magazin opreste <modul> | wp magazin demo <folder> | wp magazin demo_sterge | wp magazin meniu_din_categorii | wp magazin acasa | wp magazin verifica
  */
 defined( 'ABSPATH' ) || exit;
 
@@ -54,9 +54,36 @@ class MRO_CLI {
 	private function general( $j ) {
 		$m = $j['magazin'] ?? array();
 		$this->pune( array( 'blogname' => $m['nume'] ?? 'Magazin', 'blogdescription' => $m['slogan'] ?? '', 'timezone_string' => 'Europe/Bucharest', 'date_format' => 'j F Y', 'time_format' => 'H:i', 'start_of_week' => 1, 'permalink_structure' => '/%postname%/', 'default_comment_status' => 'closed', 'default_ping_status' => 'closed', 'default_pingback_flag' => '', 'users_can_register' => 0, 'blog_public' => empty( $m['indexare'] ) ? 0 : 1, 'uploads_use_yearmonth_folders' => 1 ) );
-		if ( ! empty( $m['email'] ) ) { $this->pune( array( 'woocommerce_email_from_address' => $m['email'], 'woocommerce_email_from_name' => $m['nume'] ?? '' ) ); foreach ( array( 'new_order', 'cancelled_order', 'failed_order' ) as $e ) { $s = get_option( "woocommerce_{$e}_settings", array() ); update_option( "woocommerce_{$e}_settings", array( 'enabled' => 'yes', 'recipient' => $m['email'] ) + (array) $s ); } }
+		$this->adresa( sanitize_email( ( $m['email'] ?? '' ) ?: ( $j['firma']['email'] ?? '' ) ), $m['nume'] ?? '' );
 		foreach ( get_posts( array( 'post_type' => 'page', 'numberposts' => -1, 'post_status' => 'any' ) ) as $p ) { if ( in_array( $p->post_title, array( 'Pagină exemplu', 'Sample Page' ), true ) ) { wp_delete_post( $p->ID, true ); } }
 		foreach ( array( 'hello-world', 'salut-lume', 'sample-page', 'pagina-exemplu', 'refund_returns', 'privacy-policy', 'politica-de-confidentialitate' ) as $s ) { foreach ( array( 'post', 'page' ) as $t ) { $p = get_page_by_path( $s, OBJECT, $t ); if ( $p ) { $p->ID !== (int) ( get_option( 'mro_pagini', array() )['confidentialitate'] ?? 0 ) && wp_delete_post( $p->ID, true ); } } }
+	}
+	/**
+	 * Adresa magazinului, peste tot unde ajunge un mesaj pentru el: site, contul de administrator, comenzi, retrageri, stoc.
+	 * Adresele de proba (.test) se inlocuiesc in toate setarile. Adresa veche, daca era una reala, doar in locurile de mai jos: un destinatar
+	 * adaugat de client din panou sau contul lui de la un procesator de plati raman cum sunt.
+	 */
+	private function adresa( string $noua, string $nume ): void {
+		global $wpdb;
+		if ( ! $noua ) { WP_CLI::warning( 'Lipseste adresa magazinului: completeaza magazin.email in fisier. Fara ea, comenzile si cererile de retragere nu ajung la nimeni.' ); return; }
+		$vechi = array( (string) get_option( 'admin_email' ), (string) get_option( 'woocommerce_email_from_address' ) ); $de_schimbat = fn( $e ) => $e !== $noua && ( in_array( $e, $vechi, true ) || (bool) mro_adrese_proba( $e ) );
+		$lista = fn( $l ) => implode( ', ', array_unique( array_map( fn( $e ) => $de_schimbat( $e ) ? $noua : $e, array_filter( array_map( 'trim', explode( ',', (string) $l ) ) ) ) ) ) ?: $noua;
+		foreach ( array( 'send_site_admin_email_change_email', 'send_email_change_email' ) as $h ) { add_filter( $h, fn( $d, $v ) => $d && ! mro_adrese_proba( (string) ( is_array( $v ) ? $v['user_email'] : $v ) ), 10, 2 ); } // nu scrie la o adresa inventata ca a fost schimbata
+		foreach ( $wpdb->get_col( mro_sql_optiuni_proba() ) as $o ) { $v = get_option( $o ); if ( ! is_object( $v ) ) { update_option( $o, map_deep( $v, fn( $x ) => is_string( $x ) ? str_ireplace( mro_adrese_proba( $x ), $noua, $x ) : $x ) ); } } // phpcs:ignore
+		$this->pune( array( 'admin_email' => $lista( get_option( 'admin_email' ) ), 'woocommerce_email_from_address' => $noua, 'woocommerce_email_from_name' => $nume, 'woocommerce_stock_email_recipient' => $lista( get_option( 'woocommerce_stock_email_recipient' ) ) ) );
+		foreach ( WC()->mailer()->get_emails() as $e ) {
+			if ( $e->is_customer_email() || ! isset( $e->get_form_fields()['recipient'] ) ) { continue; }
+			$s = (array) get_option( $e->get_option_key(), array() ); $s['recipient'] = $lista( $s['recipient'] ?? '' ); if ( in_array( $e->id, array( 'new_order', 'cancelled_order', 'failed_order' ), true ) ) { $s['enabled'] = 'yes'; } update_option( $e->get_option_key(), $s );
+		}
+		foreach ( get_users( array( 'role' => 'administrator' ) ) as $u ) {
+			if ( ! $de_schimbat( $u->user_email ) ) { continue; }
+			$r = email_exists( $noua ) ? new WP_Error( 'e', 'adresa e deja a altui cont' ) : wp_update_user( array( 'ID' => $u->ID, 'user_email' => $noua ) ); if ( is_wp_error( $r ) ) { WP_CLI::warning( "Contul {$u->user_login} a ramas cu {$u->user_email}: " . $r->get_error_message() ); }
+		}
+	}
+	/** Cauta adrese de proba (.test) ramase in baza de date: setari, conturi, comenzi, pagini. Exportul se opreste daca gaseste una. */
+	public function verifica() {
+		$l = mro_adrese_ramase(); foreach ( $l as $unde => $x ) { WP_CLI::log( "  $unde: " . implode( ', ', array_slice( $x, 0, 8 ) ) . ( count( $x ) > 8 ? ' si inca ' . ( count( $x ) - 8 ) : '' ) ); }
+		$l ? WP_CLI::error( 'Au ramas adrese de proba (.test). Pune adresa reala la magazin.email si firma.email in fisierul clientului, aplica-l, apoi sterge definitiv comenzile, conturile si inscrierile de proba.' ) : WP_CLI::success( 'Nicio adresa de proba.' );
 	}
 	private function module_si_setari( $j ) {
 		$o = array(); foreach ( mro_module() as $s => $d ) { $o[ $s ] = (int) ( $j['module'][ $s ] ?? $d['implicit'] ); }
@@ -175,6 +202,24 @@ class MRO_CLI {
 	public function meniu_din_categorii() { $this->meniu( get_terms( array( 'taxonomy' => 'product_cat', 'parent' => 0, 'hide_empty' => true, 'fields' => 'ids', 'exclude' => array( (int) get_option( 'default_product_cat' ) ) ) ) ); WP_CLI::success( 'Meniul e gata' ); }
 	/** Sterge doar produsele, articolele si pozele puse de demo. */
 	public function demo_sterge() { foreach ( get_option( 'mro_demo', array() ) as $id ) { $p = wc_get_product( $id ); $p ? $p->delete( true ) : wp_delete_post( $id, true ); } delete_option( 'mro_demo' ); WP_CLI::success( 'Am sters demo-ul' ); }
+}
+
+/** Adresele de proba (.test) dintr-un text. */
+function mro_adrese_proba( string $t ): array { return preg_match_all( '/[\w.+-]+@(?:[\w-]+\.)+test\b/i', $t, $m ) ? array_values( array_unique( array_map( 'strtolower', $m[0] ) ) ) : array(); }
+/** Setarile in care a ramas o adresa de proba; valorile temporare si sarcinile programate dispar singure. */
+function mro_sql_optiuni_proba( string $ce = 'option_name' ): string { global $wpdb; return "SELECT $ce FROM {$wpdb->options} WHERE option_value LIKE '%@%.test%' AND option_name NOT LIKE '%\\_transient\\_%' AND option_name <> 'cron'"; }
+/** Toate adresele de proba din baza de date, pe locuri. Fara cozi de sarcini, sesiuni, jurnale si valori temporare: dispar singure. */
+function mro_adrese_ramase(): array {
+	global $wpdb; $r = array(); $nume = array( 'options' => 'Setari', 'users' => 'Conturi', 'usermeta' => 'Conturi', 'posts' => 'Pagini, produse si comenzi', 'postmeta' => 'Pagini, produse si comenzi', 'comments' => 'Recenzii si note de comanda', 'mro_abonati' => 'Abonati la newsletter', 'mro_cosuri' => 'Cosuri abandonate', 'mro_mesaje' => 'Mesaje din contact', 'mro_intrebari' => 'Intrebari despre produse', 'mro_oferte' => 'Cereri de oferta' );
+	foreach ( $wpdb->get_col( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $wpdb->prefix ) . '%' ) ) as $t ) {
+		$n = substr( $t, strlen( $wpdb->prefix ) ); if ( preg_match( '/^(actionscheduler_|woocommerce_sessions|woocommerce_log|wc_admin_note|wc_customer_lookup|wc_rate_limits)/', $n ) ) { continue; }
+		foreach ( $wpdb->get_results( "SHOW COLUMNS FROM `$t`" ) as $c ) {
+			if ( ! preg_match( '/char|text|json/i', $c->Type ) ) { continue; }
+			if ( 'options' === $n && 'option_value' !== $c->Field ) { continue; }
+			foreach ( $wpdb->get_results( 'options' === $n ? mro_sql_optiuni_proba( 'option_name AS k, option_value AS v' ) : "SELECT '' AS k, `{$c->Field}` AS v FROM `$t` WHERE `{$c->Field}` LIKE '%@%.test%' LIMIT 500" ) as $x ) { foreach ( mro_adrese_proba( (string) $x->v ) as $e ) { $r[ $nume[ $n ] ?? ( str_starts_with( $n, 'wc_order' ) ? 'Comenzi' : $n ) ][ $x->k . $e ] = $e . ( $x->k ? " ({$x->k})" : '' ); } } // phpcs:ignore
+		}
+	}
+	return array_map( 'array_values', $r );
 }
 
 function mro_importa_poza( string $f, string $alt ): int {

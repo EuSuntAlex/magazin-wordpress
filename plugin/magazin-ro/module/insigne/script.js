@@ -1,0 +1,2 @@
+/* Pe pagina produsului, insigna arata reducerea variantei alese; dispare la o varianta fara reducere. */
+M.gata(function(){const b=document.querySelector('.mro-zona--produs-sus .mro-insigna--reducere');if(!b||!window.jQuery)return;const t=b.textContent;jQuery('.variations_form').on('found_variation',(e,v)=>{b.hidden=!v.mro_reducere;if(v.mro_reducere)b.textContent='−'+v.mro_reducere+'%'}).on('reset_data',()=>{b.hidden=false;b.textContent=t})});

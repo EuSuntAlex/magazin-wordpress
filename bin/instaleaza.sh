@@ -31,8 +31,9 @@ if [ ! -f "$SITE/wp-config.php" ]; then
 fi
 mkdir -p "$SITE/wp-content/mu-plugins"; cp "$BAZA/unelte/emailuri-locale.php" "$SITE/wp-content/mu-plugins/" 
 if ! wp core is-installed 2>/dev/null; then
+  EMAIL="$(php -r '$j=json_decode(file_get_contents($argv[1]),true);echo ($j["magazin"]["email"]??"")?:($j["firma"]["email"]??"");' "$FISIER")" # „aplica” o pune apoi si la retrageri, stoc si comenzi
   spune "Instalez WordPress"; printf 'admin\n' > "$LOCAL/.parola" # doar pe local; exporta.sh pune alta parola in ce pleaca la client
-  wp core install --url="http://localhost:$PORT" --title="Magazin" --admin_user=admin --admin_password="$(cat "$LOCAL/.parola")" --admin_email=admin@magazin.test --skip-email --quiet || exit 1
+  wp core install --url="http://localhost:$PORT" --title="Magazin" --admin_user=admin --admin_password="$(cat "$LOCAL/.parola")" --admin_email="${EMAIL:-admin@magazin.test}" --skip-email --quiet || exit 1
 fi
 (umask 077; printf 'Adresa: http://localhost:%s/wp-admin\nUtilizator: admin\nParola: %s\n' "$PORT" "$(cat "$LOCAL/.parola")" > "$LOCAL/acces-admin.txt")
 # Legate, nu copiate: ce schimbi in tema/ si plugin/ se vede imediat.

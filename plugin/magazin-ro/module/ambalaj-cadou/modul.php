@@ -3,7 +3,7 @@ defined( 'ABSPATH' ) || exit;
 return array(
 	'titlu' => 'Ambalaj cadou', 'grup' => 'comanda',
 	'descriere' => 'Bifă la comandă pentru ambalaj cadou, cu preț și mesaj pentru destinatar.',
-	'setari' => array( 'pret' => array( 'eticheta' => 'Preț ambalaj (lei)', 'tip' => 'numar', 'implicit' => 15 ), 'text' => array( 'eticheta' => 'Textul bifei', 'tip' => 'text', 'implicit' => 'Împachetează comanda pentru cadou' ) ),
+	'setari' => array( 'pret' => array( 'eticheta' => 'Preț ambalaj (lei, cu TVA)', 'tip' => 'numar', 'implicit' => 15 ), 'text' => array( 'eticheta' => 'Textul bifei', 'tip' => 'text', 'implicit' => 'Împachetează comanda pentru cadou' ) ),
 	'porneste' => function () {
 		$vrea = function (): bool {
 			if ( isset( $_POST['post_data'] ) ) { parse_str( wp_unslash( $_POST['post_data'] ), $d ); return ! empty( $d['mro_cadou'] ); } // phpcs:ignore
@@ -16,7 +16,7 @@ return array(
 		} );
 		add_action( 'woocommerce_cart_calculate_fees', function ( $c ) use ( $vrea ) {
 			$p = (float) mro_set( 'ambalaj-cadou', 'pret' );
-			if ( $p && $vrea() ) { $c->add_fee( 'Ambalaj cadou', $p, false ); }
+			if ( $p && $vrea() ) { mro_taxa( $c, 'Ambalaj cadou', $p ); }
 		} );
 		add_action( 'woocommerce_checkout_create_order', function ( $o ) use ( $vrea ) {
 			if ( $vrea() ) { $o->update_meta_data( '_mro_cadou', 1 ); $o->update_meta_data( '_mro_cadou_mesaj', sanitize_textarea_field( wp_unslash( $_POST['mro_cadou_mesaj'] ?? '' ) ) ); } // phpcs:ignore

@@ -16,7 +16,9 @@ Admin: http://localhost:8090/wp-admin, utilizator `admin`, parola `admin` (doar 
 1. `cp client.exemplu.json clienti/firma.json` și completează-l: firmă, culori, TVA, livrare, plăți, funcții.
 2. `bin/instaleaza.sh clienti/firma.json --de-la-zero` (cu `--demo` dacă vrei produsele de probă). Înlocuiește magazinul local; baza veche se salvează în `.local/copii/`, dar pozele încărcate se șterg.
 3. Lucrezi la aspect și la produse.
-4. `bin/exporta.sh https://www.client.ro` face arhiva și baza de date pentru găzduire, în `gata/`.
+4. `bin/exporta.sh https://www.client.ro` face arhiva și baza de date pentru găzduire, în `gata/`. Se oprește dacă mai găsește o adresă de probă (`.test`) și spune unde; o cauți și singur cu `wp magazin verifica`.
+
+Adresa din `magazin.email` ajunge peste tot: site, contul de administrator, comenzi, retrageri, stoc, întrebări, raport. O schimbi în fișier și îl aplici din nou; un destinatar adăugat de client din panou rămâne.
 
 Vrei mai mulți clienți în paralel? Pune înaintea comenzilor `MAGAZIN_SITE=~/cale/client MAGAZIN_LOCAL=~/cale/client-local MAGAZIN_PORT=8091`. Tema și pluginul rămân legate de șablon; pentru un proiect separat, copiază tot folderul.
 
@@ -50,7 +52,7 @@ Se pornesc și se opresc din Magazin > Funcții, din `module` în fișierul clie
 | `cookies` | Cookies, consimțământ și Tag Manager | Banner cu „Accept” și „Refuz” la fel de vizibile, alegere pe categorii, Consent Mode v2. Încarcă GTM doar după acord. |
 | `date-firma` | Datele firmei | Denumire, CUI, sediu și contact, scrise o singură dată. Apar în subsol, în paginile legale și în emailuri. |
 | `gdpr` | Cereri GDPR din cont | Clientul cere din contul lui o copie a datelor sau ștergerea contului. Cererea apare în Instrumente, după ce o confirmă pe email. |
-| `pret-30-zile` | Cel mai mic preț din 30 de zile | Ține istoricul prețurilor și scrie la produsele reduse care a fost cel mai mic preț din cele 30 de zile dinaintea reducerii. |
+| `pret-30-zile` | Cel mai mic preț din 30 de zile | Ține istoricul prețurilor. Prețul tăiat și procentul pornesc de la cel mai mic preț din cele 30 de zile dinaintea reducerii, cum cere legea. Dacă prețul nou nu e mai mic decât acela, produsul nu apare ca redus. |
 | `retragere` | Buton de retragere din contract | Obligatoriu din 19 iunie 2026. Pune „Retrageți-vă din contract aici” în subsol, în cont și în emailul de comandă; clientul primește confirmarea cu data și ora. |
 | `termeni` | Dovada acceptării termenilor | Salvează în comandă data și ora la care clientul a acceptat termenii, plus versiunea lor. |
 
@@ -66,7 +68,7 @@ Se pornesc și se opresc din Magazin > Funcții, din `module` în fișierul clie
 | `cos-lateral` | Coș lateral | Coșul se deschide în lateral când adaugi un produs. Cantitățile se schimbă pe loc. |
 | `firma-checkout` | Facturare pe firmă | Persoană fizică sau firmă la comandă. Verifică CUI-ul și completează datele firmei din ANAF. Compatibil cu SmartBill. |
 | `livrare-estimata` | Livrare estimată | Arată ziua în care ajunge comanda. Sare peste weekend și sărbătorile legale din România, inclusiv Paștele. |
-| `taxa-ramburs` | Taxă de ramburs | Adaugă o taxă când clientul plătește la livrare. Se poate anula peste o valoare a coșului. |
+| `taxa-ramburs` | Taxă de ramburs | Adaugă o taxă când clientul plătește la livrare, cu TVA-ul ei în comandă. Se poate anula peste o valoare a coșului. |
 | `transport-gratuit` | Bară transport gratuit | „Mai adaugă X lei pentru transport gratuit”, în coș, în coșul lateral și la comandă. Pragul vine din metoda de livrare gratuită. |
 
 ### Pagina de produs și catalog
@@ -162,6 +164,9 @@ Coșul și comanda folosesc varianta clasică WooCommerce, nu cea cu blocuri, pe
 ## Înainte de lansare
 
 - [ ] Datele firmei reale; `"indexare": true`
+- [ ] Adresa reală la `magazin.email` și `firma.email`; comenzile, conturile și înscrierile de probă, șterse definitiv
+- [ ] Taxa de ramburs nu trece de cât te costă pe tine rambursul la curier (OUG 34/2014, art. 19¹)
+- [ ] Magazin mutat de pe alt site: istoricul prețurilor pornește de la zero. În primele 30 de zile, prețul obișnuit trebuie să fie cel mai mic preț practicat înainte de reducere
 - [ ] Textele legale citite de un avocat: sunt un punct de plecare, nu consultanță
 - [ ] Pictograma SAL oficială, încărcată la „ANPC și SAL”
 - [ ] HTTPS, parola de admin din `gata/<site>/parola-admin.txt` (exportul pune singur una nouă, nu „admin”), 2FA pentru administratori

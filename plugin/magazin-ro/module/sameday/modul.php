@@ -9,7 +9,6 @@ if ( ! function_exists( 'mro_sameday_e' ) ) {
 	function mro_sameday_cont(): bool { return ! empty( get_option( 'woocommerce_samedaycourier_settings', array() )['user'] ); }
 	/** Cod Sameday => [setare, ID Sameday]. ID-ul conteaza doar pana la conectarea contului: importul din plugin il pune pe cel real. */
 	function mro_sameday_servicii(): array { return array( '24' => array( 'acasa', 7, '24H' ), 'LN' => array( 'easybox', 15, 'Locker NextDay' ) ); }
-	function mro_sameday_net( float $pret ): float { return wc_tax_enabled() ? $pret - array_sum( WC_Tax::calc_inclusive_tax( $pret, WC_Tax::get_base_tax_rates() ) ) : $pret; }
 	/**
 	 * Scrie preturile si numele in serviciile pluginului si le porneste. Importul din contul Sameday le aduce oprite si fara pret,
 	 * deci se reface la fiecare intrare in admin. Fara cont, pune doua servicii de proba, ca harta sa mearga in demo.
@@ -22,7 +21,7 @@ if ( ! function_exists( 'mro_sameday_e' ) ) {
 		}
 		foreach ( mro_sameday_servicii() as $cod => $s ) {
 			$p = (float) mro_set( 'sameday', 'pret_' . $s[0] );
-			$v = $p > 0 ? array( 'name' => mro_set( 'sameday', 'nume_' . $s[0] ), 'price' => number_format( mro_sameday_net( $p ), 2, '.', '' ), 'status' => 1 ) : array( 'status' => 0 );
+			$v = $p > 0 ? array( 'name' => mro_set( 'sameday', 'nume_' . $s[0] ), 'price' => number_format( mro_imparte_tva( $p, WC_Tax::get_base_tax_rates() )[0], 2, '.', '' ), 'status' => 1 ) : array( 'status' => 0 );
 			foreach ( $wpdb->get_results( $wpdb->prepare( "SELECT * FROM $t WHERE sameday_code=%s", (string) $cod ), ARRAY_A ) as $r ) {
 				if ( array_filter( $v, fn( $x, $k ) => is_numeric( $x ) && is_numeric( $r[ $k ] ) ? abs( $x - $r[ $k ] ) > 0.001 : (string) $x !== (string) $r[ $k ], ARRAY_FILTER_USE_BOTH ) ) { $wpdb->update( $t, $v, array( 'id' => $r['id'] ) ); WC_Cache_Helper::get_transient_version( 'shipping', true ); }
 			}
@@ -48,7 +47,7 @@ return array(
 				echo '<div class="notice notice-info"><p><strong>Sameday merge fără cont, de probă.</strong> Clientul poate alege un easybox, dar AWB-ul cere contul Sameday: <a href="' . esc_url( admin_url( 'admin.php?page=wc-settings&tab=shipping&section=samedaycourier' ) ) . '">conectează-l</a>, apoi importă serviciile, punctele de ridicare și lockerele.</p></div>';
 			}
 		} );
-		// Pretul exact din setari (pluginul rotunjeste fara TVA la doi bani) si transport gratuit peste prag.
+		// Pretul exact din setari (pluginul stie doar pretul fara TVA, la cota standard) si transport gratuit peste prag.
 		add_filter( 'woocommerce_package_rates', function ( $r ) {
 			$ale = array_filter( $r, fn( $x ) => 'samedaycourier' === $x->get_method_id() ); if ( ! $ale ) { return $r; }
 			$gratis = array_filter( $r, fn( $x ) => 'free_shipping' === $x->get_method_id() );
@@ -56,7 +55,7 @@ return array(
 			foreach ( $ale as $x ) {
 				$p = (float) mro_set( 'sameday', 'pret_' . ( mro_sameday_servicii()[ $x->get_meta_data()['service_code'] ?? '' ][0] ?? '' ), 0 );
 				if ( $gratis ) { $x->set_cost( 0 ); $x->set_taxes( array() ); }
-				elseif ( $fix && $p > 0 ) { $n = mro_sameday_net( $p ); $x->set_cost( $n ); $x->set_taxes( wc_tax_enabled() ? WC_Tax::calc_shipping_tax( $n, $cote ) : array() ); }
+				elseif ( $fix && $p > 0 ) { list( $n, $tva ) = mro_imparte_tva( $p, $cote ); $x->set_cost( $n ); $x->set_taxes( $tva ); }
 			}
 			return array_diff_key( $r, $gratis );
 		}, 40 );

@@ -1,9 +1,51 @@
 <?php
 /**
+ * Preturile vazute de cumparator, taxele cu TVA si reducerile pe linie de cos.
+ */
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Suntem in fata cumparatorului (pagini, cos, cererile din pagina)? Doar aici se schimba pretul de la care se anunta o reducere.
+ * In panou, in API-ul folosit de alte programe, in sarcinile programate si in WP-CLI raman preturile scrise de magazin, ca nimic sa nu le salveze peste.
+ */
+function mro_vitrina(): bool {
+	return ! empty( $GLOBALS['mro_ca_vitrina'] ) || ( ! is_admin() && ! wp_doing_cron() && ! ( defined( 'WP_CLI' ) && WP_CLI ) && ( ! defined( 'REST_REQUEST' ) || ! REST_REQUEST || WC()->is_store_api_request() ) );
+}
+/** Ruleaza ceva cu preturile din vitrina, oriunde am fi: istoricul preturilor, fluxul de produse. */
+function mro_ca_vitrina( callable $f ) {
+	$v = $GLOBALS['mro_ca_vitrina'] ?? false;
+	$GLOBALS['mro_ca_vitrina'] = true;
+	try {
+		return $f();
+	} finally {
+		$GLOBALS['mro_ca_vitrina'] = $v;
+	}
+}
+
+/**
+ * Imparte o suma cu TVA inclus in net si TVA, la ban: [net, [cota => TVA]]. Net plus TVA da exact suma, deci clientul plateste ce scrie in setari;
+ * cu zecimale lungi, cateva taxe adunate ar muta totalul cu un ban.
+ */
+function mro_imparte_tva( float $suma, array $cote ): array {
+	$t = wc_tax_enabled() ? array_map( 'wc_round_tax_total', WC_Tax::calc_inclusive_tax( $suma, $cote ) ) : array();
+	return array( round( $suma - array_sum( $t ), wc_get_price_decimals() ), $t );
+}
+/**
+ * Adauga o taxa la comanda (ramburs, ambalaj). Suma e cea platita de client; TVA-ul din ea merge pe cota produselor din cos,
+ * ca la transport: cota standard daca e macar un produs la cota standard, altfel cea redusa.
+ */
+function mro_taxa( WC_Cart $c, string $nume, float $suma ): void {
+	$clase = wc_tax_enabled() ? $c->get_cart_item_tax_classes() : array();
+	$clasa = in_array( '', $clase, true ) ? '' : (string) reset( $clase );
+	list( $net, $tva ) = mro_imparte_tva( $suma, $clase ? WC_Tax::get_rates( $clasa, $c->get_customer() ) : array() );
+	$c->fees_api()->add_fee( array( 'name' => $nume, 'amount' => $net, 'taxable' => (bool) $clase, 'tax_class' => $clasa, 'mro_tva' => $tva ) );
+}
+add_filter( 'woocommerce_cart_totals_get_fees_from_cart_taxes', fn( $t, $f ) => $t && isset( $f->object->mro_tva ) ? wc_add_number_precision_deep( $f->object->mro_tva ) : $t, 10, 2 );
+
+/**
  * Reduceri pe linie de cos. Modulele raspund cu un procent la filtrul mro_reducere_linie; se aplica cel mai mare, nu se aduna.
  * Pretul de pornire se retine separat, ca recalcularea cosului sa nu aplice reducerea de doua ori.
  */
-defined( 'ABSPATH' ) || exit;
 add_action( 'woocommerce_before_calculate_totals', function ( $cos ) {
 	static $baza = null, $redus = null;
 	$baza  = $baza ?? new WeakMap();
