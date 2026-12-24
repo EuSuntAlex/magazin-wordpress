@@ -1,0 +1,1 @@
+M.pe('click','[data-mro-puncte]',async(e,b)=>{b.disabled=true;try{await M.cere('puncte');if(document.querySelector('form.checkout')&&window.jQuery){jQuery(document.body).trigger('update_checkout');b.closest('.mro-puncte-caseta').remove()}else location.reload()}catch(x){b.disabled=false}});

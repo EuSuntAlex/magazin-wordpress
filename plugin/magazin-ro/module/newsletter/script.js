@@ -1,0 +1,1 @@
+M.gata(()=>{const t=document.getElementById('mro-nl-fereastra');if(!t||M.pastreaza('nl')>Date.now())return;setTimeout(()=>{if(document.querySelector('dialog[open]')||document.querySelector('.mro-cookies:not([hidden])'))return;M.pastreaza('nl',Date.now()+30*864e5);M.fereastra(t.innerHTML,'Newsletter')},t.dataset.dupa*1000)});

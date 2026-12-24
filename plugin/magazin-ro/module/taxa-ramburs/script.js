@@ -1,0 +1,1 @@
+if(window.jQuery)jQuery(document.body).on('payment_method_selected',function(){clearTimeout(M._tr);M._tr=setTimeout(function(){const p=document.querySelector('[name=payment_method]:checked');if(p&&p.value!==M._plata){M._plata=p.value;jQuery(document.body).trigger('update_checkout')}},60)});

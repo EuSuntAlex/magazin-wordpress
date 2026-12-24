@@ -1,0 +1,22 @@
+{
+  "magazin": { "nume": "Humă", "slogan": "Ceramică pentru casă", "email": "comenzi@huma.test", "judet": "CJ", "indexare": false },
+  "firma": {
+    "denumire": "Firma Exemplu SRL", "cui": "RO00000000", "reg_com": "J00/0000/2026", "capital": "200 lei",
+    "sediu": "Str. Exemplu nr. 1, Cluj-Napoca, jud. Cluj", "telefon": "0700 000 000", "email": "comenzi@huma.test",
+    "program": "Luni–vineri, 9–17", "banca": "Banca Exemplu", "iban": "RO00XXXX0000000000000000", "facebook": "", "instagram": "", "tiktok": ""
+  },
+  "aspect": { "stil": "cobalt", "culori": {}, "raza": "0px", "raza_buton": "0px", "poza": "5/6", "logo": "", "iconita": "" },
+  "tva": { "platitor": true, "cota": 21, "cota_redusa": 11 },
+  "livrare": { "sameday": { "acasa": 19.99, "easybox": 12.99 }, "gratuit_de_la": 300, "ridicare": "", "tari": ["RO"] },
+  "plati": ["ramburs", "transfer"],
+  "module": { "cerere-oferta": 0, "pret-euro": 0 },
+  "setari": {
+    "taxa-ramburs": { "suma": 5 },
+    "livrare-estimata": { "ora": 14, "min": 1, "max": 2 },
+    "anunt": { "text": "Transport gratuit la comenzi peste 300 lei" },
+    "newsletter": { "reducere": 10, "minim": 100 },
+    "whatsapp": { "numar": "40700000000" },
+    "masurare": {}, "seo": { "descriere": "Căni, farfurii, vaze și lămpi de ceramică." }
+  },
+  "integrari": ["samedaycourier-shipping"]
+}

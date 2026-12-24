@@ -1,0 +1,4 @@
+.mro-cookies{position:fixed;z-index:9990;left:0;right:0;bottom:0;padding:1rem clamp(1rem,4vw,2.5rem);background:var(--mro-text);color:var(--mro-fundal);display:flex;flex-wrap:wrap;gap:.8rem 2rem;align-items:center;justify-content:space-between}
+.mro-cookies[hidden],.mro-cookies [hidden]{display:none}.mro-cookies p{margin:0;max-width:62ch;font-size:.96rem}.mro-cookies a{color:inherit}
+.mro-cookies__butoane{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}.mro-cookies .mro-buton:not(.mro-buton--contur){background:var(--mro-fundal);color:var(--mro-text);border-color:var(--mro-fundal)}
+.mro-cookies .mro-buton--contur{color:inherit}.mro-cookies .mro-link{padding:.6em}.mro-cookies fieldset{border:0;padding:0;margin:0;display:flex;gap:1.2rem;flex-wrap:wrap}.mro-cookies input{accent-color:var(--mro-accent);width:1.1em;height:1.1em;vertical-align:-.15em}

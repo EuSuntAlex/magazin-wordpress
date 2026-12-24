@@ -1,0 +1,269 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/theme.json",
+	"version": 3,
+	"title": "Cobalt",
+	"settings": {
+		"appearanceTools": true,
+		"useRootPaddingAwareAlignments": true,
+		"layout": {
+			"contentSize": "760px",
+			"wideSize": "1400px"
+		},
+		"color": {
+			"defaultPalette": false,
+			"defaultGradients": false,
+			"defaultDuotone": false,
+			"palette": [
+				{ "slug": "fundal", "name": "Fundal", "color": "#ffffff" },
+				{ "slug": "suprafata", "name": "Suprafață", "color": "#eef0f4" },
+				{ "slug": "cerneala", "name": "Text", "color": "#14161c" },
+				{ "slug": "cerneala-slab", "name": "Text secundar", "color": "#565a66" },
+				{ "slug": "primar", "name": "Primar (butoane, benzi)", "color": "#1b359a" },
+				{ "slug": "pe-primar", "name": "Text pe primar", "color": "#ffffff" },
+				{ "slug": "accent", "name": "Accent", "color": "#f0b429" },
+				{ "slug": "pe-accent", "name": "Text pe accent", "color": "#14161c" },
+				{ "slug": "banda", "name": "Bandă colorată", "color": "#eab9ad" },
+				{ "slug": "pe-banda", "name": "Text pe bandă", "color": "#14161c" },
+				{ "slug": "linie", "name": "Linii", "color": "#d4d7df" },
+				{ "slug": "reducere", "name": "Reducere", "color": "#b8321c" },
+				{ "slug": "subsol", "name": "Subsol", "color": "#14161c" },
+				{ "slug": "pe-subsol", "name": "Text pe subsol", "color": "#ffffff" }
+			]
+		},
+		"custom": {
+			"raza": "0px",
+			"razaButon": "0px",
+			"poza": "5/6"
+		},
+		"spacing": {
+			"units": [
+				"px",
+				"rem",
+				"%",
+				"vw",
+				"vh"
+			],
+			"defaultSpacingSizes": false,
+			"spacingSizes": [
+				{ "slug": "20", "name": "Mic", "size": "0.75rem" },
+				{ "slug": "30", "name": "Normal", "size": "1.25rem" },
+				{ "slug": "40", "name": "Mare", "size": "clamp(1.25rem, 3vw, 2.5rem)" },
+				{ "slug": "50", "name": "Foarte mare", "size": "clamp(2.25rem, 5vw, 4rem)" },
+				{ "slug": "60", "name": "Bandă", "size": "clamp(3rem, 7vw, 6.5rem)" }
+			]
+		},
+		"typography": {
+			"fluid": true,
+			"defaultFontSizes": false,
+			"fontFamilies": [
+				{
+					"slug": "corp",
+					"name": "Corp",
+					"fontFamily": "\"Instrument Sans\", system-ui, sans-serif",
+					"fontFace": [
+						{
+							"fontFamily": "Instrument Sans",
+							"fontStyle": "normal",
+							"fontWeight": "400 700",
+							"fontStretch": "75% 100%",
+							"fontDisplay": "swap",
+							"src": [
+								"file:./assets/fonturi/instrument-sans-latin-ext-wdth-normal.woff2"
+							],
+							"unicodeRange": "U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+1E00-1E9F, U+20A0-20AB, U+20AD-20C0, U+2113"
+						},
+						{
+							"fontFamily": "Instrument Sans",
+							"fontStyle": "normal",
+							"fontWeight": "400 700",
+							"fontStretch": "75% 100%",
+							"fontDisplay": "swap",
+							"src": [
+								"file:./assets/fonturi/instrument-sans-latin-wdth-normal.woff2"
+							],
+							"unicodeRange": "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215"
+						}
+					]
+				},
+				{
+					"slug": "titlu",
+					"name": "Titluri",
+					"fontFamily": "\"Instrument Sans\", system-ui, sans-serif"
+				}
+			],
+			"fontSizes": [
+				{
+					"slug": "small",
+					"name": "Mic",
+					"size": "0.94rem",
+					"fluid": false
+				},
+				{
+					"slug": "medium",
+					"name": "Normal",
+					"size": "1.0625rem",
+					"fluid": false
+				},
+				{
+					"slug": "large",
+					"name": "Mare",
+					"size": "1.5rem",
+					"fluid": {
+						"min": "1.25rem",
+						"max": "1.5rem"
+					}
+				},
+				{
+					"slug": "x-large",
+					"name": "Titlu",
+					"size": "3rem",
+					"fluid": {
+						"min": "2rem",
+						"max": "3rem"
+					}
+				},
+				{
+					"slug": "xx-large",
+					"name": "Titlu mare",
+					"size": "5.75rem",
+					"fluid": {
+						"min": "2.9rem",
+						"max": "5.75rem"
+					}
+				}
+			]
+		}
+	},
+	"styles": {
+		"color": {
+			"background": "var:preset|color|fundal",
+			"text": "var:preset|color|cerneala"
+		},
+		"typography": {
+			"fontFamily": "var:preset|font-family|corp",
+			"fontSize": "var:preset|font-size|medium",
+			"lineHeight": "1.55"
+		},
+		"spacing": {
+			"blockGap": "1.25rem",
+			"padding": {
+				"left": "var:preset|spacing|40",
+				"right": "var:preset|spacing|40",
+				"top": "0",
+				"bottom": "0"
+			}
+		},
+		"elements": {
+			"heading": {
+				"typography": {
+					"fontFamily": "var:preset|font-family|titlu",
+					"fontWeight": "700",
+					"lineHeight": "1.04",
+					"letterSpacing": "-0.018em"
+				}
+			},
+			"h1": {
+				"typography": {
+					"fontSize": "var:preset|font-size|x-large"
+				}
+			},
+			"h2": {
+				"typography": {
+					"fontSize": "var:preset|font-size|x-large"
+				}
+			},
+			"h3": {
+				"typography": {
+					"fontSize": "var:preset|font-size|large",
+					"lineHeight": "1.2"
+				}
+			},
+			"link": {
+				"color": {
+					"text": "currentColor"
+				}
+			},
+			"button": {
+				"border": {
+					"radius": "var(--wp--custom--raza-buton)"
+				},
+				"color": {
+					"background": "var:preset|color|primar",
+					"text": "var:preset|color|pe-primar"
+				},
+				"typography": {
+					"fontWeight": "600",
+					"fontSize": "1.0625rem",
+					"lineHeight": "1.2"
+				},
+				"spacing": {
+					"padding": {
+						"top": "0.95rem",
+						"bottom": "0.95rem",
+						"left": "1.6rem",
+						"right": "1.6rem"
+					}
+				}
+			}
+		},
+		"blocks": {
+			"core/navigation": {
+				"typography": {
+					"fontWeight": "600",
+					"fontSize": "1.0625rem"
+				}
+			},
+			"core/site-title": {
+				"typography": {
+					"fontFamily": "var:preset|font-family|titlu",
+					"fontWeight": "700",
+					"fontSize": "2.3rem",
+					"letterSpacing": "-0.03em",
+					"lineHeight": "1"
+				},
+				"elements": {
+					"link": {
+						"typography": {
+							"textDecoration": "none"
+						}
+					}
+				}
+			},
+			"core/post-title": {
+				"elements": {
+					"link": {
+						"typography": {
+							"textDecoration": "none"
+						}
+					}
+				}
+			}
+		}
+	},
+	"templateParts": [
+		{
+			"name": "header",
+			"title": "Antet",
+			"area": "header"
+		},
+		{
+			"name": "header-comanda",
+			"title": "Antet la comandă",
+			"area": "header"
+		},
+		{
+			"name": "footer",
+			"title": "Subsol",
+			"area": "footer"
+		}
+	],
+	"customTemplates": [
+		{
+			"name": "pagina-lata",
+			"title": "Pagină lată",
+			"postTypes": [
+				"page"
+			]
+		}
+	]
+}

@@ -1,0 +1,180 @@
+# Magazin WordPress, șablon
+
+WordPress + WooCommerce, cu 55 de funcții care se opresc dintr-un comutator. Pentru un client nou schimbi aspectul și scoți ce nu îi trebuie.
+
+## Pornire
+
+```
+bin/porneste.sh      # magazinul demo: http://localhost:8090
+bin/opreste.sh
+```
+
+Admin: http://localhost:8090/wp-admin, utilizator `admin`, parola `admin` (doar pe local). Pe local nu pleacă emailuri: le găsești ca fișiere în `.local/emailuri/`.
+
+## Client nou
+
+1. `cp client.exemplu.json clienti/firma.json` și completează-l: firmă, culori, TVA, livrare, plăți, funcții.
+2. `bin/instaleaza.sh clienti/firma.json --de-la-zero` (cu `--demo` dacă vrei produsele de probă). Înlocuiește magazinul local; baza veche se salvează în `.local/copii/`, dar pozele încărcate se șterg.
+3. Lucrezi la aspect și la produse.
+4. `bin/exporta.sh https://www.client.ro` face arhiva și baza de date pentru găzduire, în `gata/`.
+
+Vrei mai mulți clienți în paralel? Pune înaintea comenzilor `MAGAZIN_SITE=~/cale/client MAGAZIN_LOCAL=~/cale/client-local MAGAZIN_PORT=8091`. Tema și pluginul rămân legate de șablon; pentru un proiect separat, copiază tot folderul.
+
+Fișierul de client se poate aplica din nou oricând: `wp magazin aplica clienti/firma.json`. Suprascrie setările din el și zona de livrare „România”, nu și produsele, comenzile sau paginile editate.
+
+## Aspectul
+
+| Vrei să schimbi | Unde |
+|---|---|
+| Culori, colțuri, forma pozelor, logo | `aspect` în fișierul clientului |
+| Tot stilul dintr-o dată | `"stil"`: `cobalt`, `padure`, `editorial`, `nocturn` |
+| Fonturi, mărimi, spații | `tema/magazin-baza/theme.json` |
+| Detalii de CSS | `tema/magazin-baza/style.css` |
+| Prima pagină | `patterns/acasa.php`, apoi `wp magazin acasa`; sau din Pagini > Acasă |
+| Așezarea în pagina de produs, în catalog | `templates/*.html`, sau Aspect > Editor |
+| Cum arată o funcție | `tema/magazin-baza/magazin-ro/<funcție>/stil.css` înlocuiește stilul ei |
+
+Culorile din `theme.json` au nume fixe (`primar`, `accent`, `banda`, `subsol`...). Schimbă valorile, nu numele: funcțiile le folosesc.
+
+Pluginul merge și pe alte teme. Pe o temă clasică își pune singur elementele în pagina de produs; am probat pe Storefront, nu pe Avada.
+
+## Funcțiile
+
+Se pornesc și se opresc din Magazin > Funcții, din `module` în fișierul clientului sau cu `wp magazin opreste puncte card-cadou`. Setările și datele rămân. Dacă nu vrei deloc o funcție, ștergi folderul ei din `plugin/magazin-ro/module/`; restul merge mai departe.
+
+### Legal și date firmă
+
+| Folder | Funcție | Ce face |
+|---|---|---|
+| `anpc` | ANPC și SAL | Linkurile către ANPC și soluționarea alternativă a litigiilor, în subsol. Pictograma oficială se încarcă în Media și se alege aici. |
+| `cookies` | Cookies, consimțământ și Tag Manager | Banner cu „Accept” și „Refuz” la fel de vizibile, alegere pe categorii, Consent Mode v2. Încarcă GTM doar după acord. |
+| `date-firma` | Datele firmei | Denumire, CUI, sediu și contact, scrise o singură dată. Apar în subsol, în paginile legale și în emailuri. |
+| `gdpr` | Cereri GDPR din cont | Clientul cere din contul lui o copie a datelor sau ștergerea contului. Cererea apare în Instrumente, după ce o confirmă pe email. |
+| `pret-30-zile` | Cel mai mic preț din 30 de zile | Ține istoricul prețurilor și scrie la produsele reduse care a fost cel mai mic preț din cele 30 de zile dinaintea reducerii. |
+| `retragere` | Buton de retragere din contract | Obligatoriu din 19 iunie 2026. Pune „Retrageți-vă din contract aici” în subsol, în cont și în emailul de comandă; clientul primește confirmarea cu data și ora. |
+| `termeni` | Dovada acceptării termenilor | Salvează în comandă data și ora la care clientul a acceptat termenii, plus versiunea lor. |
+
+### Coș, comandă și livrare
+
+| Folder | Funcție | Ce face |
+|---|---|---|
+| `ambalaj-cadou` | Ambalaj cadou | Bifă la comandă pentru ambalaj cadou, cu preț și mesaj pentru destinatar. |
+| `awb` | AWB și urmărire colet | Scrii curierul și AWB-ul în comandă; clientul primește email cu linkul de urmărire. AWB-urile din pluginul Sameday apar singure. |
+| `sameday` | Sameday și easybox | Livrare la adresă sau la easybox ales pe hartă, prin pluginul oficial Sameday. Aici pui prețurile finale; transportul gratuit se aplică și la easybox. |
+| `checkout-simplu` | Checkout scurt pentru România | Scoate câmpurile care nu se folosesc, pune județul înaintea localității și verifică numărul de telefon. |
+| `comanda-minima` | Comandă minimă și cantități | Valoare minimă a comenzii, plus cantitate minimă, maximă și multiplu pe produs (fila Inventar). |
+| `cos-lateral` | Coș lateral | Coșul se deschide în lateral când adaugi un produs. Cantitățile se schimbă pe loc. |
+| `firma-checkout` | Facturare pe firmă | Persoană fizică sau firmă la comandă. Verifică CUI-ul și completează datele firmei din ANAF. Compatibil cu SmartBill. |
+| `livrare-estimata` | Livrare estimată | Arată ziua în care ajunge comanda. Sare peste weekend și sărbătorile legale din România, inclusiv Paștele. |
+| `taxa-ramburs` | Taxă de ramburs | Adaugă o taxă când clientul plătește la livrare. Se poate anula peste o valoare a coșului. |
+| `transport-gratuit` | Bară transport gratuit | „Mai adaugă X lei pentru transport gratuit”, în coș, în coșul lateral și la comandă. Pragul vine din metoda de livrare gratuită. |
+
+### Pagina de produs și catalog
+
+| Folder | Funcție | Ce face |
+|---|---|---|
+| `cautare-live` | Căutare cu rezultate pe loc | Produse și categorii pe măsură ce scrii. Găsește după SKU și fără diacritice. Ține minte ce au căutat clienții și nu au găsit. |
+| `comparare` | Comparare produse | Până la 4 produse alăturate: preț, stoc, dimensiuni și toate atributele. |
+| `cos-lipit` | Buton de coș mereu vizibil | Pe pagina de produs, numele, prețul și butonul rămân jos pe ecran când derulezi. |
+| `favorite` | Favorite | Inimă pe fiecare produs și pagină cu lista. Merge și fără cont; după autentificare, lista rămâne în cont. |
+| `ghid-marimi` | Ghid de mărimi | O pagină aleasă pe categorie se deschide în fereastră, lângă alegerea mărimii. |
+| `insigne` | Insigne pe produse | Reducerea în procente, „Nou”, „Ultimele bucăți”, „Cel mai vândut” și un text propriu pe produs. Se calculează din date reale. |
+| `intrebari` | Întrebări despre produs | Clienții întreabă pe pagina produsului. Răspunzi din administrare; clientul primește răspunsul pe email, iar întrebarea apare public. |
+| `mostre` | Mostre de culoare și butoane pentru variante | Înlocuiește listele de variante cu butoane și mostre de culoare. Arată culorile și în grila de produse. |
+| `partajare` | Trimite unui prieten | Buton care deschide meniul de partajare al telefonului sau copiază linkul. Fără scripturi de la rețele sociale. |
+| `precomanda` | Precomandă | Pentru produse care încă nu au sosit: butonul devine „Precomandă”, iar data livrării apare pe produs, în coș și în comandă. |
+| `pret-euro` (oprit) | Preț orientativ în euro | Sub prețul în lei apare echivalentul în euro, la cursul BNR al zilei. Plata rămâne în lei. |
+| `recenzii` | Recenzii verificate, cu poze | Doar cine a cumpărat poate scrie. Se pot adăuga până la 3 poze. După livrare, clientul primește un email care îi cere părerea. |
+| `stoc-alerta` | Anunță-mă când revine în stoc | Pe produsele epuizate, clientul lasă emailul și primește un mesaj automat când revin. Lista e în WooCommerce > Notificări. |
+| `vazute-recent` | Văzute recent | Ultimele produse văzute, pe pagina de produs și oriunde pui [vazute_recent]. Lista stă doar în browserul clientului. |
+| `vizualizare-rapida` | Vizualizare rapidă | Produsul într-o fereastră, direct din listă, cu alegerea variantei și adăugare în coș. |
+
+### Vânzare și fidelizare
+
+| Folder | Funcție | Ce face |
+|---|---|---|
+| `card-cadou` | Carduri cadou | Clientul cumpără un card, scrie cui îl trimite și un mesaj. Destinatarul primește codul pe email. Soldul nefolosit rămâne pe card. |
+| `cerere-oferta` (oprit) | Cerere de ofertă | Pentru B2B sau produse la comandă: în loc de coș apare „Cere ofertă”. Se aplică la tot magazinul, la produsele fără preț sau doar la cele bifate. |
+| `cos-abandonat` | Recuperare coș abandonat | Două emailuri către cine a început comanda și nu a terminat-o, cu link care reface coșul. Opțional, reducere în al doilea. |
+| `cumparate-impreuna` | Cumpărate împreună | Pe pagina produsului, un set de produse care se adaugă în coș dintr-un clic, cu reducere opțională. Se alege pe produs, în fila Produse legate. |
+| `newsletter` | Newsletter cu cupon de bun venit | Formular [newsletter], bifă la comandă și fereastră opțională. Abonarea se confirmă pe email, apoi vine cuponul. Lista se exportă în CSV. |
+| `numaratoare` | Numărătoare la promoții | Arată cât mai ține reducerea, din data reală de sfârșit pusă pe produs. Fără dată de sfârșit, nu apare. |
+| `promotii` | Promoții pe categorii | Reducere procentuală pe o categorie sau pe tot magazinul, cu dată de început și de sfârșit. Dacă produsul are deja un preț redus, rămâne cel mai mic. |
+| `puncte` | Puncte de fidelitate | Clienții cu cont strâng puncte la fiecare comandă finalizată și le folosesc la următoarea. La anulare sau retur, punctele se întorc. |
+| `reducere-cantitate` | Reducere la cantitate | Preț mai mic de la un număr de bucăți în sus. Regula generală se pune aici, iar pe produs se poate schimba (fila General). |
+
+### Marketing și SEO
+
+| Folder | Funcție | Ce face |
+|---|---|---|
+| `anunt` | Bară de anunț | Un rând deasupra antetului, pentru transport gratuit, promoții sau program de sărbători. Se poate programa. |
+| `feed-produse` | Feed Google, Meta și TikTok | Fișier XML cu toate produsele și variantele, la /feed-produse.xml. Se pune în Merchant Center, Meta Commerce Manager sau TikTok. |
+| `masurare` | Evenimente GA4 pentru Tag Manager | Vizualizare produs și listă, adăugare în coș, început de comandă și achiziție, cu valoarea reală. Fiecare are event_id, pentru deduplicare cu trimiterea de pe server. |
+| `seo` | SEO | Titlu și descriere pentru fiecare pagină, produs și categorie, imagine pentru rețele sociale, date structurate despre firmă. Se oprește singur dacă instalezi Yoast sau Rank Math. |
+| `whatsapp` | Buton WhatsApp | Buton fix pentru WhatsApp. Pe pagina unui produs, mesajul începe cu numele și linkul lui. Apare doar dacă scrii numărul. |
+
+### Tehnic și administrare
+
+| Folder | Funcție | Ce face |
+|---|---|---|
+| `contact` | Formular de contact | Formular [contact], cu protecție anti-spam. Mesajele ajung pe email și rămân salvate în administrare. |
+| `curatenie` | Pagini mai ușoare | Scoate din pagini scripturile de emoji, versiunea WordPress și linkurile care nu se folosesc. |
+| `erori` | Alertă la erori | Când o pagină se oprește cu eroare sau un email nu pleacă, apare în WooCommerce > Stare > Jurnale și primești un email, cel mult unul pe oră pentru aceeași eroare. |
+| `imagini-webp` | Imagini WebP | Pozele JPG și PNG încărcate se transformă în WebP la toate mărimile. Originalul rămâne pe server. |
+| `lista-pregatire` | Listă de pregătire pentru depozit | Tipărește comenzile selectate: produse, cantități, SKU, adresă, mesaj de cadou și observații. |
+| `panou-client` | Administrare simplificată | Pentru rolul „Administrator magazin”: meniu scurt, fără reclame și notificări de la pluginuri. Pagina de autentificare poartă sigla magazinului. |
+| `raport-email` | Raport săptămânal pe email | Lunea dimineața: comenzi, vânzări față de săptămâna trecută, produsele cele mai vândute și stocul pe terminate. |
+| `securitate` | Securitate | Limitează încercările de autentificare, închide XML-RPC, ascunde numele utilizatorilor, adaugă antete de securitate și capcană anti-bot la înregistrare și recenzii. |
+| `smtp` | Email prin SMTP | Emailurile pleacă de pe adresa domeniului, ca să nu ajungă în spam. Fără server completat, WordPress trimite ca de obicei. |
+
+În plus, din WooCommerce: variante, stocuri, cupoane, recenzii, rapoarte, conturi, rambursări.
+
+## Integrări
+
+Se trec în `integrari` în fișierul clientului și se instalează singure. Toate cer contul clientului, deci **nu sunt probate aici**.
+
+| Pentru | Nume în `integrari` | Îți trebuie de la client |
+|---|---|---|
+| Card, Netopia | `netopia-payments-payment-gateway` | semnătura și cheile contului |
+| Card, Stripe | `woocommerce-gateway-stripe` | cont Stripe |
+| Facturi, SmartBill | `smartbill-facturare-si-gestiune` | email, token API, serie de facturi |
+| Facturi, Oblio | `fgsync-oblio` (făcut de altcineva, nu de Oblio) | email, cheie API |
+| Curier Sameday și easybox | `samedaycourier-shipping` (deja în exemplu) | utilizator și parolă API |
+| Curier Cargus | `cargus` | cheie API, utilizator |
+| Copii de siguranță | `updraftplus` | cont Google Drive sau similar |
+
+### Sameday și easybox
+
+În fișierul clientului: `"livrare": { "sameday": { "acasa": 19.99, "easybox": 12.99 } }`, prețuri finale cu TVA. Fără cont Sameday, clientul poate alege livrarea la easybox și plasa comanda, dar AWB-uri nu se pot face.
+
+Când ai contul clientului:
+
+1. WooCommerce > Setări > Livrare > SamedayCourier: utilizator și parolă, salvezi.
+2. Tot acolo, imporți serviciile, punctele de ridicare și lockerele. Prețurile și numele din șablon se pun la loc singure.
+3. O comandă de probă la easybox și un AWB, apoi îl anulezi.
+
+Prețurile se schimbă din Magazin > Funcții > Sameday, nu din pluginul Sameday: ce scrii acolo se suprascrie. Dacă magazinul livrează doar cu alt curier, scoți `sameday` din `livrare` și pui `"curier": { "nume": "Curier la adresă", "pret": 19.99 }`.
+
+Pentru EuPlătesc, FGO și FAN Courier nu am găsit plugin oficial pe wordpress.org; se iau de la furnizor.
+
+Coșul și comanda folosesc varianta clasică WooCommerce, nu cea cu blocuri, pentru că pluginul Cargus se leagă doar de ea. Comenzile se scriu și în tabelele vechi, pentru că de acolo le citește SmartBill.
+
+## Înainte de lansare
+
+- [ ] Datele firmei reale; `"indexare": true`
+- [ ] Textele legale citite de un avocat: sunt un punct de plecare, nu consultanță
+- [ ] Pictograma SAL oficială, încărcată la „ANPC și SAL”
+- [ ] HTTPS, parola de admin din `gata/<site>/parola-admin.txt` (exportul pune singur una nouă, nu „admin”), 2FA pentru administratori
+- [ ] SMTP setat; parola se pune în `wp-config.php` (vezi funcția SMTP), nu în panou
+- [ ] Comandă de probă cu fiecare metodă de plată, inclusiv rambursare și factură
+- [ ] Un cron real pe server, la 5 minute (`wp-cron.php`): de el depind coșurile abandonate și feedul
+- [ ] Copii de siguranță zilnice, cu o restaurare încercată
+- [ ] Întreabă contabilul cum se facturează cardurile cadou: aici se aplică la comandă ca reducere, nu ca metodă de plată
+
+## Teste
+
+`teste/ruleaza.sh` face un magazin nou, separat, plasează comenzi reale în el, verifică emailurile, oprește pe rând fiecare funcție, șterge foldere de funcții și apoi curăță totul. Durează cam două minute. Rulează-l după orice modificare în plugin și după actualizări WooCommerce.
+
+## Foldere
+
+`plugin/magazin-ro` funcțiile · `tema/magazin-baza` aspectul · `continut/demo` produse și poze de probă (randate, fără drepturi de autor ale altcuiva) · `clienti/` fișierele clienților · `site/` WordPress-ul local, se poate reface oricând · `.local/` baza de date, parole, emailuri; nu se urcă nicăieri

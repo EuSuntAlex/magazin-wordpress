@@ -1,0 +1,1 @@
+M.pe('change','#billing_email',function(e,t){if(t.checkValidity()&&t.value&&document.querySelector('form.checkout')){const n=document.getElementById('billing_first_name');M.cere('cos_email',{email:t.value,nume:n?n.value:''}).catch(()=>{})}});

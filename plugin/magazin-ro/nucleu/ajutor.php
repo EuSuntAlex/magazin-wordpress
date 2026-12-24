@@ -1,0 +1,168 @@
+<?php
+/** Functii scurte folosite de module. */
+defined( 'ABSPATH' ) || exit;
+
+/** Valoarea unei setari de modul: baza de date, altfel valoarea implicita din modul.php. */
+function mro_set( string $modul, string $camp, $rezerva = '' ) {
+	$s = get_option( 'mro_setari', array() );
+	if ( isset( $s[ $modul ][ $camp ] ) && '' !== $s[ $modul ][ $camp ] ) {
+		return $s[ $modul ][ $camp ];
+	}
+	return mro_module()[ $modul ]['setari'][ $camp ]['implicit'] ?? $rezerva;
+}
+
+function mro_firma( string $camp ): string {
+	$v = mro_activ( 'date-firma' ) ? (string) mro_set( 'date-firma', $camp ) : '';
+	if ( '' === $v && 'denumire' === $camp ) {
+		$v = get_bloginfo( 'name' );
+	}
+	if ( '' === $v && 'email' === $camp ) {
+		$v = get_option( 'woocommerce_email_from_address' ) ?: get_option( 'admin_email' );
+	}
+	return $v;
+}
+
+/** Produsul paginii curente sau al blocului curent. */
+function mro_produs( $p = null ): ?WC_Product {
+	if ( $p instanceof WC_Product ) {
+		return $p;
+	}
+	if ( ! $p ) {
+		global $product;
+		if ( $product instanceof WC_Product ) {
+			return $product;
+		}
+		$p = get_the_ID();
+	}
+	$p = $p ? wc_get_product( $p ) : null;
+	return $p ?: null;
+}
+
+/**
+ * Ruta AJAX publica: /?wc-ajax=mro_<nume>. WooCommerce incarca sesiunea si cosul.
+ * $scrie = true cere jetonul de securitate (scriptul il reimprospateaza singur daca pagina vine din cache).
+ */
+function mro_ajax( string $nume, callable $f, bool $scrie = true ): void {
+	add_action( 'wc_ajax_mro_' . $nume, function () use ( $f, $scrie ) {
+		nocache_headers();
+		if ( $scrie && ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_REQUEST['jeton'] ?? '' ) ), 'mro' ) ) {
+			wp_send_json_error( array( 'cod' => 'jeton', 'mesaj' => 'Sesiunea a expirat. Reîncarcă pagina.' ), 403 );
+		}
+		$r = $f();
+		if ( is_wp_error( $r ) ) {
+			wp_send_json_error( array( 'cod' => $r->get_error_code(), 'mesaj' => $r->get_error_message() ), 400 );
+		}
+		wp_send_json_success( $r );
+	} );
+}
+
+function mro_cere( string $cheie, string $rezerva = '' ): string {
+	return isset( $_REQUEST[ $cheie ] ) && is_scalar( $_REQUEST[ $cheie ] ) ? sanitize_text_field( wp_unslash( $_REQUEST[ $cheie ] ) ) : $rezerva;
+}
+
+/** Limiteaza o actiune pe adresa IP (IP-ul se tine doar ca amprenta, temporar). Intoarce true daca s-a depasit limita. */
+function mro_prea_des( string $ce, int $max, int $secunde ): bool {
+	$k = 'mro_l_' . substr( wp_hash( $ce . '|' . ( $_SERVER['REMOTE_ADDR'] ?? '' ) ), 0, 24 );
+	$n = (int) get_transient( $k );
+	if ( $n >= $max ) {
+		return true;
+	}
+	set_transient( $k, $n + 1, $secunde );
+	return false;
+}
+
+/** Trimite un email in sablonul WooCommerce, cu aceleasi culori ca emailurile de comanda. */
+function mro_email( string $catre, string $subiect, string $titlu, string $html, array $antete = array(), array $atasamente = array() ): bool {
+	$m = WC()->mailer();
+	return (bool) $m->send( $catre, $subiect, $m->wrap_message( $titlu, $html ), array_merge( array( 'Content-Type: text/html; charset=UTF-8' ), $antete ), $atasamente );
+}
+
+function mro_buton_email( string $url, string $text ): string {
+	return '<p style="margin:24px 0"><a href="' . esc_url( $url ) . '" style="background:' . esc_attr( get_option( 'woocommerce_email_base_color', '#111' ) ) . ';color:#fff;padding:12px 20px;text-decoration:none;display:inline-block">' . esc_html( $text ) . '</a></p>';
+}
+
+/** Pictograme desenate cu linie, colorate din tema (currentColor). */
+function mro_icon( string $n ): string {
+	$p = array(
+		'inima'    => '<path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7a4.3 4.3 0 0 1 7.5 2.8C19.500 15.400 12 20 12 20z"/>',
+		'ochi'     => '<path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="2.800"/>',
+		'balanta'  => '<path d="M12 4v16M7 20h10M5 7h14M5 7l-2.500 6a2.800 2.800 0 0 0 5 0zM19 7l-2.500 6a2.800 2.800 0 0 0 5 0z"/>',
+		'x'        => '<path d="M5 5l14 14M19 5L5 19"/>',
+		'lupa'     => '<circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500L21 21"/>',
+		'camion'   => '<path d="M2 6h12v10H2zM14 10h4.500L22 13v3h-8z"/><circle cx="6.500" cy="17.500" r="2"/><circle cx="17.500" cy="17.500" r="2"/>',
+		'cadou'    => '<path d="M3 9h18v4H3zM5 13v8h14v-8M12 9v12M12 9S7 9 7 6.200 11 4 12 9zM12 9s5 0 5-2.800S13 4 12 9z"/>',
+		'rigla'    => '<path d="M2 8h20v8H2zM6 8v3M10 8v4M14 8v3M18 8v4"/>',
+		'whatsapp' => '<path d="M4 20l1.300-4.200A8 8 0 1 1 8.500 19z"/><path d="M9 8.500c-.500 2.500 3 6.500 6 6.500l.800-1.800-2.200-1.100-.900.900c-1-.400-1.900-1.300-2.300-2.300l.900-.900L10.300 7.800z"/>',
+		'stea'     => '<path d="M12 3.500l2.600 5.400 5.900.800-4.300 4.100 1 5.900L12 16.900 6.800 19.700l1-5.900L3.500 9.700l5.900-.800z"/>',
+		'ceas'     => '<circle cx="12" cy="12" r="8.500"/><path d="M12 7v5l3.500 2"/>',
+	);
+	return '<svg class="mro-ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' . ( $p[ $n ] ?? '' ) . '</svg>';
+}
+
+/** Un sablon din modul. Tema il poate inlocui cu fisierul magazin-ro/<modul>/<nume>.php. */
+function mro_sablon( string $modul, string $nume, array $date = array() ): string {
+	$f = locate_template( "magazin-ro/$modul/$nume.php" ) ?: MRO_DIR . "module/$modul/$nume.php";
+	if ( ! is_file( $f ) ) {
+		return '';
+	}
+	ob_start();
+	( static function ( $__f, $d ) { include $__f; } )( $f, $date );
+	return ob_get_clean();
+}
+
+/** Grila de produse in acelasi card ca in magazin. */
+function mro_grila( array $ids, int $coloane = 4 ): string {
+	$ids = array_values( array_filter( array_map( 'absint', $ids ) ) );
+	if ( ! $ids ) {
+		return '';
+	}
+	return do_shortcode( sprintf( '[products ids="%s" columns="%d" orderby="post__in" limit="%d"]', implode( ',', $ids ), $coloane, count( $ids ) ) );
+}
+
+/** Zilele nelucratoare legale din Romania (inclusiv Pastele ortodox si Rusaliile). */
+function mro_sarbatori( int $an ): array {
+	$z = array( "$an-01-01", "$an-01-02", "$an-01-06", "$an-01-07", "$an-01-24", "$an-05-01", "$an-06-01", "$an-08-15", "$an-11-30", "$an-12-01", "$an-12-25", "$an-12-26" );
+	$a = $an % 4; $b = $an % 7; $c = $an % 19;
+	$d = ( 19 * $c + 15 ) % 30; $e = ( 2 * $a + 4 * $b - $d + 34 ) % 7;
+	$l = intdiv( $d + $e + 114, 31 ); $zi = ( $d + $e + 114 ) % 31 + 1;
+	$paste = ( new DateTimeImmutable( sprintf( '%04d-%02d-%02d', $an, $l, $zi ) ) )->modify( '+13 days' ); // calendar iulian -> gregorian (1900-2099)
+	foreach ( array( -2, 0, 1, 49, 50 ) as $n ) {
+		$z[] = $paste->modify( "$n days" )->format( 'Y-m-d' );
+	}
+	return apply_filters( 'mro_sarbatori', $z, $an );
+}
+
+function mro_adauga_zile_lucratoare( DateTimeImmutable $d, int $n ): DateTimeImmutable {
+	while ( $n > 0 ) {
+		$d = $d->modify( '+1 day' );
+		if ( (int) $d->format( 'N' ) < 6 && ! in_array( $d->format( 'Y-m-d' ), mro_sarbatori( (int) $d->format( 'Y' ) ), true ) ) {
+			--$n;
+		}
+	}
+	return $d;
+}
+
+/** Curata si verifica un CUI romanesc (cifra de control). Intoarce cifrele sau '' daca e gresit. */
+function mro_cui_valid( string $cui ): string {
+	$c = preg_replace( '/^RO|\s|\./i', '', trim( $cui ) );
+	if ( ! preg_match( '/^\d{2,10}$/', $c ) ) {
+		return '';
+	}
+	$cheie = '753217532'; $baza = str_pad( substr( $c, 0, -1 ), 9, '0', STR_PAD_LEFT ); $s = 0;
+	for ( $i = 0; $i < 9; $i++ ) {
+		$s += (int) $baza[ $i ] * (int) $cheie[ $i ];
+	}
+	return ( ( $s * 10 ) % 11 ) % 10 === (int) substr( $c, -1 ) ? $c : '';
+}
+
+function mro_nou_token( int $n = 32 ): string {
+	return bin2hex( random_bytes( intdiv( $n, 2 ) ) );
+}
+
+/** Link sigur din email: semnat, fara date personale in adresa. */
+function mro_semneaza( string $ce ): string {
+	return substr( hash_hmac( 'sha256', $ce, wp_salt( 'auth' ) ), 0, 24 );
+}
+
+// Traduceri din WooCommerce care suna nefiresc. Textul butonului final e cerut de OUG 34/2014, art. 8.
+add_filter( 'gettext_woocommerce', fn( $t, $o ) => array( 'Product' => 'Produs', 'Cart totals' => 'Total coș', 'Billing details' => 'Datele tale', 'Returning customer?' => 'Ai deja cont?', 'Click here to login' => 'Autentifică-te', 'Have a coupon?' => 'Ai un cupon?', 'Click here to enter your code' => 'Scrie codul', 'Place order' => 'Comandă cu obligație de plată', 'Additional information' => 'Alte informații', 'Ship to a different address?' => 'Livrăm la altă adresă?', 'Create an account?' => 'Vreau și cont' )[ $o ] ?? $t, 9, 2 );

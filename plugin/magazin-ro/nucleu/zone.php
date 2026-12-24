@@ -1,0 +1,117 @@
+<?php
+/**
+ * Zone: locurile din tema unde modulele isi pun continutul.
+ * Tema le aseaza cu blocul <!-- wp:magazin-ro/zona {"nume":"produs-cos"} /-->.
+ * Daca tema nu le are (Avada, Storefront etc.), se folosesc carligele clasice WooCommerce.
+ */
+defined( 'ABSPATH' ) || exit;
+
+function mro_zone(): array {
+	return array(
+		'antet'       => 'Deasupra antetului',
+		'cautare'     => 'Căutare în antet',
+		'cont'        => 'Antet: favorite',
+		'cos'         => 'Antet: coș',
+		'produs-sus'  => 'Produs: deasupra titlului',
+		'produs-pret' => 'Produs: sub preț',
+		'produs-cos'  => 'Produs: sub butonul de coș',
+		'produs-jos'  => 'Produs: sub descriere',
+		'subsol'      => 'Subsol: linkuri legale',
+	);
+}
+
+function mro_zona( string $nume, ?WC_Product $p = null ): string {
+	ob_start();
+	do_action( 'mro_zona_' . $nume, $p );
+	return trim( ob_get_clean() );
+}
+
+add_action( 'init', function () {
+	register_block_type( 'magazin-ro/zona', array(
+		'api_version'     => 3,
+		'title'           => 'Zonă Magazin RO',
+		'description'     => 'Locul în care modulele Magazin RO își afișează conținutul.',
+		'category'        => 'woocommerce',
+		'icon'            => 'layout',
+		'uses_context'    => array( 'postId', 'postType' ),
+		'attributes'      => array( 'nume' => array( 'type' => 'string', 'enum' => array_keys( mro_zone() ), 'default' => 'produs-cos', 'label' => 'Zona' ) ),
+		'supports'        => array( 'autoRegister' => true, 'html' => false ),
+		'render_callback' => function ( $a, $c, $b ) {
+			$n = $a['nume'] ?? '';
+			if ( ! isset( mro_zone()[ $n ] ) ) {
+				return '';
+			}
+			$p = null;
+			if ( str_starts_with( $n, 'produs' ) ) {
+				$p = wc_get_product( $b->context['postId'] ?? get_the_ID() );
+				if ( ! $p ) {
+					return '';
+				}
+				$inainte = $GLOBALS['product'] ?? null;
+				$GLOBALS['product'] = $p;
+			}
+			$h = mro_zona( $n, $p );
+			if ( $p ) {
+				$GLOBALS['product'] = $inainte;
+			}
+			return '' === $h ? '' : '<div class="mro-zona mro-zona--' . esc_attr( $n ) . '">' . $h . '</div>';
+		},
+	) );
+} );
+
+/** Ce apare peste poza unui produs din grila: insigne, inima, vizualizare rapida. */
+function mro_card( WC_Product $p ): string {
+	ob_start();
+	do_action( 'mro_card', $p );
+	$h = trim( ob_get_clean() );
+	return '' === $h ? '' : '<div class="mro-card">' . $h . '</div>';
+}
+add_filter( 'render_block_woocommerce/product-image', function ( $html, $bloc, $inst ) {
+	$p = isset( $inst->context['postId'] ) && $html ? wc_get_product( $inst->context['postId'] ) : null;
+	if ( ! $p ) {
+		return $html;
+	}
+	$poz = strrpos( $html, '</div>' );
+	return false === $poz ? $html : substr( $html, 0, $poz ) . mro_card( $p ) . substr( $html, $poz );
+}, 10, 3 );
+add_filter( 'render_block_woocommerce/product-price', function ( $html, $bloc, $inst ) {
+	if ( ! $html || empty( $inst->context['postId'] ) || ! isset( $inst->context['queryId'] ) ) {
+		return $html;
+	}
+	$p = wc_get_product( $inst->context['postId'] );
+	ob_start();
+	$p && do_action( 'mro_card_pret', $p );
+	return $html . trim( ob_get_clean() );
+}, 10, 3 );
+// Grilele clasice: produse similare, shortcode-uri, cross-sell in cos.
+add_action( 'woocommerce_after_shop_loop_item', function () {
+	// In arhive, blocurile WooCommerce declanseaza si carligul clasic; cardul e deja pus de bloc.
+	$p = doing_filter( 'render_block' ) ? null : mro_produs();
+	if ( $p ) {
+		echo mro_card( $p ); // phpcs:ignore
+		do_action( 'mro_card_pret', $p );
+	}
+}, 4 );
+
+add_action( 'wp', function () {
+	if ( current_theme_supports( 'magazin-ro-zone' ) ) {
+		return;
+	}
+	$z = fn( $n ) => function () use ( $n ) {
+		$h = mro_zona( $n, str_starts_with( $n, 'produs' ) ? mro_produs() : null );
+		echo $h ? '<div class="mro-zona mro-zona--' . esc_attr( $n ) . '">' . $h . '</div>' : ''; // phpcs:ignore
+	};
+	add_action( 'wp_body_open', $z( 'antet' ), 5 );
+	add_action( 'woocommerce_single_product_summary', $z( 'produs-sus' ), 4 );
+	add_action( 'woocommerce_single_product_summary', $z( 'produs-pret' ), 11 );
+	add_action( 'woocommerce_single_product_summary', $z( 'produs-cos' ), 35 );
+	add_action( 'woocommerce_after_single_product_summary', $z( 'produs-jos' ), 12 );
+	add_action( 'wp_footer', $z( 'subsol' ), 5 );
+} );
+
+/** Butonul de cos din antet. Merge si fara modulul „Cos lateral”: atunci e un link simplu. */
+add_action( 'mro_zona_cos', function () {
+	$n = WC()->cart ? WC()->cart->get_cart_contents_count() : 0;
+	echo '<a class="mro-antet-link" href="' . esc_url( wc_get_cart_url() ) . '" data-mro-cos><span>Coș</span> <span class="mro-cos-nr" data-nr="' . (int) $n . '">' . (int) $n . '</span></a>';
+} );
+mro_ajax( 'cos_nr', fn() => WC()->cart->get_cart_contents_count(), false );

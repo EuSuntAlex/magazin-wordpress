@@ -1,0 +1,34 @@
+/* Toate modulele iau culorile si formele din tema prin aceste variabile. Pentru un client nou nu se umbla aici. */
+:root{--mro-fundal:var(--wp--preset--color--fundal,#fff);--mro-suprafata:var(--wp--preset--color--suprafata,#f3f3f3);--mro-text:var(--wp--preset--color--cerneala,#17181c);--mro-slab:var(--wp--preset--color--cerneala-slab,#5c5f68);--mro-primar:var(--wp--preset--color--primar,#222);--mro-pe-primar:var(--wp--preset--color--pe-primar,#fff);--mro-accent:var(--wp--preset--color--accent,#e2ab2e);--mro-pe-accent:var(--wp--preset--color--pe-accent,#17181c);--mro-linie:var(--wp--preset--color--linie,#d9dadf);--mro-reducere:var(--wp--preset--color--reducere,#c0301c);--mro-raza:var(--wp--custom--raza,4px);--mro-raza-buton:var(--wp--custom--raza-buton,4px);--mro-titlu:var(--wp--preset--font-family--titlu,inherit)}
+.mro-ic{display:block;flex:none}
+[class^="mro-"],[class*=" mro-"],[class^="mro-"] *,[class*=" mro-"] *{box-sizing:border-box}
+.mro-buton{display:inline-flex;align-items:center;justify-content:center;gap:.5em;min-height:46px;padding:.65em 1.25em;border:1px solid var(--mro-primar);border-radius:var(--mro-raza-buton);background:var(--mro-primar);color:var(--mro-pe-primar);font:inherit;font-weight:600;line-height:1.2;text-decoration:none;cursor:pointer}
+.mro-buton:hover{background:color-mix(in srgb,var(--mro-primar) 86%,#000);color:var(--mro-pe-primar)}
+.mro-buton--contur{background:transparent;color:inherit;border-color:currentColor}
+.mro-buton--contur:hover{background:color-mix(in srgb,currentColor 14%,transparent);color:inherit}
+.mro-buton[disabled]{opacity:.55;cursor:default}
+.mro-link{background:none;border:0;padding:.35em 0;font:inherit;color:inherit;display:inline-flex;align-items:center;gap:.45em;cursor:pointer;text-decoration:none}
+.mro-link:hover{text-decoration:underline;text-underline-offset:3px}
+.mro-camp{width:100%;min-height:46px;padding:.6em .8em;border:1px solid var(--mro-linie);border-radius:var(--mro-raza);background:var(--mro-fundal);color:var(--mro-text);font:inherit}
+.mro-camp:focus-visible,.mro-buton:focus-visible,.mro-link:focus-visible,.mro-rotund:focus-visible{outline:2px solid var(--mro-primar);outline-offset:2px}
+.mro-rand{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center}.mro-rand>.mro-camp{flex:1 1 200px;width:auto}
+.mro-mesaj{margin:.6em 0 0;font-size:.94em}.mro-mesaj[data-tip=rau]{color:var(--mro-reducere)}
+.mro-ascuns{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.mro-capcana{position:absolute;left:-9999px}
+.mro-zona--produs-cos{display:flex;flex-direction:column;gap:.9rem}
+/* peste poza din grila */
+.wc-block-components-product-image,.woocommerce ul.products li.product{position:relative}
+.mro-card{position:absolute;inset:0;pointer-events:none;z-index:2}
+.woocommerce ul.products li.product .mro-card{inset:0 0 auto;aspect-ratio:var(--wp--custom--poza,5/6)}
+.mro-card>*{pointer-events:auto}
+.mro-card__unelte{position:absolute;right:.6rem;top:.6rem;display:flex;flex-direction:column;gap:.4rem}
+.mro-rotund{display:grid;place-items:center;width:42px;height:42px;border:0;border-radius:50%;background:var(--mro-fundal);color:var(--mro-text);cursor:pointer;padding:0}
+.mro-rotund:hover,.mro-rotund[aria-pressed=true]{background:var(--mro-text);color:var(--mro-fundal)}
+/* fereastra */
+dialog.mro-fereastra{border:0;padding:0;width:min(920px,calc(100vw - 2rem));max-height:calc(100dvh - 2rem);background:var(--mro-fundal);color:var(--mro-text);border-radius:var(--mro-raza);overflow:auto}
+dialog.mro-fereastra::backdrop{background:rgb(15 16 20/.62)}
+.mro-fereastra__inchide{position:sticky;float:right;top:.6rem;margin:.6rem .6rem 0 0;z-index:3}
+.mro-fereastra__corp{padding:clamp(1.2rem,3vw,2.2rem)}
+.mro-tabel{width:100%;border-collapse:collapse}.mro-tabel th,.mro-tabel td{padding:.7em .8em;border-bottom:1px solid var(--mro-linie);text-align:left;vertical-align:top}
+.mro-tabel-derulare{overflow-x:auto}
+@media(prefers-reduced-motion:reduce){.mro-ic,*{scroll-behavior:auto}}

@@ -1,0 +1,40 @@
+# Variabile si functii folosite de toate scripturile. Nu se ruleaza direct.
+BAZA="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+LOCAL="${MAGAZIN_LOCAL:-$BAZA/.local}"
+SITE="${MAGAZIN_SITE:-$BAZA/site}"
+PORT="${MAGAZIN_PORT:-8090}"
+SOCK="$LOCAL/mysql.sock"
+export XDEBUG_MODE=off
+export WP_CLI_PHP_ARGS="-d memory_limit=1024M -d error_reporting=8191"
+export WP_CLI_CACHE_DIR="$LOCAL/wp-cli-cache"
+
+wp() { php -d memory_limit=1024M -d error_reporting=8191 -d display_errors=stderr \
+  "$BAZA/unelte/vendor/wp-cli/wp-cli/php/boot-fs.php" --path="$SITE" "$@"; }
+
+spune() { printf '\033[1m→ %s\033[0m\n' "$*"; }
+eroare() { printf '\033[31mEroare: %s\033[0m\n' "$*" >&2; exit 1; }
+
+# MariaDB din Homebrew daca exista, altfel binarele din XAMPP (cu date separate, nu baza ta XAMPP).
+gaseste_mariadb() {
+  if [ -x /opt/homebrew/opt/mariadb/bin/mariadbd ]; then
+    MB=/opt/homebrew/opt/mariadb; MD=$MB/bin/mariadbd; MI=$MB/bin/mariadb-install-db; MC=$MB/bin/mariadb; MA=$MB/bin/mariadb-admin; MDUMP=$MB/bin/mariadb-dump
+  elif [ -x /Applications/XAMPP/xamppfiles/sbin/mysqld ]; then
+    MB=/Applications/XAMPP/xamppfiles; MD=$MB/sbin/mysqld; MI=$MB/bin/mariadb-install-db; MC=$MB/bin/mariadb; MA=$MB/bin/mariadb-admin; MDUMP=$MB/bin/mariadb-dump
+  else eroare "Nu gasesc MariaDB. Instaleaza-l cu: brew install mariadb"; fi
+}
+
+porneste_db() {
+  gaseste_mariadb; mkdir -p "$LOCAL"
+  if [ ! -d "$LOCAL/mysql/mysql" ]; then
+    spune "Creez baza de date locala"
+    "$MI" --no-defaults --basedir="$MB" --datadir="$LOCAL/mysql" --auth-root-authentication-method=normal --skip-test-db >"$LOCAL/db-init.log" 2>&1 || { tail -5 "$LOCAL/db-init.log"; eroare "initializarea bazei de date"; }
+  fi
+  if ! "$MA" --no-defaults --socket="$SOCK" -uroot ping >/dev/null 2>&1; then
+    # skip-networking: baza se vede doar prin socket, de pe acest Mac.
+    nohup "$MD" --no-defaults --basedir="$MB" --datadir="$LOCAL/mysql" --socket="$SOCK" --pid-file="$LOCAL/mysql.pid" \
+      --skip-networking --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci --lower-case-table-names=2 \
+      >"$LOCAL/db.log" 2>&1 &
+    for _ in $(seq 1 60); do "$MA" --no-defaults --socket="$SOCK" -uroot ping >/dev/null 2>&1 && return 0; sleep 0.5; done
+    tail -5 "$LOCAL/db.log"; eroare "baza de date nu a pornit"
+  fi
+}

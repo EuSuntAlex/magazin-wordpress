@@ -1,0 +1,739 @@
+{
+ "atribute": {
+  "culoare": {
+   "nume": "Culoare",
+   "valori": {
+    "alb": [
+     "Alb lapte",
+     "#ece9e2"
+    ],
+    "cobalt": [
+     "Cobalt",
+     "#1d3da8"
+    ],
+    "galben": [
+     "Galben muștar",
+     "#e0a11f"
+    ],
+    "rosu": [
+     "Roșu ardei",
+     "#c23b28"
+    ],
+    "verde": [
+     "Verde pin",
+     "#2c6b50"
+    ],
+    "negru": [
+     "Negru",
+     "#1c1c1e"
+    ],
+    "roz": [
+     "Roz prăfuit",
+     "#dd9c97"
+    ],
+    "lut": [
+     "Lut natural",
+     "#b5623c"
+    ]
+   }
+  },
+  "material": {
+   "nume": "Material",
+   "valori": {
+    "gresie": [
+     "Gresie smălțuită"
+    ],
+    "teracota": [
+     "Teracotă"
+    ]
+   }
+  },
+  "intretinere": {
+   "nume": "Întreținere",
+   "valori": {
+    "masina-de-spalat": [
+     "Merge la mașina de spălat vase"
+    ],
+    "microunde": [
+     "Merge la microunde"
+    ],
+    "spalare-manuala": [
+     "Se spală de mână"
+    ],
+    "sters-cu-carpa": [
+     "Se șterge cu o cârpă umedă"
+    ]
+   }
+  }
+ },
+ "categorii": {
+  "vaze": {
+   "nume": "Vaze",
+   "descriere": "De la una pentru o singură floare la cele în care încape un buchet întreg.",
+   "poza": "cat-vaze.webp"
+  },
+  "pentru-masa": {
+   "nume": "Pentru masă",
+   "descriere": "Farfurii, boluri și ulcioare care se combină între ele.",
+   "poza": "cat-masa.webp"
+  },
+  "cani": {
+   "nume": "Căni",
+   "descriere": "Pentru cafea lungă, cappuccino și ceai.",
+   "poza": "cat-cani.webp"
+  },
+  "lumina-si-decor": {
+   "nume": "Lumină și decor",
+   "descriere": "Lămpi, sfeșnice și ghivece.",
+   "poza": "cat-lumina.webp"
+  },
+  "carduri-cadou": {
+   "nume": "Carduri cadou",
+   "descriere": "Ajung pe email în câteva minute.",
+   "poza": "card-cadou.webp"
+  }
+ },
+ "produse": [
+  {
+   "slug": "vaza-sfera",
+   "nume": "Vază Sferă",
+   "categorie": "vaze",
+   "sku": "VSF",
+   "pret": 189,
+   "scurt": "Rotundă, cu gât scurt. Stă bine și goală.",
+   "lung": "<p>Un volum plin, pe care se văd urmele degetelor de la roată. Gâtul scurt ține drept un buchet mic sau câteva ramuri.</p><p>Smalțul e aplicat manual, așa că nuanța diferă puțin de la o piesă la alta.</p>",
+   "dim": [
+    24,
+    24,
+    23
+   ],
+   "greutate": "1.8",
+   "variante": {
+    "cobalt": {
+     "foto": "vaza-sfera-cobalt.webp"
+    },
+    "alb": {
+     "foto": "vaza-sfera-alb.webp"
+    },
+    "galben": {
+     "foto": "vaza-sfera-galben.webp"
+    }
+   },
+   "foto": [
+    "vaza-sfera-cobalt.webp",
+    "vaza-sfera-detaliu.webp"
+   ],
+   "atribute": {
+    "culoare": [
+     "cobalt",
+     "alb",
+     "galben"
+    ],
+    "material": [
+     "gresie"
+    ],
+    "intretinere": [
+     "spalare-manuala"
+    ]
+   },
+   "recomandat": 1,
+   "impreuna": [
+    "vaza-inalta/alb",
+    "sfesnic/verde"
+   ],
+   "cross": [
+    "sfesnic"
+   ]
+  },
+  {
+   "slug": "vaza-inalta",
+   "nume": "Vază Înaltă",
+   "categorie": "vaze",
+   "sku": "VIN",
+   "pret": 219,
+   "scurt": "Pentru ramuri lungi și flori de câmp.",
+   "lung": "<p>Se îngustează la gât, așa că două-trei tulpini stau exact unde le pui.</p><p>Smalțul e aplicat manual, așa că nuanța diferă puțin de la o piesă la alta.</p>",
+   "dim": [
+    14,
+    14,
+    31
+   ],
+   "greutate": "1.6",
+   "variante": {
+    "alb": {
+     "foto": "vaza-inalta-alb.webp"
+    },
+    "verde": {
+     "foto": "vaza-inalta-verde.webp"
+    },
+    "rosu": {
+     "foto": "vaza-inalta-rosu.webp",
+     "redus": 175
+    }
+   },
+   "foto": [
+    "vaza-inalta-alb.webp",
+    "vaza-inalta-detaliu.webp"
+   ],
+   "atribute": {
+    "culoare": [
+     "alb",
+     "verde",
+     "rosu"
+    ],
+    "material": [
+     "gresie"
+    ],
+    "intretinere": [
+     "spalare-manuala"
+    ]
+   },
+   "recomandat": 1,
+   "cross": [
+    "vaza-sfera"
+   ]
+  },
+  {
+   "slug": "vaza-cilindru",
+   "nume": "Vază Cilindru",
+   "categorie": "vaze",
+   "sku": "VCI",
+   "pret": 159,
+   "scurt": "Dreaptă, neagră, pentru buchete mari.",
+   "lung": "<p>Deschiderea largă încape un buchet întreg. Baza grea o ține stabilă.</p><p>Smalțul e aplicat manual, așa că nuanța diferă puțin de la o piesă la alta.</p>",
+   "dim": [
+    13,
+    13,
+    26
+   ],
+   "greutate": "1.7",
+   "foto": [
+    "vaza-cilindru-negru.webp",
+    "vaza-cilindru-detaliu.webp"
+   ],
+   "atribute": {
+    "culoare": [
+     "negru"
+    ],
+    "material": [
+     "gresie"
+    ],
+    "intretinere": [
+     "spalare-manuala"
+    ]
+   },
+   "stoc": 2
+  },
+  {
+   "slug": "vaza-gat-ingust",
+   "nume": "Vază cu gât îngust",
+   "categorie": "vaze",
+   "sku": "VGI",
+   "pret": 129,
+   "scurt": "O singură floare îi ajunge.",
+   "lung": "<p>Gâtul subțire ține o tulpină dreaptă. Pune trei la rând, de culori diferite.</p><p>Smalțul e aplicat manual, așa că nuanța diferă puțin de la o piesă la alta.</p>",
+   "dim": [
+    13,
+    13,
+    25
+   ],
+   "greutate": "0.9",
+   "variante": {
+    "roz": {
+     "foto": "vaza-sticla-roz.webp",
+     "redus": 99
+    },
+    "cobalt": {
+     "foto": "vaza-sticla-cobalt.webp",
+     "redus": 99
+    }
+   },
+   "foto": [
+    "vaza-sticla-roz.webp",
+    "vaza-sticla-detaliu.webp"
+   ],
+   "atribute": {
+    "culoare": [
+     "roz",
+     "cobalt"
+    ],
+    "material": [
+     "gresie"
+    ],
+    "intretinere": [
+     "spalare-manuala"
+    ]
+   }
+  },
+  {
+   "slug": "bol-mare",
+   "nume": "Bol mare pentru salată",
+   "categorie": "pentru-masa",
+   "sku": "BMA",
+   "pret": 149,
+   "scurt": "Pentru salată, paste sau fructe pe masă.",
+   "lung": "<p>2,5 litri. Încape salata pentru patru oameni și se amestecă fără să sară pe masă.</p><p>Smalțul e aplicat manual, așa că nuanța diferă puțin de la o piesă la alta.</p>",
+   "dim": [
+    27,
+    27,
+    12
+   ],
+   "greutate": "1.3",
+   "variante": {
+    "alb": {
+     "foto": "bol-mare-alb.webp"
+    },
+    "cobalt": {
+     "foto": "bol-mare-cobalt.webp"
+    }
+   },
+   "foto": [
+    "bol-mare-alb.webp",
+    "bol-mare-detaliu.webp"
+   ],
+   "atribute": {
+    "culoare": [
+     "alb",
+     "cobalt"
+    ],
+    "material": [
+     "gresie"
+    ],
+    "intretinere": [
+     "masina-de-spalat",
+     "microunde"
+    ]
+   },
+   "recomandat": 1,
+   "meta": {
+    "_mro_trepte": "2:5, 4:10"
+   }
+  },
+  {
+   "slug": "bol-mic",
+   "nume": "Bol mic",
+   "categorie": "pentru-masa",
+   "sku": "BMI",
+   "pret": 49,
+   "scurt": "Pentru ciorbă, cereale sau înghețată.",
+   "lung": "<p>450 ml, cu picior ca să nu te frigi când îl ridici.</p><p>Smalțul e aplicat manual, așa că nuanța diferă puțin de la o piesă la alta.</p>",
+   "dim": [
+    15,
+    15,
+    7.5
+   ],
+   "greutate": "0.35",
+   "variante": {
+    "roz": {
+     "foto": "bol-mic-roz.webp"
+    },
+    "verde": {
+     "foto": "bol-mic-verde.webp"
+    },
+    "galben": {
+     "foto": "bol-mic-galben.webp"
+    }
+   },
+   "foto": [
+    "bol-mic-roz.webp",
+    "bol-mic-detaliu.webp"
+   ],
+   "atribute": {
+    "culoare": [
+     "roz",
+     "verde",
+     "galben"
+    ],
+    "material": [
+     "gresie"
+    ],
+    "intretinere": [
+     "masina-de-spalat",
+     "microunde"
+    ]
+   },
+   "meta": {
+    "_mro_trepte": "4:10, 6:15"
+   },
+   "cross": [
+    "bol-mare"
+   ]
+  },
+  {
+   "slug": "farfurie",
+   "nume": "Farfurie întinsă",
+   "categorie": "pentru-masa",
+   "sku": "FAR",
+   "pret": 59,
+   "scurt": "Plată, cu margine ridicată.",
+   "lung": "<p>26 cm. Marginea ridicată ține sosul în farfurie, iar piesele se stivuiesc ușor.</p><p>Smalțul e aplicat manual, așa că nuanța diferă puțin de la o piesă la alta.</p>",
+   "dim": [
+    26,
+    26,
+    2.6
+   ],
+   "greutate": "0.75",
+   "variante": {
+    "alb": {
+     "foto": "farfurie-alb.webp"
+    },
+    "cobalt": {
+     "foto": "farfurie-cobalt.webp"
+    }
+   },
+   "foto": [
+    "farfurie-alb.webp",
+    "farfurie-detaliu.webp"
+   ],
+   "atribute": {
+    "culoare": [
+     "alb",
+     "cobalt"
+    ],
+    "material": [
+     "gresie"
+    ],
+    "intretinere": [
+     "masina-de-spalat",
+     "microunde"
+    ]
+   },
+   "meta": {
+    "_mro_trepte": "4:10, 6:15"
+   },
+   "impreuna": [
+    "bol-mic/roz",
+    "cana/cobalt"
+   ]
+  },
+  {
+   "slug": "cana",
+   "nume": "Cană de dimineață",
+   "categorie": "cani",
+   "sku": "CAN",
+   "pret": 55,
+   "scurt": "350 ml, cu toartă pentru patru degete.",
+   "lung": "<p>Peretele gros ține cafeaua caldă, iar toarta e destul de mare cât să o apuci cu toată mâna.</p><p>Smalțul e aplicat manual, așa că nuanța diferă puțin de la o piesă la alta.</p>",
+   "dim": [
+    9,
+    12,
+    10
+   ],
+   "greutate": "0.4",
+   "variante": {
+    "cobalt": {
+     "foto": "cana-cobalt.webp"
+    },
+    "rosu": {
+     "foto": "cana-rosu.webp"
+    },
+    "alb": {
+     "foto": "cana-alb.webp"
+    },
+    "verde": {
+     "foto": "cana-verde.webp",
+     "stoc": 0
+    }
+   },
+   "foto": [
+    "cana-cobalt.webp",
+    "cana-detaliu.webp"
+   ],
+   "atribute": {
+    "culoare": [
+     "cobalt",
+     "rosu",
+     "alb",
+     "verde"
+    ],
+    "material": [
+     "gresie"
+    ],
+    "intretinere": [
+     "masina-de-spalat",
+     "microunde"
+    ]
+   },
+   "recomandat": 1,
+   "impreuna": [
+    "ceasca/galben",
+    "bol-mic/verde"
+   ],
+   "meta": {
+    "_mro_trepte": "4:10"
+   },
+   "cross": [
+    "set-4-cani"
+   ]
+  },
+  {
+   "slug": "ceasca",
+   "nume": "Ceașcă de cappuccino",
+   "categorie": "cani",
+   "sku": "CEA",
+   "pret": 45,
+   "scurt": "200 ml, joasă și largă.",
+   "lung": "<p>Largă la gură, ca spuma să încapă.</p><p>Smalțul e aplicat manual, așa că nuanța diferă puțin de la o piesă la alta.</p>",
+   "dim": [
+    11,
+    13.5,
+    6
+   ],
+   "greutate": "0.28",
+   "variante": {
+    "galben": {
+     "foto": "ceasca-galben.webp"
+    },
+    "negru": {
+     "foto": "ceasca-negru.webp"
+    }
+   },
+   "foto": [
+    "ceasca-galben.webp",
+    "ceasca-detaliu.webp"
+   ],
+   "atribute": {
+    "culoare": [
+     "galben",
+     "negru"
+    ],
+    "material": [
+     "gresie"
+    ],
+    "intretinere": [
+     "masina-de-spalat",
+     "microunde"
+    ]
+   },
+   "cross": [
+    "cana"
+   ]
+  },
+  {
+   "slug": "ulcior",
+   "nume": "Ulcior",
+   "categorie": "pentru-masa",
+   "sku": "ULC",
+   "pret": 139,
+   "scurt": "1,2 litri, pentru apă, limonadă sau vin.",
+   "lung": "<p>Se ține bine și plin, pentru că toarta pleacă de sub buză. Între mese merge și ca vază.</p><p>Smalțul e aplicat manual, așa că nuanța diferă puțin de la o piesă la alta.</p>",
+   "dim": [
+    15,
+    20,
+    22
+   ],
+   "greutate": "1.2",
+   "variante": {
+    "rosu": {
+     "foto": "ulcior-rosu.webp",
+     "redus": 109
+    },
+    "alb": {
+     "foto": "ulcior-alb.webp"
+    }
+   },
+   "foto": [
+    "ulcior-rosu.webp",
+    "ulcior-detaliu.webp"
+   ],
+   "atribute": {
+    "culoare": [
+     "rosu",
+     "alb"
+    ],
+    "material": [
+     "gresie"
+    ],
+    "intretinere": [
+     "masina-de-spalat",
+     "microunde"
+    ]
+   }
+  },
+  {
+   "slug": "set-4-cani",
+   "nume": "Set de 4 căni",
+   "categorie": "cani",
+   "sku": "SC4",
+   "pret": 199,
+   "scurt": "Câte una din fiecare culoare, într-o cutie de cadou.",
+   "lung": "<p>Patru căni de 350 ml: cobalt, galben, alb și roșu. Vin într-o cutie de carton reciclat.</p><p>Smalțul e aplicat manual, așa că nuanța diferă puțin de la o piesă la alta.</p>",
+   "dim": [
+    26,
+    26,
+    12
+   ],
+   "greutate": "1.8",
+   "foto": [
+    "set-cani.webp",
+    "cana-detaliu.webp"
+   ],
+   "atribute": {
+    "material": [
+     "gresie"
+    ],
+    "intretinere": [
+     "masina-de-spalat",
+     "microunde"
+    ]
+   },
+   "redus": 169,
+   "redus_zile": 5,
+   "meta": {
+    "_mro_insigna": "Set"
+   }
+  },
+  {
+   "slug": "sfesnic",
+   "nume": "Sfeșnic",
+   "categorie": "lumina-si-decor",
+   "sku": "SFE",
+   "pret": 69,
+   "scurt": "Pentru lumânări de 2,2 cm.",
+   "lung": "<p>Talpa lată prinde ceara. Se potrivește cu lumânările obișnuite de masă.</p><p>Smalțul e aplicat manual, așa că nuanța diferă puțin de la o piesă la alta.</p>",
+   "dim": [
+    11,
+    11,
+    9
+   ],
+   "greutate": "0.4",
+   "variante": {
+    "verde": {
+     "foto": "sfesnic-verde.webp"
+    },
+    "negru": {
+     "foto": "sfesnic-negru.webp"
+    }
+   },
+   "foto": [
+    "sfesnic-verde.webp"
+   ],
+   "atribute": {
+    "culoare": [
+     "verde",
+     "negru"
+    ],
+    "material": [
+     "gresie"
+    ],
+    "intretinere": [
+     "spalare-manuala"
+    ]
+   }
+  },
+  {
+   "slug": "lampa",
+   "nume": "Lampă de masă",
+   "categorie": "lumina-si-decor",
+   "sku": "LAM",
+   "pret": 389,
+   "scurt": "Bază de ceramică, abajur din in.",
+   "lung": "<p>Dulie E27, bec de cel mult 10 W LED, neinclus. Cablu textil de 1,8 m, cu întrerupător.</p><p>Smalțul e aplicat manual, așa că nuanța diferă puțin de la o piesă la alta.</p>",
+   "dim": [
+    30,
+    30,
+    48
+   ],
+   "greutate": "2.4",
+   "variante": {
+    "cobalt": {
+     "foto": "lampa-cobalt.webp"
+    },
+    "alb": {
+     "foto": "lampa-alb.webp",
+     "stoc": 2
+    }
+   },
+   "foto": [
+    "lampa-cobalt.webp"
+   ],
+   "atribute": {
+    "culoare": [
+     "cobalt",
+     "alb"
+    ],
+    "material": [
+     "gresie"
+    ],
+    "intretinere": [
+     "sters-cu-carpa"
+    ]
+   }
+  },
+  {
+   "slug": "ghiveci",
+   "nume": "Ghiveci cu farfurioară",
+   "categorie": "lumina-si-decor",
+   "sku": "GHI",
+   "pret": 99,
+   "scurt": "Cu gaură de scurgere, pentru plante de interior.",
+   "lung": "<p>18 cm în diametru. Farfurioara e inclusă, ca să nu curgă pe pervaz.</p><p>Smalțul e aplicat manual, așa că nuanța diferă puțin de la o piesă la alta.</p>",
+   "dim": [
+    19,
+    19,
+    17
+   ],
+   "greutate": "1.4",
+   "variante": {
+    "lut": {
+     "foto": "ghiveci-lut.webp"
+    },
+    "alb": {
+     "foto": "ghiveci-alb.webp"
+    }
+   },
+   "foto": [
+    "ghiveci-lut.webp",
+    "ghiveci-detaliu.webp"
+   ],
+   "atribute": {
+    "culoare": [
+     "lut",
+     "alb"
+    ],
+    "material": [
+     "teracota"
+    ],
+    "intretinere": [
+     "spalare-manuala"
+    ]
+   }
+  },
+  {
+   "slug": "card-cadou-200",
+   "nume": "Card cadou 200 lei",
+   "categorie": "carduri-cadou",
+   "sku": "CC200",
+   "pret": 200,
+   "scurt": "Ajunge pe email, cu mesajul tău.",
+   "lung": "<p>Scrii adresa și mesajul celui care îl primește. Codul e valabil 12 luni și se poate folosi din mai multe comenzi.</p>",
+   "foto": [
+    "card-cadou.webp"
+   ],
+   "virtual": 1,
+   "meta": {
+    "_mro_card": "yes"
+   }
+  }
+ ],
+ "jurnal": [
+  {
+   "titlu": "Cum alegi vaza după flori",
+   "scurt": "Gât îngust sau larg, înaltă sau joasă: ce se potrivește la ce.",
+   "poza": "cat-vaze.webp",
+   "text": "<!-- wp:paragraph --><p>Regula simplă: vaza să aibă cam jumătate din lungimea florilor. Lalelele cer un vas înalt, care le sprijină, iar bujorii stau mai bine într-unul rotund și greu.</p><!-- /wp:paragraph --><!-- wp:paragraph --><p>Dacă ai o singură floare, alege un gât îngust. Dacă ai un buchet mare, alege o deschidere largă și taie tulpinile oblic.</p><!-- /wp:paragraph -->"
+  },
+  {
+   "titlu": "Cum speli ceramica smălțuită",
+   "scurt": "Ce merge la mașină și ce e mai bine să speli de mână.",
+   "poza": "atelier.webp",
+   "text": "<!-- wp:paragraph --><p>Farfuriile, bolurile și cănile merg la mașina de spălat vase. Lasă puțin loc între ele, ca să nu se ciocnească.</p><!-- /wp:paragraph --><!-- wp:paragraph --><p>Urmele gri lăsate de tacâmuri sunt metal, nu zgârieturi. Ies cu o pastă de bicarbonat și apă.</p><!-- /wp:paragraph -->"
+  },
+  {
+   "titlu": "O masă așezată din piese diferite",
+   "scurt": "Trei reguli ca să amesteci culorile fără să pară la întâmplare.",
+   "poza": "cat-masa.webp",
+   "text": "<!-- wp:paragraph --><p>Alege o culoare care se repetă la fiecare loc, de exemplu farfuria. Restul poate să difere.</p><!-- /wp:paragraph --><!-- wp:paragraph --><p>Pune piesele mari dedesubt și pe cele colorate deasupra. Lasă fața de masă simplă.</p><!-- /wp:paragraph -->"
+  }
+ ]
+}

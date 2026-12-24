@@ -1,0 +1,8 @@
+.woocommerce-checkout tr.shipping-pickup-store>*{vertical-align:middle;text-align:left}
+.woocommerce-checkout tr.shipping-pickup-store>:last-child{text-align:right;font-weight:400}
+.woocommerce-checkout tr.shipping-pickup-store .sameday_select_locker{width:auto;white-space:normal}
+.woocommerce-checkout #showSamedayLockerDetailsCheckoutLine #showLockerDetails{font-size:1rem;font-weight:400;line-height:1.5}
+.mro-easybox-nota{display:block;font-size:.88rem;font-weight:400;color:var(--mro-slab)}
+/* Cat timp harta e deschisa, nimic nu sta peste ea. */
+body.locker-plugin-v2-hide-scrollbar :is(.mro-cookies,.mro-wa){display:none!important}
+#locker-plugin-v2-iframe{color-scheme:var(--mro-harta,light)}

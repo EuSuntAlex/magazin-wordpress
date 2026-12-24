@@ -1,0 +1,7 @@
+.local/
+site/
+unelte/vendor/
+gata/
+clienti/*
+!clienti/.gitkeep
+.DS_Store

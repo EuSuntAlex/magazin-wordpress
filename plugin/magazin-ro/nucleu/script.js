@@ -1,0 +1,37 @@
+/* Ajutor comun pentru scripturile modulelor. */
+(function(M){
+M.cere=async function(nume,date,reincerc){
+	const b=date instanceof FormData?date:new URLSearchParams(date||{});b.set('jeton',M.jeton);
+	const r=await fetch(M.ajax.replace('%%',nume),{method:'POST',body:b,credentials:'same-origin'});
+	let j;try{j=await r.json()}catch(e){throw new Error('Nu am putut face legătura cu magazinul. Încearcă din nou.')}
+	if(!j.success){
+		if(j.data&&j.data.cod==='jeton'&&!reincerc){const n=await fetch(M.ajax.replace('%%','jeton'),{credentials:'same-origin'});M.jeton=(await n.json()).data;return M.cere(nume,date,true)}
+		throw new Error((j.data&&j.data.mesaj)||'Ceva nu a mers. Încearcă din nou.')
+	}
+	return j.data;
+};
+M.pe=function(ev,sel,f){document.addEventListener(ev,function(e){const t=e.target.closest&&e.target.closest(sel);if(t)f(e,t)})};
+M.gata=function(f){document.readyState==='loading'?document.addEventListener('DOMContentLoaded',f):f()};
+M.mesaj=function(el,text,rau){if(!el)return;el.textContent=text;el.dataset.tip=rau?'rau':'bun';el.hidden=!text};
+M.fereastra=function(html,eticheta){
+	const d=document.createElement('dialog');d.className='mro-fereastra';d.setAttribute('aria-label',eticheta||'');
+	d.innerHTML='<button type="button" class="mro-rotund mro-fereastra__inchide" aria-label="Închide"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button><div class="mro-fereastra__corp"></div>';
+	d.lastElementChild.innerHTML=html;document.body.append(d);
+	d.addEventListener('click',e=>{if(e.target===d||e.target.closest('.mro-fereastra__inchide'))d.close()});
+	d.addEventListener('close',()=>d.remove());d.showModal();return d;
+};
+M.pastreaza=function(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem('mro_'+k));localStorage.setItem('mro_'+k,JSON.stringify(v))}catch(e){return null}};
+M.numar=function(n){document.querySelectorAll('.mro-cos-nr').forEach(e=>{e.textContent=n;e.dataset.nr=n})};
+/* pagina poate veni din cache: numarul din cos se cere separat */
+M.gata(async function(){if(/woocommerce_items_in_cart=1/.test(document.cookie)){try{M.numar(await M.cere('cos_nr'))}catch(e){}}});
+M.cosSchimbat=function(){if(M.deschideCos)M.deschideCos();else M.cere('cos_nr').then(M.numar)};
+/* Formular simplu: <form data-mro-trimite="nume_actiune"> cu un <p class="mro-mesaj"> */
+M.pe('submit','form[data-mro-trimite]',async function(e,f){
+	e.preventDefault();const b=f.querySelector('[type=submit]'),m=f.querySelector('.mro-mesaj');b.disabled=true;M.mesaj(m,'');
+	try{const r=await M.cere(f.dataset.mroTrimite,new FormData(f));M.mesaj(m,r.mesaj||'Gata.');f.reset();f.dispatchEvent(new CustomEvent('mro:trimis',{bubbles:true,detail:r}))}
+	catch(x){M.mesaj(m,x.message,true)}b.disabled=false;
+});
+})(window.MRO=window.MRO||{});
+
+// In cos, cantitatea se actualizeaza singura; butonul ramane pentru cine nu are JavaScript.
+window.MRO&&window.MRO.gata(function(){const c=document.querySelector('.woocommerce-cart-form');if(!c||!window.jQuery)return;document.body.classList.add('js-actualizare');let t;document.addEventListener('change',e=>{if(!e.target.matches('.woocommerce-cart-form .qty'))return;clearTimeout(t);t=setTimeout(()=>{const b=document.querySelector('[name=update_cart]');if(b){b.disabled=false;b.click()}},500)})});

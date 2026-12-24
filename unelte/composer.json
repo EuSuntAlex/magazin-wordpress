@@ -1,0 +1,1 @@
+{ "name": "sablon/wordpress-magazin-unelte", "description": "WP-CLI pentru sablonul WordPress", "require": { "wp-cli/wp-cli-bundle": "^2.12" }, "config": { "allow-plugins": false } }

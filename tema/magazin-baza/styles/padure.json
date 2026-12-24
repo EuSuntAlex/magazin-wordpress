@@ -1,0 +1,30 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/theme.json",
+	"version": 3,
+	"title": "Pădure",
+	"settings": {
+		"color": {
+			"palette": [
+				{ "slug": "fundal", "name": "Fundal", "color": "#ffffff" },
+				{ "slug": "suprafata", "name": "Suprafață", "color": "#e9f0ea" },
+				{ "slug": "cerneala", "name": "Text", "color": "#12211a" },
+				{ "slug": "cerneala-slab", "name": "Text secundar", "color": "#4d5f55" },
+				{ "slug": "primar", "name": "Primar (butoane, benzi)", "color": "#14513a" },
+				{ "slug": "pe-primar", "name": "Text pe primar", "color": "#ffffff" },
+				{ "slug": "accent", "name": "Accent", "color": "#ff8a5c" },
+				{ "slug": "pe-accent", "name": "Text pe accent", "color": "#12211a" },
+				{ "slug": "banda", "name": "Bandă colorată", "color": "#c9e265" },
+				{ "slug": "pe-banda", "name": "Text pe bandă", "color": "#12211a" },
+				{ "slug": "linie", "name": "Linii", "color": "#cdd8d0" },
+				{ "slug": "reducere", "name": "Reducere", "color": "#b3361f" },
+				{ "slug": "subsol", "name": "Subsol", "color": "#12211a" },
+				{ "slug": "pe-subsol", "name": "Text pe subsol", "color": "#ffffff" }
+			]
+		},
+		"custom": {
+			"raza": "10px",
+			"razaButon": "999px",
+			"poza": "4/5"
+		}
+	}
+}

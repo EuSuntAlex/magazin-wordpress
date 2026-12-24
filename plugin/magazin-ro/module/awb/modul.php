@@ -1,0 +1,37 @@
+<?php
+/** AWB scris de mana, pentru magazinele fara modul de curier. Pluginurile Sameday / FAN / Cargus au propriul AWB; atunci opreste modulul. */
+defined( 'ABSPATH' ) || exit;
+if ( ! function_exists( 'mro_curieri' ) ) {
+	function mro_curieri(): array {
+		return apply_filters( 'mro_curieri', array(
+			'sameday' => array( 'Sameday', 'https://sameday.ro/#awb=%s' ), 'fan' => array( 'FAN Courier', 'https://www.fancourier.ro/awb-tracking/?tracking=%s' ),
+			'cargus' => array( 'Cargus', 'https://www.cargus.ro/tracking-romanian/?t=%s' ), 'dpd' => array( 'DPD', 'https://tracking.dpd.ro/?shipmentNumber=%s' ),
+			'gls' => array( 'GLS', 'https://gls-group.com/RO/ro/urmarire-colet?match=%s' ), 'posta' => array( 'Poșta Română', 'https://www.posta-romana.ro/track-trace.html?track=%s' ),
+		) );
+	}
+	function mro_awb_html( WC_Order $o ): string {
+		$n = $o->get_meta( '_mro_awb' ); $k = $o->get_meta( '_mro_curier' );
+		if ( ! $n ) { list( $n, $k ) = apply_filters( 'mro_awb', null, $o ) ?: array( '', '' ); } // AWB facut de pluginul curierului
+		$c = mro_curieri()[ $k ] ?? null;
+		return $n && $c ? 'Comanda a plecat cu ' . esc_html( $c[0] ) . '. AWB <a href="' . esc_url( sprintf( $c[1], rawurlencode( $n ) ) ) . '">' . esc_html( $n ) . '</a>' : '';
+	}
+}
+return array(
+	'titlu' => 'AWB și urmărire colet', 'grup' => 'comanda', 'descriere' => 'Scrii curierul și AWB-ul în comandă; clientul primește email cu linkul de urmărire. AWB-urile din pluginul Sameday apar singure.',
+	'porneste' => function () {
+		add_action( 'woocommerce_admin_order_data_after_shipping_address', function ( $o ) {
+			echo '<div class="mro-awb"><h3>Expediere</h3>';
+			woocommerce_wp_select( array( 'id' => '_mro_curier', 'label' => 'Curier', 'value' => $o->get_meta( '_mro_curier' ), 'options' => array( '' => 'Alege' ) + array_map( fn( $c ) => $c[0], mro_curieri() ), 'wrapper_class' => 'form-field-wide' ) );
+			woocommerce_wp_text_input( array( 'id' => '_mro_awb', 'label' => 'AWB (se trimite clientului la salvare)', 'value' => $o->get_meta( '_mro_awb' ), 'wrapper_class' => 'form-field-wide' ) );
+			echo '</div>';
+		} );
+		add_action( 'woocommerce_process_shop_order_meta', function ( $id ) {
+			$o = wc_get_order( $id ); $n = mro_cere( '_mro_awb' ); $c = mro_cere( '_mro_curier' );
+			if ( ! $o || ! isset( $_POST['_mro_awb'] ) || ( $o->get_meta( '_mro_awb' ) === $n && $o->get_meta( '_mro_curier' ) === $c ) ) { return; } // phpcs:ignore
+			$o->update_meta_data( '_mro_awb', $n ); $o->update_meta_data( '_mro_curier', isset( mro_curieri()[ $c ] ) ? $c : '' ); $o->save();
+			if ( mro_awb_html( $o ) ) { $o->add_order_note( mro_awb_html( $o ), 1, true ); }
+		}, 60 );
+		add_action( 'woocommerce_view_order', function ( $id ) { $h = mro_awb_html( wc_get_order( $id ) ); echo $h ? '<p class="woocommerce-info">' . $h . '</p>' : ''; }, 5 ); // phpcs:ignore
+		add_action( 'woocommerce_email_before_order_table', function ( $o, $a ) { $h = $a ? '' : mro_awb_html( $o ); echo $h ? "<p>$h</p>" : ''; }, 10, 2 ); // phpcs:ignore
+	},
+);

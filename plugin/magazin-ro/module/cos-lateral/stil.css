@@ -1,0 +1,10 @@
+dialog.mro-lateral{border:0;padding:0;margin:0 0 0 auto;width:min(460px,100vw);height:100dvh;max-height:none;max-width:none;background:var(--mro-fundal);color:var(--mro-text)}
+dialog.mro-lateral::backdrop{background:rgb(15 16 20/.55)}
+.mro-lateral__corp{min-height:100%;display:flex;flex-direction:column;padding:1.2rem clamp(1rem,4vw,1.6rem) 0}
+.mro-lateral__sus{display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem}.mro-lateral__sus h2{margin:0;font-size:1.6rem}
+.mro-lateral__lista{list-style:none;margin:0;padding:0;flex:1}.mro-lateral__lista li{display:grid;grid-template-columns:84px 1fr auto;gap:1rem;padding:1rem 0;border-top:1px solid var(--mro-linie)}
+.mro-lateral__poza img{width:84px;height:auto;display:block}.mro-lateral__nume{font-weight:600;color:inherit;text-decoration:none}.mro-lateral dl{margin:.2em 0;font-size:.88em;color:var(--mro-slab)}.mro-lateral dl *{display:inline;margin:0}
+.mro-lateral__cant{display:flex;gap:1rem;align-items:center;margin-top:.5rem;font-size:.92em}.mro-pas{display:inline-flex;align-items:center;border:1px solid var(--mro-linie)}.mro-pas button{width:38px;height:38px;border:0;background:none;color:inherit;font-size:1.1rem;cursor:pointer}.mro-pas output{min-width:1.6em;text-align:center}
+.mro-lateral__jos{position:sticky;bottom:0;background:var(--mro-fundal);border-top:1px solid var(--mro-linie);padding:1rem 0 1.2rem;display:grid;gap:.7rem;justify-items:center}.mro-lateral__jos p{display:flex;justify-content:space-between;width:100%;margin:0;font-size:1.12rem}.mro-lateral__jos .mro-buton{width:100%}
+.mro-lateral__gol{margin:auto;text-align:center}.mro-lateral[aria-busy=true] .mro-lateral__corp{opacity:.6}
+@media(prefers-reduced-motion:no-preference){dialog.mro-lateral[open]{animation:mro-intra .22s ease-out}@keyframes mro-intra{from{transform:translateX(30px);opacity:0}}}

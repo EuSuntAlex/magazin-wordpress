@@ -1,0 +1,139 @@
+<?php
+/** Pagina „Magazin” din administrare: comutatoare si setari pentru fiecare modul, plus listele modulelor. */
+defined( 'ABSPATH' ) || exit;
+
+add_action( 'admin_menu', function () {
+	if ( ! class_exists( 'WooCommerce' ) ) {
+		return;
+	}
+	add_menu_page( 'Magazin', 'Magazin', 'manage_woocommerce', 'magazin-ro', 'mro_admin_module', 'dashicons-store', 54 );
+	add_submenu_page( 'magazin-ro', 'Funcții', 'Funcții', 'manage_woocommerce', 'magazin-ro', 'mro_admin_module' );
+	foreach ( mro_module() as $slug => $d ) {
+		if ( ! empty( $d['lista'] ) && mro_activ( $slug ) ) {
+			add_submenu_page( 'magazin-ro', $d['lista']['titlu'], $d['lista']['titlu'], 'manage_woocommerce', 'mro-' . $d['lista']['tabel'], fn() => mro_admin_lista( $d['lista'] ) );
+		}
+	}
+} );
+add_filter( 'plugin_action_links_' . plugin_basename( MRO_FISIER ), fn( $l ) => array( '<a href="' . esc_url( admin_url( 'admin.php?page=magazin-ro' ) ) . '">Funcții</a>' ) + $l );
+
+function mro_camp_curat( array $c, $v ) {
+	$v = is_scalar( $v ) ? (string) wp_unslash( $v ) : '';
+	return match ( $c['tip'] ?? 'text' ) {
+		'da_nu'  => (int) (bool) $v,
+		'numar'  => '' === $v ? '' : (float) str_replace( ',', '.', $v ),
+		'zona'   => sanitize_textarea_field( $v ),
+		'url'    => esc_url_raw( $v ),
+		'email'  => sanitize_email( $v ),
+		'pagina' => absint( $v ),
+		'alege'  => isset( $c['optiuni'][ $v ] ) ? $v : $c['implicit'],
+		'data'   => preg_match( '/^\d{4}-\d\d-\d\d$/', $v ) ? $v : '',
+		default  => sanitize_text_field( $v ),
+	};
+}
+
+add_action( 'admin_post_mro_salveaza', function () {
+	check_admin_referer( 'mro_salveaza' );
+	if ( ! current_user_can( 'manage_woocommerce' ) ) {
+		wp_die( 'Nu ai acces.' );
+	}
+	$activ = array(); $s = get_option( 'mro_setari', array() );
+	foreach ( mro_module() as $slug => $d ) {
+		$activ[ $slug ] = empty( $_POST['activ'][ $slug ] ) ? 0 : 1;
+		foreach ( $d['setari'] as $k => $c ) {
+			if ( isset( $_POST['set'][ $slug ][ $k ] ) ) {
+				$s[ $slug ][ $k ] = mro_camp_curat( $c, $_POST['set'][ $slug ][ $k ] ); // phpcs:ignore
+			}
+		}
+	}
+	update_option( 'mro_module', $activ );
+	update_option( 'mro_setari', $s );
+	set_transient( 'mro_reactiveaza', 1, HOUR_IN_SECONDS );
+	WC_Cache_Helper::get_transient_version( 'product', true );
+	wp_safe_redirect( admin_url( 'admin.php?page=magazin-ro&salvat=1' ) );
+	exit;
+} );
+
+function mro_admin_camp( string $slug, string $k, array $c ): void {
+	$n = "set[$slug][$k]"; $id = "mro-$slug-$k"; $v = get_option( 'mro_setari', array() )[ $slug ][ $k ] ?? $c['implicit'];
+	echo '<p class="mro-c"><label for="' . esc_attr( $id ) . '">' . esc_html( $c['eticheta'] ) . '</label>';
+	switch ( $c['tip'] ?? 'text' ) {
+		case 'da_nu':
+			echo '<input type="hidden" name="' . esc_attr( $n ) . '" value="0"><input type="checkbox" id="' . esc_attr( $id ) . '" name="' . esc_attr( $n ) . '" value="1"' . checked( $v, 1, false ) . '>';
+			break;
+		case 'zona':
+			echo '<textarea rows="4" id="' . esc_attr( $id ) . '" name="' . esc_attr( $n ) . '">' . esc_textarea( $v ) . '</textarea>';
+			break;
+		case 'alege':
+			echo '<select id="' . esc_attr( $id ) . '" name="' . esc_attr( $n ) . '">';
+			foreach ( $c['optiuni'] as $o => $e ) { echo '<option value="' . esc_attr( $o ) . '"' . selected( $v, $o, false ) . '>' . esc_html( $e ) . '</option>'; }
+			echo '</select>';
+			break;
+		case 'pagina':
+			echo wp_dropdown_pages( array( 'name' => $n, 'id' => $id, 'echo' => 0, 'selected' => (int) $v, 'show_option_none' => 'Niciuna', 'option_none_value' => 0 ) ); // phpcs:ignore
+			break;
+		default:
+			$t = array( 'numar' => 'number', 'url' => 'url', 'email' => 'email', 'data' => 'date' )[ $c['tip'] ?? '' ] ?? 'text';
+			echo '<input type="' . esc_attr( $t ) . '" id="' . esc_attr( $id ) . '" name="' . esc_attr( $n ) . '" value="' . esc_attr( $v ) . '"' . ( 'number' === $t ? ' step="' . esc_attr( $c['pas'] ?? 'any' ) . '" min="0"' : '' ) . '>';
+	}
+	echo empty( $c['ajutor'] ) ? '</p>' : '<small>' . esc_html( $c['ajutor'] ) . '</small></p>';
+}
+
+function mro_admin_module(): void {
+	$m = mro_module(); $n = count( array_filter( array_keys( $m ), 'mro_activ' ) );
+	?>
+<style>.mro-a{max-width:1080px}.mro-a h2{margin:2.2em 0 .6em;font-size:1.35em}.mro-l{background:#fff;border:1px solid #dcdcde}.mro-m{display:grid;grid-template-columns:54px 1fr;padding:14px 16px;border-top:1px solid #ececee}.mro-m:first-child{border:0}.mro-m[hidden]{display:none}.mro-m h3{margin:0;font-size:14.5px}.mro-m>div>p{margin:.25em 0 0;color:#50575e;max-width:78ch}.mro-m details{margin-top:8px}.mro-m summary{cursor:pointer;color:#2271b1;width:max-content}.mro-c{display:grid;grid-template-columns:minmax(180px,260px) minmax(0,420px);gap:4px 16px;align-items:center;margin:.7em 0!important}.mro-c small{grid-column:2;color:#646970}.mro-c input:not([type=checkbox]),.mro-c textarea,.mro-c select{width:100%;max-width:none}.mro-s{appearance:none;width:38px!important;height:22px!important;border-radius:22px!important;background:#a7aaad!important;border:0!important;position:relative;margin:0!important;cursor:pointer}.mro-s::before{content:""!important;position:absolute;left:3px;top:3px;width:16px!important;height:16px!important;border-radius:50%;background:#fff;margin:0!important;float:none!important}.mro-s:checked{background:#1a7f37!important}.mro-s:checked::before{left:19px}.mro-j{position:sticky;bottom:0;background:#f0f0f1;padding:12px 0;display:flex;gap:16px;align-items:center;z-index:2}@media(max-width:782px){.mro-c{grid-template-columns:1fr}.mro-c small{grid-column:1}}</style>
+<div class="wrap mro-a"><h1>Funcțiile magazinului</h1>
+	<?php if ( isset( $_GET['salvat'] ) ) : // phpcs:ignore ?><div class="notice notice-success is-dismissible"><p>Am salvat.</p></div><?php endif; ?>
+	<p>Sunt pornite <?php echo (int) $n; ?> din <?php echo count( $m ); ?>. Când oprești o funcție, dispare din magazin, dar setările și datele ei rămân.</p>
+	<p><label for="mro-f" class="screen-reader-text">Caută o funcție</label><input type="search" id="mro-f" class="regular-text" placeholder="Caută o funcție"></p>
+	<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>"><input type="hidden" name="action" value="mro_salveaza"><?php wp_nonce_field( 'mro_salveaza' ); ?>
+	<?php foreach ( mro_grupuri() as $g => $e ) : $x = array_filter( $m, fn( $d ) => $g === $d['grup'] ); if ( ! $x ) { continue; } ?>
+		<section><h2><?php echo esc_html( $e ); ?></h2><div class="mro-l">
+		<?php foreach ( $x as $slug => $d ) : ?>
+			<div class="mro-m" id="modul-<?php echo esc_attr( $slug ); ?>"><input type="checkbox" class="mro-s" name="activ[<?php echo esc_attr( $slug ); ?>]" value="1" <?php checked( mro_activ( $slug ) ); ?> aria-labelledby="mro-t-<?php echo esc_attr( $slug ); ?>">
+				<div><h3 id="mro-t-<?php echo esc_attr( $slug ); ?>"><?php echo esc_html( $d['titlu'] ); ?></h3><p><?php echo esc_html( $d['descriere'] ); ?></p>
+				<?php if ( $d['setari'] ) : ?><details><summary>Setări</summary><?php foreach ( $d['setari'] as $k => $c ) { mro_admin_camp( $slug, $k, $c ); } ?></details><?php endif; ?></div></div>
+		<?php endforeach; ?></div></section>
+	<?php endforeach; ?>
+	<div class="mro-j"><?php submit_button( 'Salvează', 'primary', '', false ); ?></div></form></div>
+<script>document.getElementById('mro-f').addEventListener('input',function(){const v=this.value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');document.querySelectorAll('.mro-a section').forEach(s=>{let n=0;s.querySelectorAll('.mro-m').forEach(m=>{const d=m.textContent.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').includes(v);m.hidden=!d;n+=d});s.hidden=!n})})</script>
+	<?php
+}
+
+/** Tabel simplu cu cautare, export CSV, stergere si, unde e cazul, raspuns. */
+function mro_admin_lista( array $l ): void {
+	global $wpdb;
+	$t = $wpdb->prefix . 'mro_' . $l['tabel']; $pag = max( 1, absint( $_GET['paged'] ?? 1 ) ); $c = array_keys( $l['coloane'] ); // phpcs:ignore
+	$tot = (int) $wpdb->get_var( "SELECT COUNT(*) FROM $t" ); $r = $wpdb->get_results( "SELECT * FROM $t ORDER BY " . ( $l['ordine'] ?? 'id DESC' ) . ' LIMIT 50 OFFSET ' . ( 50 * ( $pag - 1 ) ) ); // phpcs:ignore
+	$adr = fn( $a ) => wp_nonce_url( admin_url( 'admin-post.php?action=' . $a . '&tabel=' . $l['tabel'] ), 'mro_lista' );
+	echo '<div class="wrap"><h1 class="wp-heading-inline">' . esc_html( $l['titlu'] ) . '</h1> <a class="page-title-action" href="' . esc_url( $adr( 'mro_csv' ) ) . '">Descarcă CSV</a><hr class="wp-header-end">';
+	if ( ! $r ) { echo '<p>Încă nu e nimic aici.</p></div>'; return; }
+	echo '<table class="widefat striped"><thead><tr>'; foreach ( $l['coloane'] as $e ) { echo '<th>' . esc_html( $e ) . '</th>'; } echo '<th></th></tr></thead><tbody>';
+	foreach ( $r as $x ) {
+		echo '<tr>';
+		foreach ( $c as $k ) {
+			if ( ( $l['editeaza'] ?? '' ) === $k ) { echo '<td><form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">' . wp_nonce_field( 'mro_lista', '_wpnonce', false, false ) . '<input type="hidden" name="action" value="mro_raspunde"><input type="hidden" name="tabel" value="' . esc_attr( $l['tabel'] ) . '"><input type="hidden" name="id" value="' . (int) $x->id . '"><textarea name="text" rows="3" style="width:100%;min-width:240px" aria-label="Răspuns">' . esc_textarea( $x->$k ) . '</textarea><br><button class="button">' . ( $x->$k ? 'Actualizează' : 'Răspunde' ) . '</button></form></td>'; continue; } // phpcs:ignore
+			$v = (string) $x->$k; $h = nl2br( esc_html( $v ) );
+			if ( 'produs' === $k ) { $h = '<a href="' . esc_url( (string) get_edit_post_link( (int) $v ) ) . '">' . esc_html( get_the_title( (int) $v ) ) . '</a>'; } elseif ( 'email' === $k ) { $h = '<a href="mailto:' . esc_attr( $v ) . '">' . esc_html( $v ) . '</a>'; } elseif ( in_array( $k, array( 'creat', 'actualizat' ), true ) ) { $h = esc_html( get_date_from_gmt( $v, 'j M Y, H:i' ) ); } elseif ( in_array( $k, array( 'recuperat', 'comanda' ), true ) ) { $h = (int) $v > 0 ? '#' . (int) $v : '–'; }
+			echo '<td>' . $h . '</td>'; // phpcs:ignore
+		}
+		echo '<td><a class="submitdelete" style="color:#b32d2e" href="' . esc_url( $adr( 'mro_sterge' ) . '&id=' . (int) $x->id ) . '" onclick="return confirm(\'Ștergi rândul? Nu se poate reface.\')">Șterge</a></td></tr>';
+	}
+	echo '</tbody></table>' . ( $tot > 50 ? '<div class="tablenav"><div class="tablenav-pages">' . paginate_links( array( 'base' => add_query_arg( 'paged', '%#%' ), 'format' => '', 'current' => $pag, 'total' => (int) ceil( $tot / 50 ) ) ) . '</div></div>' : '' ) . '</div>'; // phpcs:ignore
+}
+function mro_lista_ceruta(): array {
+	check_admin_referer( 'mro_lista' ); if ( ! current_user_can( 'manage_woocommerce' ) ) { wp_die( 'Nu ai acces.' ); }
+	foreach ( mro_module() as $d ) { if ( ! empty( $d['lista'] ) && $d['lista']['tabel'] === mro_cere( 'tabel' ) ) { return $d['lista']; } } wp_die( 'Lista nu există.' );
+}
+add_action( 'admin_post_mro_csv', function () {
+	global $wpdb; $l = mro_lista_ceruta(); header( 'Content-Type: text/csv; charset=utf-8' ); header( 'Content-Disposition: attachment; filename="' . $l['tabel'] . '-' . wp_date( 'Y-m-d' ) . '.csv"' );
+	$o = fopen( 'php://output', 'w' ); fwrite( $o, "\xEF\xBB\xBF" ); fputcsv( $o, array_values( $l['coloane'] ), ',', '"', '' ); // phpcs:ignore
+	// Un text care incepe cu = + - @ ar fi rulat ca formula in Excel.
+	foreach ( $wpdb->get_results( "SELECT * FROM {$wpdb->prefix}mro_{$l['tabel']} ORDER BY id" ) as $r ) { fputcsv( $o, array_map( fn( $k ) => is_numeric( $r->$k ) || ! preg_match( '/^[=+\-@\t\r]/', (string) $r->$k ) ? $r->$k : "'" . $r->$k, array_keys( $l['coloane'] ) ), ',', '"', '' ); } exit; // phpcs:ignore
+} );
+add_action( 'admin_post_mro_sterge', function () { global $wpdb; $l = mro_lista_ceruta(); $wpdb->delete( $wpdb->prefix . 'mro_' . $l['tabel'], array( 'id' => absint( mro_cere( 'id' ) ) ) ); wp_safe_redirect( admin_url( 'admin.php?page=mro-' . $l['tabel'] ) ); exit; } );
+add_action( 'admin_post_mro_raspunde', function () {
+	global $wpdb; $l = mro_lista_ceruta(); $t = $wpdb->prefix . 'mro_' . $l['tabel']; $id = absint( mro_cere( 'id' ) );
+	if ( ! empty( $l['editeaza'] ) ) { $wpdb->update( $t, array( $l['editeaza'] => sanitize_textarea_field( wp_unslash( $_POST['text'] ?? '' ) ) ), array( 'id' => $id ) ); do_action( 'mro_lista_salvat_' . $l['tabel'], $wpdb->get_row( $wpdb->prepare( "SELECT * FROM $t WHERE id=%d", $id ) ) ); } // phpcs:ignore
+	wp_safe_redirect( admin_url( 'admin.php?page=mro-' . $l['tabel'] ) ); exit;
+} );
