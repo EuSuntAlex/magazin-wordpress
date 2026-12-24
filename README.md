@@ -1,12 +1,13 @@
 # Magazin WordPress, șablon
 
-WordPress + WooCommerce, cu 59 de funcții care se opresc dintr-un comutator. Pentru un client nou schimbi aspectul și scoți ce nu îi trebuie.
+WordPress + WooCommerce, cu 62 de funcții care se opresc dintr-un comutator. Pentru un client nou schimbi aspectul și scoți ce nu îi trebuie.
 
 ## Pornire
 
 ```
 bin/porneste.sh      # magazinul demo: http://localhost:8090
 bin/opreste.sh
+bin/wp.sh magazin verifica   # orice comandă WP-CLI, pe magazinul local
 ```
 
 Admin: http://localhost:8090/wp-admin, utilizator `admin`, parola `admin` (doar pe local). Pe local nu pleacă emailuri: le găsești ca fișiere în `.local/emailuri/`.
@@ -16,13 +17,13 @@ Admin: http://localhost:8090/wp-admin, utilizator `admin`, parola `admin` (doar 
 1. `cp client.exemplu.json clienti/firma.json` și completează-l: firmă, culori, TVA, livrare, plăți, funcții.
 2. `bin/instaleaza.sh clienti/firma.json --de-la-zero` (cu `--demo` dacă vrei produsele de probă). Înlocuiește magazinul local; baza veche se salvează în `.local/copii/`, dar pozele încărcate se șterg.
 3. Lucrezi la aspect și la produse.
-4. `bin/exporta.sh https://www.client.ro` face arhiva și baza de date pentru găzduire, în `gata/`. Se oprește dacă mai găsește o adresă de probă (`.test`) și spune unde; o cauți și singur cu `wp magazin verifica`.
+4. `bin/exporta.sh https://www.client.ro` verifică magazinul, apoi face arhiva și baza de date pentru găzduire, în `gata/`. Se oprește dacă găsește adrese de probă (`.test`), date de exemplu, produse demo, TVA sau plăți greșite, și spune unde. Pentru un magazin de încercare adaugi `--proba`: îl exportă oricum și îl lasă ascuns de Google.
 
 Adresa din `magazin.email` ajunge peste tot: site, contul de administrator, comenzi, retrageri, stoc, întrebări, raport. O schimbi în fișier și îl aplici din nou; un destinatar adăugat de client din panou rămâne.
 
 Vrei mai mulți clienți în paralel? Pune înaintea comenzilor `MAGAZIN_SITE=~/cale/client MAGAZIN_LOCAL=~/cale/client-local MAGAZIN_PORT=8091`. Tema și pluginul rămân legate de șablon; pentru un proiect separat, copiază tot folderul.
 
-Fișierul de client se poate aplica din nou oricând: `wp magazin aplica clienti/firma.json`. Suprascrie setările din el și zona de livrare „România”, nu și produsele, comenzile sau paginile editate. O pagină pe care nu a atins-o nimeni primește textul nou din șablon.
+Fișierul de client se poate aplica din nou oricând: `bin/wp.sh magazin aplica clienti/firma.json`. Suprascrie setările din el și zona de livrare „România”, nu și produsele, comenzile sau paginile editate. O pagină pe care nu a atins-o nimeni primește textul nou din șablon.
 
 Când urci o versiune nouă a pluginului peste una veche, tabelele și adresele noi se fac singure la prima vizită (de la versiunea 1.1.0). La un catalog mare, căutarea se completează apoi în fundal, în câteva minute.
 
@@ -74,6 +75,7 @@ Pagina Magazin > Funcții e împărțită pe grupurile de mai jos și are căuta
 | `sameday` | Sameday și easybox | Livrare la adresă sau la easybox ales pe hartă, prin pluginul oficial Sameday. Aici pui prețurile finale; transportul gratuit se aplică și la easybox. Easybox apare doar când coletul încape într-un sertar; altfel, clientul vede de ce. Formularul de AWB e în română. |
 | `checkout-simplu` | Checkout scurt pentru România | Scoate câmpurile care nu se folosesc, pune județul înaintea localității și verifică numărul de telefon. |
 | `comanda-minima` | Comandă minimă și cantități | Valoare minimă a comenzii, plus cantitate minimă, maximă și multiplu pe produs (fila Inventar). |
+| `comenzi-false` | Protecție la comenzi false | Oprește comenzile trimise de roboți și prea multe comenzi la rând: 5 pe oră cu același telefon sau email, 15 pe oră de la aceeași adresă de internet. Comanda prin API e închisă; o pornești doar pentru butoanele Apple Pay sau Google Pay. |
 | `cos-lateral` | Coș lateral | Coșul se deschide în lateral când adaugi un produs. Cantitățile se schimbă pe loc. |
 | `firma-checkout` | Facturare pe firmă | Persoană fizică sau firmă la comandă. Verifică CUI-ul și completează datele firmei din ANAF. Dacă clientul se răzgândește și comandă ca persoană fizică, datele firmei nu ajung nici în comandă, nici în cont. Compatibil cu SmartBill. |
 | `livrare-estimata` | Livrare estimată | Arată ziua în care ajunge comanda. Sare peste weekend și sărbătorile legale din România, inclusiv Paștele. Nu apare la produsele și variantele epuizate. |
@@ -129,13 +131,15 @@ Pagina Magazin > Funcții e împărțită pe grupurile de mai jos și are căuta
 | Folder | Funcție | Ce face |
 |---|---|---|
 | `contact` | Formular de contact | Formular [contact], cu protecție anti-spam. Mesajele ajung pe email și rămân salvate în administrare. |
+| `copii-siguranta` | Copii de siguranță | În fiecare noapte, o copie completă a magazinului, cu pluginul UpdraftPlus. Dacă trec două zile fără o copie bună, apare în „De făcut azi”. |
 | `curatenie` | Pagini mai ușoare | Scoate din pagini scripturile de emoji, versiunea WordPress și linkurile care nu se folosesc. |
+| `doi-pasi` | Autentificare în doi pași | După parolă, administratorii scriu și un cod primit pe email sau luat din aplicația de pe telefon, prin pluginul oficial Two Factor. Pornește singură după ce confirmi emailul de probă. |
 | `erori` | Alertă la erori | Când o pagină se oprește cu eroare, apare în WooCommerce > Stare > Jurnale și primești un email, cel mult unul pe oră pentru aceeași eroare. Când un email nu pleacă, vezi în administrare care și către cine. |
 | `imagini-webp` | Imagini WebP | Pozele JPG și PNG încărcate se transformă în WebP la toate mărimile. Originalul rămâne pe server. |
 | `lista-pregatire` | Listă de pregătire pentru depozit | Tipărește comenzile selectate: produse, cantități, SKU, adresă, mesaj de cadou și observații. |
 | `panou-client` | Administrare simplificată | Pentru rolul „Administrator magazin”: meniu scurt, fără reclame și notificări de la pluginuri, cu lista „De făcut azi” pe prima pagină. Pagina de autentificare poartă sigla magazinului. |
 | `raport-email` | Raport săptămânal pe email | Lunea dimineața: comenzi, vânzări față de săptămâna trecută, produsele cele mai vândute și stocul pe terminate. |
-| `securitate` | Securitate | Limitează încercările de autentificare, închide XML-RPC, ascunde numele utilizatorilor, adaugă antete de securitate și capcană anti-bot la înregistrare și recenzii. |
+| `securitate` | Securitate | Limitează încercările de autentificare, corect și în spatele Cloudflare, închide XML-RPC, ascunde numele utilizatorilor, adaugă antete de securitate și capcană anti-bot la înregistrare și recenzii. |
 | `smtp` | Email prin SMTP | Emailurile pleacă de pe adresa domeniului, ca să nu ajungă în spam. Fără server completat, WordPress trimite ca de obicei. |
 
 În plus, din WooCommerce: variante, stocuri, cupoane, recenzii, rapoarte, conturi, rambursări. Clientul primește email și când îi anulezi comanda; îl oprești din WooCommerce > Setări > Emailuri. Emailul de comandă finalizată spune „a plecat” doar dacă are AWB.
@@ -150,7 +154,7 @@ Eticheta GARAN apare doar când scrii o garanție a producătorului de cel puți
 
 ## Integrări
 
-Se trec în `integrari` în fișierul clientului și se instalează singure. Toate cer contul clientului, deci **nu sunt probate aici**.
+Se trec în `integrari` în fișierul clientului și se instalează singure. Ce cere contul clientului **nu e probat aici**.
 
 | Pentru | Nume în `integrari` | Îți trebuie de la client |
 |---|---|---|
@@ -160,7 +164,8 @@ Se trec în `integrari` în fișierul clientului și se instalează singure. Toa
 | Facturi, Oblio | `fgsync-oblio` (făcut de altcineva, nu de Oblio) | email, cheie API |
 | Curier Sameday și easybox | `samedaycourier-shipping` (deja în exemplu) | utilizator și parolă API |
 | Curier Cargus | `cargus` | cheie API, utilizator |
-| Copii de siguranță | `updraftplus` | cont Google Drive sau similar |
+| Copii de siguranță | `updraftplus` (deja în exemplu) | cont Google Drive sau Dropbox |
+| Autentificare în doi pași | `two-factor` (deja în exemplu) | nimic |
 
 ### Sameday și easybox
 
@@ -182,24 +187,41 @@ Coșul și comanda folosesc varianta clasică WooCommerce, nu cea cu blocuri, pe
 
 ## Înainte de lansare
 
-- [ ] Datele firmei reale; `"indexare": true`
-- [ ] Adresa reală la `magazin.email` și `firma.email`; comenzile, conturile și înscrierile de probă, șterse definitiv
+Întâi **Magazin > Verificare** (din terminal: `bin/wp.sh magazin verifica`). Se uită singură la adrese de probă, datele firmei, CUI, IBAN, TVA, plăți, livrare, paginile legale, producătorul pe produse, emailuri, Google, cron, copii de siguranță, autentificarea în doi pași și HTTPS, și spune ce lipsește. Ce scrie la „De reparat acum” oprește exportul; restul se face pe găzduire.
+
+Pe găzduire, în ordinea asta:
+
+- [ ] În `wp-config.php`: `define( 'MRO_SMTP_PAROLA', '…' );` și `define( 'DISABLE_WP_CRON', true );`. Parola de email se pune doar acolo, nu în panou
+- [ ] Cronul, la 5 minute: linia exactă e în Magazin > Verificare. De el depind copiile de siguranță, coșurile abandonate, alertele de stoc, cererile de recenzie și feedul
+- [ ] Emailul de probă din Magazin > Verificare: îl trimiți, apeși butonul din el. De atunci administratorii intră cu parolă și cod
+- [ ] Parola de admin din `gata/<site>/parola-admin.txt` (exportul pune singur una nouă, nu „admin”)
+- [ ] Google Drive sau Dropbox legat în Setări > UpdraftPlus, o copie făcută și una restaurată de probă
+- [ ] La urmă, Google: `"indexare": true` sau Setări > Citire
+
+Ce nu poate vedea verificarea:
+
 - [ ] Taxa de ramburs nu trece de cât te costă pe tine rambursul la curier (OUG 34/2014, art. 19¹)
 - [ ] Dimensiuni și greutate la toate produsele, dacă livrezi la easybox
 - [ ] Magazin mutat de pe alt site: istoricul prețurilor pornește de la zero. În primele 30 de zile, prețul obișnuit trebuie să fie cel mai mic preț practicat înainte de reducere
 - [ ] Textele legale citite de un avocat: sunt un punct de plecare, nu consultanță
-- [ ] Producătorul, cu adresă și contact, la fiecare produs; avertismentele de pe ambalaj, unde sunt
+- [ ] Avertismentele de pe ambalaj, la produsele care le au
 - [ ] Garanție a producătorului mai lungă de 2 ani, dacă există: anii și marca pe produs, ca să apară eticheta GARAN
-- [ ] HTTPS, parola de admin din `gata/<site>/parola-admin.txt` (exportul pune singur una nouă, nu „admin”), 2FA pentru administratori
-- [ ] SMTP setat; parola se pune în `wp-config.php` (vezi funcția SMTP), nu în panou
 - [ ] Comandă de probă cu fiecare metodă de plată, inclusiv rambursare și factură
-- [ ] Un cron real pe server, la 5 minute (`wp-cron.php`): de el depind coșurile abandonate, alertele de stoc, cererile de recenzie și feedul
-- [ ] Copii de siguranță zilnice, cu o restaurare încercată
 - [ ] Întreabă contabilul cum se facturează cardurile cadou: aici se aplică la comandă ca reducere, nu ca metodă de plată
+
+**Ai rămas pe dinafară, fiindcă nu mai vin emailurile cu codul?** Scrie în `wp-config.php` `define( 'MRO_FARA_DOI_PASI', true );`, intri doar cu parola, repari emailul, apoi ștergi rândul.
+
+## Copii de siguranță
+
+Le face UpdraftPlus în fiecare noapte, la ora din fișierul clientului: `"setari": { "copii-siguranta": { "ora": 3, "pastreaza": 14 } }`. Ce schimbi apoi în pagina lui rămâne; se rescrie doar dacă schimbi ora sau numărul de aici. Fără Google Drive sau Dropbox, copiile stau pe aceeași găzduire cu magazinul.
+
+**Pe calculatorul tău**, din fișierele descărcate: `bin/restaureaza.sh ~/Downloads/copie-client` reface magazinul întreg, într-un loc gol; cu `--de-la-zero` îl înlocuiește pe cel local. Magazinul refăcut nu trimite emailuri și nu mai e legat la Google Drive-ul clientului. Are însă conturile lui de curier, facturare și plăți: nu face comenzi de probă cu ele.
+
+**Pe găzduire**: un WordPress gol cu UpdraftPlus, Setări > UpdraftPlus, legi același Google Drive sau urci fișierele, apoi Restore, cu toate părțile bifate. Drumul ăsta l-am probat până la alegerea părților, nu și ultimul pas; încearcă-l o dată pe un subdomeniu înainte de primul client.
 
 ## Teste
 
-`teste/ruleaza.sh` face un magazin nou, separat, plasează comenzi reale în el, verifică emailurile, oprește pe rând fiecare funcție, șterge foldere de funcții și apoi curăță totul. Durează cam două minute. Rulează-l după orice modificare în plugin și după actualizări WooCommerce.
+`teste/ruleaza.sh` face un magazin nou, separat, plasează comenzi reale în el, verifică emailurile, exportă, îl reface dintr-o copie de siguranță și îl compară cu originalul, oprește pe rând fiecare funcție, șterge foldere de funcții și apoi curăță totul. Durează cam cinci minute. Rulează-l după orice modificare în plugin și după actualizări WooCommerce.
 
 ## Foldere
 

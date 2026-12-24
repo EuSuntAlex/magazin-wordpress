@@ -4,18 +4,8 @@
  * confirmare in doi pasi si dovada pe email. Fluxul este cel nativ din WooCommerce; modulul il porneste si il face vizibil.
  */
 defined( 'ABSPATH' ) || exit;
-if ( ! function_exists( 'mro_formular_tip' ) ) {
+if ( ! function_exists( 'mro_retragere_url' ) ) {
 	function mro_retragere_url(): string { return wc_get_endpoint_url( get_option( 'woocommerce_myaccount_order_withdrawal_endpoint', 'retragere' ), '', wc_get_page_permalink( 'myaccount' ) ); }
-	/** Formularul-tip din anexa OUG 34/2014, partea B, cu datele vanzatorului si, in email, cu cele ale comenzii. */
-	function mro_formular_tip( ?WC_Order $o = null ): string {
-		$c = implode( ', ', array_filter( array_map( 'mro_firma', array( 'denumire', 'sediu', 'telefon', 'email' ) ) ) ); $gol = ' ______________________________';
-		$r = array(
-			'Către: ' . $c, 'Vă informez/Vă informăm (*) prin prezenta cu privire la retragerea mea/noastră (*) din contractul referitor la vânzarea următoarelor produse (*)/prestarea următoarelor servicii (*):' . $gol,
-			'Comandate la data (*)/primite la data (*):' . ( $o && $o->get_date_created() ? ' ' . wc_format_datetime( $o->get_date_created() ) . ' (comanda ' . $o->get_order_number() . ')' : $gol ),
-			'Numele consumatorului (consumatorilor):' . $gol, 'Adresa consumatorului (consumatorilor):' . $gol, 'Semnătura consumatorului (consumatorilor) (doar în cazul în care acest formular este notificat pe hârtie):' . $gol, 'Data:' . $gol,
-		);
-		return '<p><em>Prezentul formular se trimite înapoi completat doar dacă doriți să vă retrageți din contract.</em></p><ul><li>' . implode( '</li><li>', array_map( 'esc_html', $r ) ) . '</li></ul><p>(*) Se șterge mențiunea care nu se potrivește.</p>';
-	}
 }
 return array(
 	'titlu' => 'Buton de retragere din contract', 'grup' => 'legal',

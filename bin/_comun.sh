@@ -3,6 +3,7 @@ BAZA="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 LOCAL="${MAGAZIN_LOCAL:-$BAZA/.local}"
 SITE="${MAGAZIN_SITE:-$BAZA/site}"
 PORT="${MAGAZIN_PORT:-8090}"
+GATA="${MAGAZIN_GATA:-$BAZA/gata}"
 SOCK="$LOCAL/mysql.sock"
 export XDEBUG_MODE=off
 export WP_CLI_PHP_ARGS="-d memory_limit=1024M -d error_reporting=8191"
@@ -10,6 +11,23 @@ export WP_CLI_CACHE_DIR="$LOCAL/wp-cli-cache"
 
 wp() { php -d memory_limit=1024M -d error_reporting=8191 -d display_errors=stderr \
   "$BAZA/unelte/vendor/wp-cli/wp-cli/php/boot-fs.php" --path="$SITE" "$@"; }
+
+# Numele bazei de date si wp-config.php pentru magazinul local; $1 = prefixul tabelelor.
+nume_baza() { DB="magazin"; [ "$SITE" = "$BAZA/site" ] || DB="magazin_$(basename "$SITE" | tr -c 'a-z0-9\n' '_')"; }
+sql() { "$MC" --no-defaults --socket="$SOCK" -uroot "$@"; }
+fa_config() {
+  sql -e "CREATE DATABASE IF NOT EXISTS \`$DB\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+  wp config create --dbname="$DB" --dbuser=root --dbpass= --dbhost="localhost:$SOCK" --dbprefix="${1:-wp_}" --locale=ro_RO --skip-check --quiet || exit 1
+  wp config set WP_ENVIRONMENT_TYPE local --quiet; wp config set WP_DEBUG true --raw --quiet; wp config set WP_DEBUG_LOG "$LOCAL/wp-erori.log" --quiet; wp config set WP_DEBUG_DISPLAY false --raw --quiet
+  wp config set MAGAZIN_EMAILURI "$LOCAL/emailuri" --quiet; wp config set DISALLOW_FILE_EDIT true --raw --quiet
+}
+# Sterge magazinul LOCAL; baza ramane salvata in .local/copii.
+sterge_local() {
+  [ -f "$SITE/.magazin-local" ] || [ "$SITE" = "$BAZA/site" ] || eroare "$SITE nu pare facut de aceste scripturi; nu sterg nimic."
+  spune "Sterg magazinul local vechi (copie a bazei in $LOCAL/copii)"
+  mkdir -p "$LOCAL/copii"; "$MDUMP" --no-defaults --socket="$SOCK" -uroot "$DB" 2>/dev/null | gzip > "$LOCAL/copii/$DB-$(date +%Y%m%d-%H%M%S).sql.gz"
+  sql -e "DROP DATABASE IF EXISTS \`$DB\`"; rm -rf "$SITE/wp-content/uploads" "$SITE/wp-config.php"
+}
 
 spune() { printf '\033[1m→ %s\033[0m\n' "$*"; }
 eroare() { printf '\033[31mEroare: %s\033[0m\n' "$*" >&2; exit 1; }

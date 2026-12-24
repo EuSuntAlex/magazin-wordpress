@@ -8,6 +8,7 @@ add_action( 'admin_menu', function () {
 	}
 	add_menu_page( 'Magazin', 'Magazin', 'manage_woocommerce', 'magazin-ro', 'mro_admin_module', 'dashicons-store', 54 );
 	add_submenu_page( 'magazin-ro', 'Funcții', 'Funcții', 'manage_woocommerce', 'magazin-ro', 'mro_admin_module' );
+	add_submenu_page( 'magazin-ro', 'Verificare înainte de lansare', 'Verificare', 'manage_options', 'mro-verificare', 'mro_admin_verificare' );
 	foreach ( mro_module() as $slug => $d ) {
 		if ( ! empty( $d['lista'] ) && mro_activ( $slug ) ) {
 			add_submenu_page( 'magazin-ro', $d['lista']['titlu'], $d['lista']['titlu'], 'manage_woocommerce', 'mro-' . $d['lista']['tabel'], fn() => mro_admin_lista( $d['lista'] ) );
@@ -117,6 +118,32 @@ f.addEventListener('input',cauta);addEventListener('hashchange',adresa);grup('gr
 })()</script>
 	<?php
 }
+
+/** Aceeasi verificare ca „wp magazin verifica”, plus emailul de proba. */
+function mro_admin_verificare(): void {
+	$l = mro_verificare(); $nr = array_count_values( array_column( $l, 'stare' ) ) + array( 'opreste' => 0, 'lansare' => 0, 'bine' => 0 ); $trimis = get_transient( 'mro_email_rezultat' ); delete_transient( 'mro_email_rezultat' );
+	$gr = array( 'opreste' => array( 'De reparat acum', '✕' ), 'lansare' => array( mro_local() ? 'De făcut pe găzduire, înainte să deschizi magazinul' : 'De făcut înainte să deschizi magazinul', '!' ), 'bine' => array( 'În regulă', '✓' ) );
+	?>
+<style>.mro-v{max-width:900px}.mro-v h2{margin:1.8em 0 .6em;font-size:1.25em}.mro-v ul{margin:0;background:#fff;border:1px solid #dcdcde}.mro-v li{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:4px 12px;padding:13px 16px;margin:0;border-top:1px solid #ececee}.mro-v li:first-child{border:0}.mro-v li p{margin:.2em 0 0;color:#50575e;max-width:70ch}.mro-v code{display:block;margin-top:.5em;padding:8px 10px;overflow-wrap:anywhere;width:fit-content;max-width:100%;box-sizing:border-box}.mro-v .semn{width:22px;height:22px;border-radius:50%;color:#fff;text-align:center;line-height:22px;font-weight:700;font-size:12px}.semn.opreste{background:#b32d2e}.semn.lansare{background:#996800}.semn.bine{background:#1a7f37}.mro-v form{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:1em}.mro-v li>a{align-self:start;justify-self:start}@media(max-width:600px){.mro-v li{grid-template-columns:24px minmax(0,1fr)}.mro-v li>a{grid-column:2}}</style>
+<div class="wrap mro-v"><h1>Verificare înainte de lansare</h1>
+	<?php if ( $trimis ) : ?><div class="notice notice-<?php echo $trimis[0] ? 'success' : 'error'; ?>"><p><?php echo esc_html( $trimis[1] ); ?></p></div><?php endif; ?>
+	<p style="font-size:15px"><?php echo $nr['opreste'] + $nr['lansare'] ? esc_html( mro_cate( $nr['opreste'] + $nr['lansare'], 'lucru de rezolvat.', 'lucruri de rezolvat.' ) ) : 'Magazinul e gata de lansare.'; ?></p>
+	<?php foreach ( $gr as $s => list( $t, $semn ) ) : if ( ! $nr[ $s ] ) { continue; } ?>
+		<h2><?php echo esc_html( $t ); ?></h2><ul>
+		<?php foreach ( $l as $v ) : if ( $s !== $v['stare'] ) { continue; } ?>
+			<li><span class="semn <?php echo esc_attr( $s ); ?>" aria-hidden="true"><?php echo esc_html( $semn ); ?></span><div><strong><?php echo esc_html( $v['titlu'] ); ?></strong><p><?php echo esc_html( $v['text'] ); ?></p><?php foreach ( $v['randuri'] as $r ) { echo str_starts_with( $r, 'curl ' ) ? '<code>' . esc_html( $r ) . '</code>' : '<p>' . esc_html( $r ) . '</p>'; } ?></div><?php if ( $v['link'] && 'bine' !== $s ) : ?><a class="button" href="<?php echo esc_url( admin_url( $v['link'] ) ); ?>" aria-label="Deschide: <?php echo esc_attr( $v['titlu'] ); ?>">Deschide</a><?php endif; ?></li>
+		<?php endforeach; ?></ul>
+	<?php endforeach; ?>
+	<h2>Email de probă</h2><p>Trimite-ți unul și apasă butonul din el. Așa aflăm că emailurile ajung, iar autentificarea în doi pași se poate porni fără să rămâi pe dinafară.</p>
+	<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>"><input type="hidden" name="action" value="mro_email_proba"><?php wp_nonce_field( 'mro_email_proba' ); ?><label for="mro-ep" class="screen-reader-text">Adresa ta de email</label><input type="email" id="mro-ep" name="catre" class="regular-text" required value="<?php echo esc_attr( wp_get_current_user()->user_email ); ?>"><button class="button button-primary">Trimite emailul de probă</button></form>
+</div>
+	<?php
+}
+add_action( 'admin_post_mro_email_proba', function () {
+	check_admin_referer( 'mro_email_proba' ); if ( ! current_user_can( 'manage_options' ) ) { wp_die( 'Nu ai acces.' ); }
+	$c = sanitize_email( mro_cere( 'catre' ) ); $r = mro_email_proba( $c ); set_transient( 'mro_email_rezultat', is_wp_error( $r ) ? array( 0, 'Emailul nu a plecat: ' . $r->get_error_message() ) : array( 1, "L-am trimis la $c. Deschide-l și apasă „Am primit emailul”." ), 5 * MINUTE_IN_SECONDS );
+	wp_safe_redirect( admin_url( 'admin.php?page=mro-verificare' ) ); exit;
+} );
 
 /** Tabel simplu cu cautare, export CSV, stergere si, unde e cazul, raspuns. */
 function mro_admin_lista( array $l ): void {

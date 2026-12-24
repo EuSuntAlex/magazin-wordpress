@@ -60,9 +60,36 @@ function mro_cere( string $cheie, string $rezerva = '' ): string {
 	return isset( $_REQUEST[ $cheie ] ) && is_scalar( $_REQUEST[ $cheie ] ) ? sanitize_text_field( wp_unslash( $_REQUEST[ $cheie ] ) ) : $rezerva;
 }
 
+/** Retelele Cloudflare (cloudflare.com/ips-v4 si ips-v6, citite pe 24 decembrie 2026). Doar de la ele credem antetul CF-Connecting-IP: altfel l-ar putea scrie oricine. */
+function mro_retele_cloudflare(): array {
+	return (array) apply_filters( 'mro_retele_cloudflare', array( '173.245.48.0/20', '103.21.244.0/22', '103.22.200.0/22', '103.31.4.0/22', '141.101.64.0/18', '108.162.192.0/18', '190.93.240.0/20', '188.114.96.0/20', '197.234.240.0/22', '198.41.128.0/17', '162.158.0.0/15', '104.16.0.0/13', '104.24.0.0/14', '172.64.0.0/13', '131.0.72.0/22', '2400:cb00::/32', '2606:4700::/32', '2803:f800::/32', '2405:b500::/32', '2405:8100::/32', '2a06:98c0::/29', '2c0f:f248::/32' ) );
+}
+
+function mro_ip_in( string $ip, array $retele ): bool {
+	$b = filter_var( $ip, FILTER_VALIDATE_IP ) ? inet_pton( $ip ) : '';
+	foreach ( $b ? $retele : array() as $r ) {
+		list( $a, $n ) = explode( '/', $r ) + array( 1 => '128' ); $a = (string) inet_pton( $a ); $o = intdiv( (int) $n, 8 ); $rest = (int) $n % 8;
+		if ( strlen( $a ) === strlen( $b ) && substr( $a, 0, $o ) === substr( $b, 0, $o ) && ( ! $rest || 0 === ( ord( $a[ $o ] ) ^ ord( $b[ $o ] ) ) >> ( 8 - $rest ) ) ) { return true; }
+	}
+	return false;
+}
+
+/** Adresa vizitatorului. In spatele Cloudflare, REMOTE_ADDR e a lor: o limita pusa pe ea i-ar opri pe toti cumparatorii odata. */
+function mro_ip(): string {
+	$bun = fn( $x ) => (string) filter_var( preg_replace( '/^::ffff:(?=\d+\.)/i', '', trim( (string) $x ) ), FILTER_VALIDATE_IP ); $ip = $bun( $_SERVER['REMOTE_ADDR'] ?? '' ); // phpcs:ignore
+	// Unele gazduiri au un proxy al lor in fata: REMOTE_ADDR e atunci o adresa interna, iar cea adevarata e ultima din lista, pusa de el.
+	if ( $ip && ! filter_var( $ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE ) ) { $l = explode( ',', (string) ( $_SERVER['HTTP_X_FORWARDED_FOR'] ?? '' ) ); $ip = $bun( end( $l ) ) ?: $ip; } // phpcs:ignore
+	return mro_ip_in( $ip, mro_retele_cloudflare() ) ? ( $bun( $_SERVER['HTTP_CF_CONNECTING_IP'] ?? '' ) ?: $ip ) : $ip; // phpcs:ignore
+}
+
+/** Dupa ce se numara: la IPv6, o casa primeste un bloc intreg (/64), deci se numara blocul, nu fiecare adresa din el. */
+function mro_ip_cheie(): string {
+	$ip = mro_ip(); return str_contains( $ip, ':' ) ? bin2hex( substr( (string) inet_pton( $ip ), 0, 8 ) ) : $ip;
+}
+
 /** Limiteaza o actiune pe adresa IP (IP-ul se tine doar ca amprenta, temporar). Intoarce true daca s-a depasit limita. */
 function mro_prea_des( string $ce, int $max, int $secunde ): bool {
-	$k = 'mro_l_' . substr( wp_hash( $ce . '|' . ( $_SERVER['REMOTE_ADDR'] ?? '' ) ), 0, 24 );
+	$k = 'mro_l_' . substr( wp_hash( $ce . '|' . mro_ip_cheie() ), 0, 24 );
 	$n = (int) get_transient( $k );
 	if ( $n >= $max ) {
 		return true;
@@ -178,3 +205,14 @@ add_action( 'woocommerce_email_before_order_table', function ( $o ) {
 	$g = WC()->payment_gateways()->payment_gateways()['cod'] ?? null;
 	if ( $g ) { $g->instructions = $o->has_status( array( 'cancelled', 'refunded', 'failed' ) ) ? '' : $g->get_option( 'instructions' ); }
 }, 1 );
+
+/** Formularul-tip din anexa OUG 34/2014, partea B, cu datele vanzatorului si, in email, cu cele ale comenzii. */
+function mro_formular_tip( ?WC_Order $o = null ): string {
+	$c = implode( ', ', array_filter( array_map( 'mro_firma', array( 'denumire', 'sediu', 'telefon', 'email' ) ) ) ); $gol = ' ______________________________';
+	$r = array(
+		'Către: ' . $c, 'Vă informez/Vă informăm (*) prin prezenta cu privire la retragerea mea/noastră (*) din contractul referitor la vânzarea următoarelor produse (*)/prestarea următoarelor servicii (*):' . $gol,
+		'Comandate la data (*)/primite la data (*):' . ( $o && $o->get_date_created() ? ' ' . wc_format_datetime( $o->get_date_created() ) . ' (comanda ' . $o->get_order_number() . ')' : $gol ),
+		'Numele consumatorului (consumatorilor):' . $gol, 'Adresa consumatorului (consumatorilor):' . $gol, 'Semnătura consumatorului (consumatorilor) (doar în cazul în care acest formular este notificat pe hârtie):' . $gol, 'Data:' . $gol,
+	);
+	return '<p><em>Prezentul formular se trimite înapoi completat doar dacă doriți să vă retrageți din contract.</em></p><ul><li>' . implode( '</li><li>', array_map( 'esc_html', $r ) ) . '</li></ul><p>(*) Se șterge mențiunea care nu se potrivește.</p>';
+}

@@ -11,24 +11,12 @@ FISIER="$(cd "$(dirname "$FISIER")" && pwd)/$(basename "$FISIER")"
 php -r 'exit(is_array(json_decode(file_get_contents($argv[1]),true))?0:1);' "$FISIER" || eroare "$(basename "$FISIER") nu e JSON corect"
 [ -d "$BAZA/unelte/vendor" ] || { command -v composer >/dev/null || eroare "Lipseste composer: brew install composer"; spune "Instalez WP-CLI"; composer install -q -d "$BAZA/unelte" || exit 1; }
 
-DB="magazin"; [ "$SITE" = "$BAZA/site" ] || DB="magazin_$(basename "$SITE" | tr -c 'a-z0-9\n' '_')"
-porneste_db
-sql() { "$MC" --no-defaults --socket="$SOCK" -uroot "$@"; }
-if [ $ZERO = 1 ] && [ -f "$SITE/wp-config.php" ]; then
-  [ -f "$SITE/.magazin-local" ] || [ "$SITE" = "$BAZA/site" ] || eroare "$SITE nu pare facut de acest script; nu sterg nimic."
-  spune "Sterg magazinul local vechi (copie a bazei in $LOCAL/copii)"
-  mkdir -p "$LOCAL/copii"; "$MDUMP" --no-defaults --socket="$SOCK" -uroot "$DB" 2>/dev/null | gzip > "$LOCAL/copii/$DB-$(date +%Y%m%d-%H%M%S).sql.gz"
-  sql -e "DROP DATABASE IF EXISTS \`$DB\`"; rm -rf "$SITE/wp-content/uploads" "$SITE/wp-config.php"
-fi
+nume_baza; porneste_db
+[ $ZERO = 1 ] && [ -f "$SITE/wp-config.php" ] && sterge_local
 mkdir -p "$SITE"; touch "$SITE/.magazin-local"
 [ -f "$SITE/wp-load.php" ] || { spune "Descarc WordPress"; wp core download --locale=ro_RO --skip-content || exit 1; }
 mkdir -p "$SITE/wp-content/plugins" "$SITE/wp-content/themes"
-if [ ! -f "$SITE/wp-config.php" ]; then
-  sql -e "CREATE DATABASE IF NOT EXISTS \`$DB\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
-  wp config create --dbname="$DB" --dbuser=root --dbpass= --dbhost="localhost:$SOCK" --locale=ro_RO --quiet || exit 1
-  wp config set WP_ENVIRONMENT_TYPE local --quiet; wp config set WP_DEBUG true --raw --quiet; wp config set WP_DEBUG_LOG "$LOCAL/wp-erori.log" --quiet; wp config set WP_DEBUG_DISPLAY false --raw --quiet
-  wp config set MAGAZIN_EMAILURI "$LOCAL/emailuri" --quiet; wp config set DISALLOW_FILE_EDIT true --raw --quiet
-fi
+[ -f "$SITE/wp-config.php" ] || fa_config
 mkdir -p "$SITE/wp-content/mu-plugins"; cp "$BAZA/unelte/emailuri-locale.php" "$SITE/wp-content/mu-plugins/" 
 if ! wp core is-installed 2>/dev/null; then
   EMAIL="$(php -r '$j=json_decode(file_get_contents($argv[1]),true);echo ($j["magazin"]["email"]??"")?:($j["firma"]["email"]??"");' "$FISIER")" # „aplica” o pune apoi si la retrageri, stoc si comenzi
