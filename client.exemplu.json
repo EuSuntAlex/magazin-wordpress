@@ -16,6 +16,7 @@
     "anunt": { "text": "Transport gratuit la comenzi peste 300 lei" },
     "newsletter": { "reducere": 10, "minim": 100 },
     "whatsapp": { "numar": "40700000000" },
+    "siguranta-produs": { "producator": "Firma Exemplu SRL", "producator_adresa": "Str. Exemplu nr. 1, Cluj-Napoca, jud. Cluj", "producator_contact": "comenzi@huma.test" },
     "masurare": {}, "seo": { "descriere": "Căni, farfurii, vaze și lămpi de ceramică." }
   },
   "integrari": ["samedaycourier-shipping"]

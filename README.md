@@ -1,6 +1,6 @@
 # Magazin WordPress, șablon
 
-WordPress + WooCommerce, cu 55 de funcții care se opresc dintr-un comutator. Pentru un client nou schimbi aspectul și scoți ce nu îi trebuie.
+WordPress + WooCommerce, cu 59 de funcții care se opresc dintr-un comutator. Pentru un client nou schimbi aspectul și scoți ce nu îi trebuie.
 
 ## Pornire
 
@@ -22,7 +22,7 @@ Adresa din `magazin.email` ajunge peste tot: site, contul de administrator, come
 
 Vrei mai mulți clienți în paralel? Pune înaintea comenzilor `MAGAZIN_SITE=~/cale/client MAGAZIN_LOCAL=~/cale/client-local MAGAZIN_PORT=8091`. Tema și pluginul rămân legate de șablon; pentru un proiect separat, copiază tot folderul.
 
-Fișierul de client se poate aplica din nou oricând: `wp magazin aplica clienti/firma.json`. Suprascrie setările din el și zona de livrare „România”, nu și produsele, comenzile sau paginile editate.
+Fișierul de client se poate aplica din nou oricând: `wp magazin aplica clienti/firma.json`. Suprascrie setările din el și zona de livrare „România”, nu și produsele, comenzile sau paginile editate. O pagină pe care nu a atins-o nimeni primește textul nou din șablon.
 
 Când urci o versiune nouă a pluginului peste una veche, tabelele și adresele noi se fac singure la prima vizită (de la versiunea 1.1.0). La un catalog mare, căutarea se completează apoi în fundal, în câteva minute.
 
@@ -53,12 +53,16 @@ Pagina Magazin > Funcții e împărțită pe grupurile de mai jos și are căuta
 
 | Folder | Funcție | Ce face |
 |---|---|---|
-| `anpc` | ANPC și SAL | Linkurile către ANPC și soluționarea alternativă a litigiilor, în subsol. Pictograma oficială se încarcă în Media și se alege aici. |
+| `anpc` | ANPC și SAL | Linkul către ANPC și pictograma oficială pentru soluționarea alternativă a litigiilor (SAL), în subsol. Pictograma vine cu șablonul. |
+| `confirmare-legala` | Confirmarea comenzii, cu textele legale | Primul email despre comandă cuprinde tot ce cere OUG 34/2014: vânzătorul, plata, livrarea, dreptul de retragere cu formularul-tip, garanția, reclamațiile și textul întreg din Termeni, Retur și Livrare. Textele se iau din paginile magazinului. |
 | `cookies` | Cookies, consimțământ și Tag Manager | Banner cu „Accept” și „Refuz” la fel de vizibile, alegere pe categorii, Consent Mode v2. Încarcă GTM doar după acord. |
 | `date-firma` | Datele firmei | Denumire, CUI, sediu și contact, scrise o singură dată. Apar în subsol, în paginile legale și în emailuri. |
 | `gdpr` | Cereri GDPR din cont | Clientul cere din contul lui o copie a datelor sau ștergerea contului și confirmă pe email. Cererile apar în Magazin > Cereri GDPR și în „De făcut azi”, cu termenul de o lună. La ștergere dispar contul, abonarea, mesajele, coșurile și punctele; comenzile rămân. |
+| `garantie` | Garanția legală și eticheta GARAN | Notificarea europeană despre garanția legală, obligatorie din 27 septembrie 2026, pe pagina „Garanția legală” și pe fiecare produs. La o garanție a producătorului mai lungă de 2 ani, eticheta oficială GARAN. |
+| `plata-livrare` | Cum plătești și unde livrăm | Metodele de plată, țările și prețurile de livrare în subsol, pe produs, în coș și la începutul comenzii. Se iau singure din setările WooCommerce. Oriunde altundeva: `[plata_livrare]`. |
 | `pret-30-zile` | Cel mai mic preț din 30 de zile | Ține istoricul prețurilor. Prețul tăiat și procentul pornesc de la cel mai mic preț din cele 30 de zile dinaintea reducerii, cum cere legea. Dacă prețul nou nu e mai mic decât acela, produsul nu apare ca redus. |
-| `retragere` | Buton de retragere din contract | Obligatoriu din 19 iunie 2026. Pune „Retrageți-vă din contract aici” în subsol, în cont și în emailul de comandă; clientul primește confirmarea cu data și ora. |
+| `retragere` | Buton de retragere din contract | Obligatoriu din 19 iunie 2026. Pune „Retrageți-vă din contract aici” în subsol, în cont și în emailul de comandă; clientul primește confirmarea cu data și ora. Formularul-tip din lege apare pe pagina „Retur și rambursare”. |
+| `siguranta-produs` | Producător și siguranță | Cerute de Regulamentul (UE) 2023/988 la orice produs vândut online: producătorul cu adresă și contact, responsabilul din UE, codurile și avertismentele. |
 | `termeni` | Dovada acceptării termenilor | Salvează în comandă data și ora la care clientul a acceptat termenii, plus versiunea lor. |
 
 ### Coș, comandă și livrare
@@ -136,6 +140,14 @@ Pagina Magazin > Funcții e împărțită pe grupurile de mai jos și are căuta
 
 În plus, din WooCommerce: variante, stocuri, cupoane, recenzii, rapoarte, conturi, rambursări. Clientul primește email și când îi anulezi comanda; îl oprești din WooCommerce > Setări > Emailuri. Emailul de comandă finalizată spune „a plecat” doar dacă are AWB.
 
+### Producătorul, avertismentele și eticheta GARAN
+
+Producătorul obișnuit se scrie o dată, în fișierul clientului: `"setari": { "siguranta-produs": { "producator": "…", "producator_adresa": "…", "producator_contact": "…" } }`. Dacă marfa vine din afara UE, adaugi și `responsabil`, `responsabil_adresa`, `responsabil_contact`. Un produs cu alt producător le are pe ale lui, în fila „Producător și siguranță”.
+
+La un catalog mare, le aduci din CSV (Produse > Importă). Coloanele cu numele acestea se potrivesc singure: `Producător`, `Adresa producătorului`, `Contactul producătorului`, `Responsabil în UE`, `Adresa responsabilului în UE`, `Contactul responsabilului în UE`, `Model, tip sau lot`, `Avertismente`, `Garanția producătorului (ani)`, `Marca garanției`, `Modelul garanției`. Exportul de produse le cuprinde și el.
+
+Eticheta GARAN apare doar când scrii o garanție a producătorului de cel puțin 3 ani și marca. Fișierele ei și notificarea sunt cele de pe commission.europa.eu; nu le modifica.
+
 ## Integrări
 
 Se trec în `integrari` în fișierul clientului și se instalează singure. Toate cer contul clientului, deci **nu sunt probate aici**.
@@ -176,7 +188,8 @@ Coșul și comanda folosesc varianta clasică WooCommerce, nu cea cu blocuri, pe
 - [ ] Dimensiuni și greutate la toate produsele, dacă livrezi la easybox
 - [ ] Magazin mutat de pe alt site: istoricul prețurilor pornește de la zero. În primele 30 de zile, prețul obișnuit trebuie să fie cel mai mic preț practicat înainte de reducere
 - [ ] Textele legale citite de un avocat: sunt un punct de plecare, nu consultanță
-- [ ] Pictograma SAL oficială, încărcată la „ANPC și SAL”
+- [ ] Producătorul, cu adresă și contact, la fiecare produs; avertismentele de pe ambalaj, unde sunt
+- [ ] Garanție a producătorului mai lungă de 2 ani, dacă există: anii și marca pe produs, ca să apară eticheta GARAN
 - [ ] HTTPS, parola de admin din `gata/<site>/parola-admin.txt` (exportul pune singur una nouă, nu „admin”), 2FA pentru administratori
 - [ ] SMTP setat; parola se pune în `wp-config.php` (vezi funcția SMTP), nu în panou
 - [ ] Comandă de probă cu fiecare metodă de plată, inclusiv rambursare și factură

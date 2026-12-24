@@ -1,0 +1,4 @@
+.mro-garan,.mro-garantie{flex:none;width:100%}.mro-garantie summary{display:flex;align-items:center;min-height:44px;cursor:pointer;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}.mro-garantie summary::-webkit-details-marker,.mro-garan summary::-webkit-details-marker{display:none}
+.mro-notificare{display:block;width:100%;max-width:595px;height:auto;border:1px solid var(--mro-linie);background:#fff}
+.mro-garan summary{display:block;width:fit-content;cursor:pointer}.mro-garan svg{display:block;background:#fff;color:#000}.mro-garan summary svg{width:min(300px,100%);height:auto}.mro-garan[open] summary{margin-bottom:.8rem}.mro-garan>svg{width:min(360px,100%);height:auto}
+.mro-garan summary:focus-visible,.mro-garantie summary:focus-visible{outline:2px solid var(--mro-primar);outline-offset:3px}

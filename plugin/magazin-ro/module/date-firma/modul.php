@@ -15,7 +15,7 @@ return array(
 			$c = sanitize_key( $a['camp'] ?? 'denumire' );
 			$v = mro_firma( $c );
 			if ( '' === $v ) {
-				return current_user_can( 'manage_woocommerce' ) ? '<mark>[completează: ' . esc_html( $c ) . ']</mark>' : '';
+				return current_user_can( 'manage_woocommerce' ) && ! doing_action( 'woocommerce_email_customer_details' ) ? '<mark>[completează: ' . esc_html( $c ) . ']</mark>' : '';
 			}
 			if ( 'email' === $c ) {
 				return '<a href="mailto:' . esc_attr( antispambot( $v ) ) . '">' . esc_html( antispambot( $v ) ) . '</a>';

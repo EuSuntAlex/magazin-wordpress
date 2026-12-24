@@ -142,7 +142,10 @@ class MRO_CLI {
 			if ( $id && get_post( $id ) ) { if ( ! get_post_meta( $id, '_mro_pus', true ) ) { wp_update_post( array( 'ID' => $id ) + $d ); } } else { $id = wp_insert_post( $d ); } update_post_meta( $id, '_mro_pus', 1 ); update_option( "woocommerce_{$k}_page_id", $id );
 		}
 		foreach ( glob( MRO_DIR . 'pagini/*.html' ) ?: array() as $f ) {
-			$s = preg_replace( '/^\d+-/', '', basename( $f, '.html' ) ); $h = (string) file_get_contents( $f ); $t = preg_match( '/<!--\s*titlu:\s*(.+?)\s*-->\s*/', $h, $m ) ? $m[1] : ucfirst( $s ); mro_pagina( $s, $t, preg_replace( '/<!--\s*titlu:.+?-->\s*/', '', $h, 1 ) );
+			$s = preg_replace( '/^\d+-/', '', basename( $f, '.html' ) ); $h = (string) file_get_contents( $f ); $t = preg_match( '/<!--\s*titlu:\s*(.+?)\s*-->\s*/', $h, $m ) ? $m[1] : ucfirst( $s ); $c = preg_replace( '/<!--\s*titlu:.+?-->\s*/', '', $h, 1 );
+			// O pagina pe care nu a atins-o nimeni primeste textul nou din sablon; una editata ramane cum e.
+			$p = get_post( mro_pagina( $s, $t, $c ) ); $urma = get_post_meta( $p->ID, '_mro_text', true ); $neatinsa = $urma ? md5( $p->post_content ) === $urma : $p->post_modified_gmt === $p->post_date_gmt;
+			if ( $neatinsa && trim( $p->post_content ) !== trim( $c ) ) { wp_update_post( array( 'ID' => $p->ID, 'post_content' => wp_slash( $c ) ) ); WP_CLI::log( "  Text nou in pagina „{$p->post_title}”" ); } if ( $neatinsa ) { update_post_meta( $p->ID, '_mro_text', md5( get_post( $p->ID )->post_content ) ); }
 		}
 		$p = get_option( 'mro_pagini', array() );
 		if ( isset( $p['termeni-si-conditii'] ) ) { update_option( 'woocommerce_terms_page_id', $p['termeni-si-conditii'] ); } if ( isset( $p['confidentialitate'] ) ) { update_option( 'wp_page_for_privacy_policy', $p['confidentialitate'] ); }

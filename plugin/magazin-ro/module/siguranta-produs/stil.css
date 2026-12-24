@@ -1,0 +1,1 @@
+.mro-siguranta{margin:clamp(2.5rem,5vw,4rem) 0}.mro-siguranta dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:1.4rem clamp(1.5rem,3vw,3rem);margin:1.2rem 0 0;padding-top:1.2rem;border-top:1px solid var(--mro-linie)}.mro-siguranta dt{font-weight:700;margin-bottom:.25rem}.mro-siguranta dd{margin:0;overflow-wrap:anywhere}
