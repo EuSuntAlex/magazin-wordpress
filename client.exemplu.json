@@ -3,7 +3,7 @@
   "firma": {
     "denumire": "Firma Exemplu SRL", "cui": "RO00000000", "reg_com": "J00/0000/2026", "capital": "200 lei",
     "sediu": "Str. Exemplu nr. 1, Cluj-Napoca, jud. Cluj", "telefon": "0700 000 000", "email": "comenzi@huma.test",
-    "program": "Luni–vineri, 9–17", "banca": "Banca Exemplu", "iban": "RO00XXXX0000000000000000", "facebook": "", "instagram": "", "tiktok": ""
+    "retur": "", "program": "Luni–vineri, 9–17", "banca": "Banca Exemplu", "iban": "RO00XXXX0000000000000000", "facebook": "", "instagram": "", "tiktok": ""
   },
   "aspect": { "stil": "cobalt", "culori": {}, "raza": "0px", "raza_buton": "0px", "poza": "5/6", "logo": "", "iconita": "" },
   "tva": { "platitor": true, "cota": 21, "cota_redusa": 11 },

@@ -4,9 +4,10 @@
  * Datele se salveaza si in campurile citite de pluginul oficial SmartBill (smartbill_billing_*).
  */
 defined( 'ABSPATH' ) || exit;
+require_once __DIR__ . '/comanda.php';
 return array(
 	'titlu' => 'Facturare pe firmă', 'grup' => 'comanda',
-	'descriere' => 'Persoană fizică sau firmă la comandă. Verifică CUI-ul și completează datele firmei din ANAF. Compatibil cu SmartBill.',
+	'descriere' => 'Persoană fizică sau firmă la comandă. Verifică CUI-ul și completează datele firmei din ANAF. Le corectezi și tu, direct în comandă. Compatibil cu SmartBill.',
 	'setari' => array( 'anaf' => array( 'eticheta' => 'Completează datele firmei din ANAF', 'tip' => 'da_nu', 'implicit' => 1 ), 'reg_com' => array( 'eticheta' => 'Cere nr. Registrul Comerțului', 'tip' => 'da_nu', 'implicit' => 1 ) ),
 	'porneste' => function () {
 		add_filter( 'woocommerce_billing_fields', function ( $f ) {
@@ -48,12 +49,9 @@ return array(
 		}, 10, 4 );
 		add_action( 'woocommerce_checkout_create_order', function ( $o, $d ) {
 			$pj = 'pj' === ( $d['billing_tip'] ?? 'pf' );
-			$o->update_meta_data( 'smartbill_billing_type', $pj ? 'pj' : 'pf' );
+			$cui = $pj ? mro_firma_cui( (string) $d['billing_cui'] ) : ''; mro_firma_smartbill( $o, $pj, $cui, $pj ? (string) ( $d['billing_reg_com'] ?? '' ) : '' );
 			if ( $pj ) {
-				$cui = ( preg_match( '/^\s*RO/i', $d['billing_cui'] ) ? 'RO' : '' ) . mro_cui_valid( $d['billing_cui'] );
 				$o->update_meta_data( '_billing_cui', $cui );
-				$o->update_meta_data( 'smartbill_billing_cif', $cui );
-				$o->update_meta_data( 'smartbill_billing_nr_reg_com', $d['billing_reg_com'] ?? '' );
 			} else {
 				$o->delete_meta_data( '_billing_cui' );
 				$o->delete_meta_data( '_billing_reg_com' );
@@ -62,11 +60,8 @@ return array(
 		$rand = function ( $o ) {
 			return 'pj' === $o->get_meta( '_billing_tip' ) ? array_filter( array( 'CUI' => $o->get_meta( '_billing_cui' ), 'Reg. Com.' => $o->get_meta( '_billing_reg_com' ) ) ) : array();
 		};
-		add_action( 'woocommerce_admin_order_data_after_billing_address', function ( $o ) use ( $rand ) {
-			foreach ( $rand( $o ) as $k => $v ) {
-				echo '<p><strong>' . esc_html( $k ) . ':</strong> ' . esc_html( $v ) . '</p>';
-			}
-		} );
+		// In panou, aceleasi date se vad si se corecteaza langa adresa.
+		add_filter( 'woocommerce_admin_billing_fields', 'mro_firma_campuri', 10, 2 ); add_action( 'woocommerce_process_shop_order_meta', 'mro_firma_salveaza', 20 ); add_action( 'admin_print_footer_scripts', 'mro_firma_script' );
 		add_filter( 'woocommerce_order_get_formatted_billing_address', function ( $a, $brut, $o ) use ( $rand ) {
 			foreach ( is_admin() && ! wp_doing_ajax() ? array() : $rand( $o ) as $k => $v ) {
 				$a .= '<br>' . esc_html( "$k: $v" );

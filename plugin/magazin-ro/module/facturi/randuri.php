@@ -13,13 +13,6 @@ function mro_factura_suma( array $randuri ): int { return (int) array_sum( array
 /** Suma pe fiecare cota de TVA: ['21' => bani]. „fara” = firma neplatitoare. */
 function mro_factura_pe_cote( array $randuri ): array { $c = array(); foreach ( $randuri as $r ) { $k = null === $r['cota'] ? 'fara' : (string) $r['cota']; $c[ $k ] = ( $c[ $k ] ?? 0 ) + $r['cant'] * $r['pret']; } return $c; }
 
-/** Imparte o suma dupa ponderi, fara sa piarda niciun ban. */
-function mro_factura_imparte( int $suma, array $ponderi ): array {
-	$t = array_sum( $ponderi ); $r = array(); $a = 0; $dat = 0; if ( ! $t ) { return $r; }
-	foreach ( $ponderi as $k => $v ) { $a += $v; $x = (int) round( $suma * $a / $t ); $r[ $k ] = $x - $dat; $dat = $x; }
-	return $r;
-}
-
 /** Pret × cantitate trebuie sa dea exact suma: 100,00 lei la 3 bucati devine 2 × 33,33 si 1 × 33,34. Minusul sta la cantitate, nu la pret: asa cere e-Factura. */
 function mro_factura_bucati( array $r, int $suma, float $cant ): array {
 	$s = abs( $suma ); $semn = $suma < 0 ? -1 : 1; $q = abs( $cant ); if ( ! $s ) { return array(); }
@@ -62,13 +55,13 @@ function mro_factura_randuri( WC_Order $o, array $ramb ) {
 		$s = 0; $n = 0; foreach ( $r->get_items( $fel ) as $i ) { $id = (int) $i->get_meta( '_refunded_item_id' ); if ( ! isset( $x[ $id ] ) ) { continue; } $a = mro_factura_articol( $i, $cote ); $x[ $id ]['suma'] += $a['suma']; if ( $i instanceof WC_Order_Item_Product ) { $x[ $id ]['q'] += $a['q']; } $s += $a['suma']; $n++; }
 		$d = -mro_factura_bani( $r->get_amount() ) - $s; $tinta -= mro_factura_bani( $r->get_amount() ); if ( abs( $d ) > max( 2, $n ) ) { $doar_sume += $d; }
 	}
-	if ( $doar_sume ) { $p = array(); foreach ( $x as $a ) { $k = null === $a['cota'] ? 'fara' : (string) $a['cota']; $p[ $k ] = ( $p[ $k ] ?? 0 ) + $a['suma']; } foreach ( mro_factura_imparte( $doar_sume, $p ) as $k => $s ) { $x[] = array( 'nume' => 'Reducere', 'cod' => 'REDUCERE', 'cota' => 'fara' === $k ? null : (float) $k, 'serviciu' => true, 'suma' => $s, 'q' => 1.0 ); } }
+	if ( $doar_sume ) { $p = array(); foreach ( $x as $a ) { $k = null === $a['cota'] ? 'fara' : (string) $a['cota']; $p[ $k ] = ( $p[ $k ] ?? 0 ) + $a['suma']; } foreach ( mro_imparte( $doar_sume, $p ) as $k => $s ) { $x[] = array( 'nume' => 'Reducere', 'cod' => 'REDUCERE', 'cota' => 'fara' === $k ? null : (float) $k, 'serviciu' => true, 'suma' => $s, 'q' => 1.0 ); } }
 	return mro_factura_potriveste( $x, $tinta );
 }
 
 /** Un singur rand pe fiecare cota, dupa cat a mai ramas pe factura. */
 function mro_factura_randuri_suma( int $suma, array $rest, string $nume ): array {
-	$r = array(); foreach ( mro_factura_imparte( $suma, $rest ) as $k => $s ) { $r = array_merge( $r, mro_factura_bucati( array( 'nume' => $nume, 'cod' => 'STORNO', 'cota' => 'fara' === $k ? null : (float) $k, 'serviciu' => true ), $s, 1 ) ); } return $r;
+	$r = array(); foreach ( mro_imparte( $suma, $rest ) as $k => $s ) { $r = array_merge( $r, mro_factura_bucati( array( 'nume' => $nume, 'cod' => 'STORNO', 'cota' => 'fara' === $k ? null : (float) $k, 'serviciu' => true ), $s, 1 ) ); } return $r;
 }
 
 /** Randurile stornoului: produsele rambursate sau, daca ai dat inapoi doar o suma, suma impartita pe cotele facturii. */

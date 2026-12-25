@@ -62,14 +62,16 @@ add_action( 'admin_head', function () {
 	if ( in_array( get_current_screen()->id ?? '', array( 'woocommerce_page_wc-orders', 'edit-shop_order', 'shop_order' ), true ) ) { echo '<style>.order-status.status-expediata{background:#dcd7f3;color:#2f1c6a}.order-status.status-refuzata{background:#f5d0c8;color:#6d1a08}.order-status.status-returnata{background:#e5e5e5;color:#454545}</style>'; }
 } );
 
-/** Cate comenzi poarta un semn (o cheie meta). Pentru „De făcut azi”. */
-function mro_numara_comenzi( string $meta ): int {
-	return (int) wc_get_orders( array( 'type' => 'shop_order', 'limit' => 1, 'paginate' => true, 'return' => 'ids', 'meta_query' => array( array( 'key' => $meta, 'compare' => 'EXISTS' ) ) ) )->total; // phpcs:ignore
+/** Un semn pe comanda: cheia meta exista sau, cu $val, are chiar valoarea aceea. */
+function mro_semn_comanda( string $meta, string $val = '' ): array { return '' === $val ? array( 'key' => $meta, 'compare' => 'EXISTS' ) : array( 'key' => $meta, 'value' => $val ); }
+/** Cate comenzi poarta un semn. Pentru „De făcut azi”. */
+function mro_numara_comenzi( string $meta, string $val = '' ): int {
+	return (int) wc_get_orders( array( 'type' => 'shop_order', 'limit' => 1, 'paginate' => true, 'return' => 'ids', 'meta_query' => array( mro_semn_comanda( $meta, $val ) ) ) )->total; // phpcs:ignore
 }
-/** Liste scurte de comenzi, deschise din „De făcut azi”: admin.php?page=wc-orders&mro_lista=<nume>. Functiile le adauga cu filtrul mro_liste_comenzi: nume => [titlu, cheia meta]. */
+/** Liste scurte de comenzi, deschise din „De făcut azi”: admin.php?page=wc-orders&mro_lista=<nume>. Functiile le adauga cu filtrul mro_liste_comenzi: nume => [titlu, cheia meta, valoarea ei (optional)]. */
 function mro_comenzi_filtrate(): ?array { $n = mro_cere( 'mro_lista' ); return $n ? ( apply_filters( 'mro_liste_comenzi', array() )[ $n ] ?? null ) : null; }
 add_filter( 'woocommerce_order_list_table_prepare_items_query_args', function ( $q ) {
-	$l = mro_comenzi_filtrate(); if ( $l ) { $q['meta_query'] = array_merge( $q['meta_query'] ?? array(), array( array( 'key' => $l[1], 'compare' => 'EXISTS' ) ) ); } return $q; // phpcs:ignore
+	$l = mro_comenzi_filtrate(); if ( $l ) { $q['meta_query'] = array_merge( $q['meta_query'] ?? array(), array( mro_semn_comanda( $l[1], $l[2] ?? '' ) ) ); } return $q; // phpcs:ignore
 } );
 add_action( 'admin_notices', function () {
 	$l = 'woocommerce_page_wc-orders' === ( get_current_screen()->id ?? '' ) ? mro_comenzi_filtrate() : null;

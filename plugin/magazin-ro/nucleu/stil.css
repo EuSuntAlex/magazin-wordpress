@@ -33,4 +33,15 @@ dialog.mro-fereastra::backdrop{background:rgb(15 16 20/.62)}
 .mro-fereastra__corp{padding:clamp(1.2rem,3vw,2.2rem)}
 .mro-tabel{width:100%;border-collapse:collapse}.mro-tabel th,.mro-tabel td{padding:.7em .8em;border-bottom:1px solid var(--mro-linie);text-align:left;vertical-align:top}
 .mro-tabel-derulare{overflow-x:auto}
+/* pasii comenzii si ai returului: o linie care uneste punctele; ce e facut are punctul plin, pasul de acum e mai mare */
+.mro-pasi{list-style:none;margin:1.6rem 0;padding:0}
+.mro-pasi li{position:relative;display:flex;flex-wrap:wrap;gap:.1rem .7rem;align-items:baseline;margin:0;padding:0 0 1.35rem 2.1rem;color:var(--mro-slab)}
+.mro-pasi li:last-child{padding-bottom:0}
+.mro-pasi li::before{content:"";position:absolute;left:0;top:.28em;width:14px;height:14px;border:2px solid var(--mro-linie);border-radius:50%;background:var(--mro-fundal);z-index:1}
+.mro-pasi li:not(:last-child)::after{content:"";position:absolute;left:6px;top:.6em;bottom:-.4em;width:2px;background:var(--mro-linie)}
+.mro-pasi li>strong{font-weight:500}
+.mro-pasi .facut,.mro-pasi .acum{color:var(--mro-text)}
+.mro-pasi .facut::before{background:var(--mro-primar);border-color:var(--mro-primar)}.mro-pasi .facut::after{background:var(--mro-primar)!important}
+.mro-pasi .acum::before{border-color:var(--mro-primar);box-shadow:inset 0 0 0 3px var(--mro-fundal);background:var(--mro-primar)}.mro-pasi .acum>strong{font-weight:700}
+.mro-pasi .acum>span:not(.mro-ascuns){flex-basis:100%}
 @media(prefers-reduced-motion:reduce){.mro-ic,*{scroll-behavior:auto}}

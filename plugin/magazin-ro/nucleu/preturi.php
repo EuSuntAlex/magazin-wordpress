@@ -30,6 +30,15 @@ function mro_imparte_tva( float $suma, array $cote ): array {
 	$t = wc_tax_enabled() ? array_map( 'wc_round_tax_total', WC_Tax::calc_inclusive_tax( $suma, $cote ) ) : array();
 	return array( round( $suma - array_sum( $t ), wc_get_price_decimals() ), $t );
 }
+/** „149 lei”, „19,99 lei”: text simplu, fara zecimale cand suma e rotunda. */
+function mro_lei( float $x ): string { return html_entity_decode( wp_strip_all_tags( wc_price( $x, array( 'decimals' => floor( $x ) === $x ? 0 : 2 ) ) ), ENT_QUOTES, 'UTF-8' ); }
+
+/** Imparte o suma in bani dupa ponderi, fara sa piarda niciun ban: [cheie => pondere] devine [cheie => bani]. */
+function mro_imparte( int $suma, array $ponderi ): array {
+	$t = array_sum( $ponderi ); $r = array(); $a = 0; $dat = 0; if ( ! $t ) { return $r; }
+	foreach ( $ponderi as $k => $v ) { $a += $v; $x = (int) round( $suma * $a / $t ); $r[ $k ] = $x - $dat; $dat = $x; }
+	return $r;
+}
 /**
  * Adauga o taxa la comanda (ramburs, ambalaj). Suma e cea platita de client; TVA-ul din ea merge pe cota produselor din cos,
  * ca la transport: cota standard daca e macar un produs la cota standard, altfel cea redusa.

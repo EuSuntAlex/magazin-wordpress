@@ -120,18 +120,12 @@ function mro_factura_programeaza( WC_Order $o, int $peste = 60 ): void {
 	$a = array( $o->get_id() ); $t = as_next_scheduled_action( 'mro_factura', $a, 'magazin-ro' ); if ( is_int( $t ) ) { if ( $t <= time() + $peste ) { return; } as_unschedule_all_actions( 'mro_factura', $a, 'magazin-ro' ); }
 	as_schedule_single_action( time() + $peste, 'mro_factura', $a, 'magazin-ro' );
 }
-/** Un singur document deodata in tot magazinul. Lacatul expira singur, daca procesul moare. */
-function mro_facturi_zavor(): bool {
-	global $wpdb; $t = time(); $n = 'mro_facturi_zavor'; $w = $wpdb->prepare( "INSERT IGNORE INTO {$wpdb->options} (option_name, option_value, autoload) VALUES (%s, %s, 'off')", $n, $t + 300 );
-	return $wpdb->query( $w ) || $wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->options} SET option_value=%s WHERE option_name=%s AND CAST(option_value AS UNSIGNED) < %d", $t + 300, $n, $t ) ); // phpcs:ignore
-}
-function mro_facturi_descuie(): void { global $wpdb; $wpdb->delete( $wpdb->options, array( 'option_name' => 'mro_facturi_zavor' ) ); }
-
 /** Lucrarea unei comenzi. Intoarce eroarea, pentru cine a apasat „Emite factura acum”; cea programata o scrie in comanda. */
 function mro_factura_lucreaza( int $id ): ?WP_Error {
 	global $wpdb; $o = wc_get_order( $id ); if ( ! $o instanceof WC_Order || ! mro_facturi_merg() || ! $o->get_meta( '_mro_factura_asteapta' ) ) { return null; }
 	$stai = (int) get_transient( 'mro_facturi_stai' ) - time(); if ( $stai > 0 ) { mro_factura_programeaza( $o, $stai + wp_rand( 5, 600 ) ); return new WP_Error( 'stai', mro_facturi_serviciu()::NUME . ' a primit prea multe cereri deodată.' ); }
-	if ( ! mro_facturi_zavor() ) { mro_factura_programeaza( $o, wp_rand( 60, 120 ) ); return new WP_Error( 'stai', 'Se trimite altă factură chiar acum.' ); }
+	// Un singur document deodata in tot magazinul.
+	if ( ! mro_zavor( 'mro_facturi_zavor', 300 ) ) { mro_factura_programeaza( $o, wp_rand( 60, 120 ) ); return new WP_Error( 'stai', 'Se trimite altă factură chiar acum.' ); }
 	try {
 		for ( $i = 0; $i < 6; $i++ ) {
 			$o = wc_get_order( $id ); $d = mro_factura_urmatoarea( $o ); $semn = is_array( $o->get_meta( '_mro_factura_trimite' ) );
@@ -141,7 +135,7 @@ function mro_factura_lucreaza( int $id ): ?WP_Error {
 			$r = is_wp_error( $d ) ? $d : mro_factura_trimite( $o, $d ); if ( is_wp_error( $r ) ) { return mro_factura_esec( $o, $r ); }
 			$wpdb->update( $wpdb->options, array( 'option_value' => time() + 300 ), array( 'option_name' => 'mro_facturi_zavor' ) );
 		}
-	} finally { mro_facturi_descuie(); } return null;
+	} finally { mro_descuie( 'mro_facturi_zavor' ); } return null;
 }
 /** Documentul aflat pe drum: il trece in comanda daca s-a facut, altfel uita de el. */
 function mro_factura_lamureste( WC_Order $o ) {

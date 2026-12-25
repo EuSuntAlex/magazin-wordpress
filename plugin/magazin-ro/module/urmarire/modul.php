@@ -52,7 +52,7 @@ if ( ! function_exists( 'mro_urmarire_url' ) ) {
 			$a = in_array( $s, array( 'expediata', 'completed', 'processing' ), true ) ? mro_awb_html( $o ) : ( 'refuzata' === $s ? mro_awb_link( $o ) : '' ); // la refuz, mesajul de sus spune deja ca se intoarce
 			$h .= $a ? '<p>' . ( 'refuzata' === $s ? 'AWB ' : '' ) . "$a</p>" : '';
 		}
-		return $h;
+		return (string) apply_filters( 'mro_urmarire_jos', $h, $o ); // de exemplu, unde a ajuns returul
 	}
 }
 return array(

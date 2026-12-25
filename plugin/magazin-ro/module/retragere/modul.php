@@ -5,7 +5,8 @@
  */
 defined( 'ABSPATH' ) || exit;
 if ( ! function_exists( 'mro_retragere_url' ) ) {
-	function mro_retragere_url(): string { return wc_get_endpoint_url( get_option( 'woocommerce_myaccount_order_withdrawal_endpoint', 'retragere' ), '', wc_get_page_permalink( 'myaccount' ) ); }
+	/** Cu o comanda, functia „Retururi” pune in loc linkul care deschide cererea completata din ea. */
+	function mro_retragere_url( ?WC_Order $o = null ): string { $u = wc_get_endpoint_url( get_option( 'woocommerce_myaccount_order_withdrawal_endpoint', 'retragere' ), '', wc_get_page_permalink( 'myaccount' ) ); return $o ? (string) apply_filters( 'mro_retragere_comanda', $u, $o ) : $u; }
 }
 return array(
 	'titlu' => 'Buton de retragere din contract', 'grup' => 'legal',
@@ -40,13 +41,13 @@ return array(
 		add_filter( 'woocommerce_my_account_my_orders_actions', function ( $a, $o ) use ( $url ) {
 			$d = $o->get_date_completed();
 			if ( $o->has_status( array( 'processing', 'on-hold', 'expediata' ) ) || ( $o->has_status( 'completed' ) && ( ! $d || $d->getTimestamp() > time() - ( (int) mro_set( 'retragere', 'zile' ) + 5 ) * DAY_IN_SECONDS ) ) ) {
-				$a['mro-retragere'] = array( 'url' => $url(), 'name' => 'Retragere', 'aria-label' => mro_set( 'retragere', 'text' ) . ', comanda ' . $o->get_order_number() );
+				$a['mro-retragere'] = array( 'url' => $url( $o ), 'name' => 'Retragere', 'aria-label' => mro_set( 'retragere', 'text' ) . ', comanda ' . $o->get_order_number() );
 			}
 			return $a;
 		}, 10, 2 );
 		add_action( 'woocommerce_email_after_order_table', function ( $o, $admin, $text ) use ( $url ) {
 			if ( ! $admin && ! $o->has_status( array( 'cancelled', 'refunded', 'failed', 'refuzata', 'returnata' ) ) ) {
-				echo $text ? "\n" . mro_set( 'retragere', 'text' ) . ': ' . esc_url( $url() ) . "\n" : '<p>Vă puteți răzgândi în ' . (int) mro_set( 'retragere', 'zile' ) . ' zile de la primire. <a href="' . esc_url( $url() ) . '">' . esc_html( mro_set( 'retragere', 'text' ) ) . '</a></p>'; // phpcs:ignore
+				echo $text ? "\n" . mro_set( 'retragere', 'text' ) . ': ' . esc_url( $url( $o ) ) . "\n" : '<p>Vă puteți răzgândi în ' . (int) mro_set( 'retragere', 'zile' ) . ' zile de la primire. <a href="' . esc_url( $url( $o ) ) . '">' . esc_html( mro_set( 'retragere', 'text' ) ) . '</a></p>'; // phpcs:ignore
 			}
 		}, 20, 3 );
 	},

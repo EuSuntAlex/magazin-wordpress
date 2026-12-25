@@ -8,7 +8,6 @@ if ( ! function_exists( 'mro_plati' ) ) {
 		foreach ( WC()->payment_gateways()->payment_gateways() as $g ) { if ( 'yes' === $g->enabled ) { $l[ $g->id ] = wp_strip_all_tags( $g->get_title() ) . ( 'cod' === $g->id && $t > 0 ? ' (+' . mro_lei( $t ) . ')' : '' ); } }
 		return $l;
 	}
-	function mro_lei( float $x ): string { return html_entity_decode( wp_strip_all_tags( wc_price( $x, array( 'decimals' => floor( $x ) === $x ? 0 : 2 ) ) ), ENT_QUOTES, 'UTF-8' ); }
 	/** Tarile si metodele de livrare, cu preturile finale: [tari, metode, gratuit de la]. Se tin minte pana schimbi ceva la livrare. */
 	function mro_livrari(): array {
 		$k = 'mro_livrari_' . md5( WC_Cache_Helper::get_transient_version( 'shipping' ) . wp_json_encode( array( get_option( 'mro_setari' )['sameday'] ?? '', mro_activ( 'sameday' ), get_option( 'woocommerce_specific_allowed_countries' ) ) ) ); $r = get_transient( $k ); if ( is_array( $r ) ) { return $r; }

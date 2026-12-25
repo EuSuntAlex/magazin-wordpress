@@ -17,6 +17,17 @@ class Client {
 		return json_decode( $r, true ) ?: array( 'result' => 'gol', 'messages' => substr( $r, 0, 300 ) );
 	}
 }
+/** Ce ar trimite browserul dintr-un formular: campurile lui, cu bifele si alegerile de acolo. In $x pui ce completeaza omul; null scoate un camp sau o bifa. */
+function campuri_formular( string $h, string $xpath, array $x = array() ): array {
+	$d = new DOMDocument(); @$d->loadHTML( '<?xml encoding="utf-8"?>' . preg_replace( '#<script\b.*?</script>#is', '', $h ) ); $q = new DOMXPath( $d ); $f = $q->query( $xpath )->item( 0 ); $v = array(); if ( ! $f ) { return array(); }
+	foreach ( $q->query( './/input[@name]|.//select[@name]|.//textarea[@name]', $f ) as $e ) {
+		$n = $e->getAttribute( 'name' ); $t = $e->getAttribute( 'type' ); if ( $e->hasAttribute( 'disabled' ) || in_array( $t, array( 'submit', 'button', 'file' ), true ) || ( in_array( $t, array( 'checkbox', 'radio' ), true ) && ! $e->hasAttribute( 'checked' ) ) ) { continue; }
+		if ( 'select' === $e->nodeName ) { $o = $q->query( './/option[@selected]', $e )->item( 0 ) ?: $q->query( './/option', $e )->item( 0 ); $v[ $n ] = $o ? $o->getAttribute( 'value' ) : ''; } else { $v[ $n ] = 'textarea' === $e->nodeName ? $e->textContent : ( $e->hasAttribute( 'value' ) ? $e->getAttribute( 'value' ) : ( in_array( $t, array( 'checkbox', 'radio' ), true ) ? 'on' : '' ) ); }
+	}
+	return array_filter( $x + $v, fn( $y ) => null !== $y );
+}
+/** Limitele de incercari pe adresa IP: testele fac intr-un minut cat zece clienti. */
+function fara_limite(): void { global $wpdb; $wpdb->query( "DELETE FROM {$wpdb->prefix}wc_rate_limits" ); $wpdb->query( "DELETE FROM $wpdb->options WHERE option_name LIKE '%transient%mro\\_l\\_%'" ); wp_cache_flush(); }
 function emailuri( string $cauta = '' ): array { $l = array(); foreach ( glob( MAGAZIN_EMAILURI . '/*.html' ) ?: array() as $f ) { $c = (string) file_get_contents( $f ); if ( '' === $cauta || str_contains( $c, $cauta ) ) { $l[] = $c; } } return $l; }
 function setari( string $m, array $v ) { $s = get_option( 'mro_setari' ); $s[ $m ] = $v + ( $s[ $m ] ?? array() ); update_option( 'mro_setari', $s ); }
 $gata = fn( $r ) => 'success' === ( $r['result'] ?? '' ); $nr = fn( $r ) => (int) ( $r['order_id'] ?? 0 );

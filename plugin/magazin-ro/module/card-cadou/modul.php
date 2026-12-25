@@ -1,6 +1,27 @@
 <?php
 /** Card cadou: un produs obisnuit, bifat „Card cadou”. Dupa plata se face un cod cu soldul lui, trimis destinatarului. Soldul ramas se poate folosi mai tarziu. */
 defined( 'ABSPATH' ) || exit;
+if ( ! function_exists( 'mro_card_parte' ) ) {
+	/**
+	 * Cat din banii de pe cardurile cadou tine de produsele date: [randul cuponului => bani]. Restul reducerii de pe un produs vine din alte cupoane, deci
+	 * se ia dupa ponderea cardului in toate reducerile comenzii. Ce s-a intors deja pe card nu se mai numara; ultimul produs intors ia tot ce a ramas.
+	 */
+	function mro_card_parte( WC_Order $o, array $q ): array {
+		if ( ! $o->get_meta( '_mro_sold_scazut' ) ) { return array(); } $b = fn( $x ) => (int) round( 100 * (float) $x ); $rest = array(); $card = 0; $toate = 0; $red = 0; $ramane = false;
+		foreach ( $o->get_items( 'coupon' ) as $id => $c ) { $d = $b( (float) $c->get_discount() + (float) $c->get_discount_tax() ); $toate += $d; $k = new WC_Coupon( $c->get_code() ); if ( $k->get_id() && '' !== $k->get_meta( '_mro_sold' ) ) { $card += $d; $rest[ $id ] = $d - (int) $c->get_meta( '_mro_inapoi' ); } }
+		$rest = array_filter( $rest, fn( $x ) => $x > 0 ); if ( ! $rest || ! $toate ) { return array(); }
+		foreach ( $o->get_items() as $id => $i ) { $n = $q[ $id ] ?? 0; $red += $n * $b( (float) $i->get_subtotal() + (float) $i->get_subtotal_tax() - (float) $i->get_total() - (float) $i->get_total_tax() ) / max( 1, $i->get_quantity() ); $ramane = $ramane || $i->get_quantity() + $o->get_qty_refunded_for_item( $id ) > $n; }
+		return mro_imparte( $ramane ? min( array_sum( $rest ), (int) round( $red * $card / $toate ) ) : array_sum( $rest ), $rest );
+	}
+	/** Pune sumele inapoi pe carduri si tine minte pe comanda cat a pus, ca o anulare de mai tarziu sa nu le mai puna o data. */
+	function mro_card_inapoi( WC_Order $o, array $parte ): void {
+		foreach ( $parte as $id => $x ) {
+			$c = $o->get_item( $id, false ); $k = $c ? new WC_Coupon( $c->get_code() ) : null; if ( ! $k || ! $k->get_id() || $x <= 0 ) { continue; }
+			$s = round( (float) $k->get_meta( '_mro_sold' ) + $x / 100, 2 ); $k->update_meta_data( '_mro_sold', $s ); $k->set_amount( $s ); $k->save(); $c->update_meta_data( '_mro_inapoi', (int) $c->get_meta( '_mro_inapoi' ) + $x ); $c->save();
+			$o->add_order_note( 'Pe cardul cadou ' . strtoupper( $c->get_code() ) . ' s-au întors ' . mro_lei( $x / 100 ) . '.' );
+		}
+	}
+}
 return array(
 	'titlu' => 'Carduri cadou', 'grup' => 'vanzare', 'descriere' => 'Clientul cumpără un card, scrie cui îl trimite și un mesaj. Destinatarul primește codul pe email. Soldul nefolosit rămâne pe card.',
 	'setari' => array( 'luni' => array( 'eticheta' => 'Valabil (luni)', 'tip' => 'numar', 'implicit' => 12 ) ),
@@ -39,7 +60,7 @@ return array(
 			$f = false;
 			foreach ( $o->get_items( 'coupon' ) as $c ) {
 				$k = new WC_Coupon( $c->get_code() ); if ( ! $k->get_id() || '' === $k->get_meta( '_mro_sold' ) ) { continue; }
-				$s = round( (float) $k->get_meta( '_mro_sold' ) + $semn * ( (float) $c->get_discount() + (float) $c->get_discount_tax() ), 2 ); $f = true;
+				$s = round( (float) $k->get_meta( '_mro_sold' ) + $semn * ( (float) $c->get_discount() + (float) $c->get_discount_tax() - (int) $c->get_meta( '_mro_inapoi' ) / 100 ), 2 ); $f = true;
 				if ( $s < 0 ) { $o->add_order_note( 'Cardul cadou ' . strtoupper( $c->get_code() ) . ' a fost folosit între timp și la altă comandă: din reducerea dată aici lipsesc ' . wp_strip_all_tags( wc_price( -$s ) ) . '.' ); $s = 0; }
 				$k->update_meta_data( '_mro_sold', $s ); $k->set_amount( $s ); $k->save();
 			}
@@ -56,6 +77,7 @@ return array(
 				wc_add_notice( 'Cardul cadou ' . esc_html( strtoupper( $c->get_code() ) ) . ' a fost folosit între timp la altă comandă și nu mai acoperă reducerea de aici. Fă o comandă nouă, cu soldul rămas.', 'error' );
 			}
 		} );
+		add_filter( 'woocommerce_hidden_order_itemmeta', fn( $l ) => array_merge( $l, array( '_mro_inapoi' ) ) );
 		add_filter( 'woocommerce_coupon_is_valid', fn( $v, $k ) => '' !== $k->get_meta( '_mro_sold' ) && (float) $k->get_meta( '_mro_sold' ) <= 0 ? throw new Exception( 'Cardul cadou nu mai are sold.' ) : $v, 10, 2 );
 	},
 );

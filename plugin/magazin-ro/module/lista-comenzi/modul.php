@@ -23,7 +23,7 @@ return array(
 		$scrie = function ( $c, $o ) {
 			$o = $o instanceof WC_Order ? $o : wc_get_order( $o ); if ( ! $o ) { return; }
 			if ( 'mro_plata' === $c ) { echo mro_col_plata( $o ); } elseif ( 'mro_livrare' === $c ) { echo mro_col_livrare( $o ); } // phpcs:ignore
-			elseif ( 'order_status' === $c && 'yes' === $o->get_meta( '_order_withdrawal_requested' ) ) { echo '<br><small class="mro-atentie">Retragere cerută</small>'; }
+			elseif ( 'order_status' === $c ) { $t = ( function_exists( 'mro_retur_text' ) && mro_activ( 'retururi' ) ? mro_retur_text( $o ) : '' ) ?: ( 'yes' === $o->get_meta( '_order_withdrawal_requested' ) ? 'Retragere cerută' : '' ); echo $t ? '<br><small class="mro-atentie">' . esc_html( $t ) . '</small>' : ''; }
 		};
 		add_filter( 'manage_woocommerce_page_wc-orders_columns', $col, 20 ); add_action( 'manage_woocommerce_page_wc-orders_custom_column', $scrie, 20, 2 );
 		add_filter( 'manage_edit-shop_order_columns', $col, 20 ); add_action( 'manage_shop_order_posts_custom_column', $scrie, 20, 2 );

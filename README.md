@@ -1,6 +1,6 @@
 # Magazin WordPress, șablon
 
-WordPress + WooCommerce, cu 68 de funcții care se opresc dintr-un comutator. Pentru un client nou schimbi aspectul și scoți ce nu îi trebuie.
+WordPress + WooCommerce, cu 70 de funcții care se opresc dintr-un comutator. Pentru un client nou schimbi aspectul și scoți ce nu îi trebuie.
 
 ## Pornire
 
@@ -62,7 +62,7 @@ Pagina Magazin > Funcții e împărțită pe grupurile de mai jos și are căuta
 | `garantie` | Garanția legală și eticheta GARAN | Notificarea europeană despre garanția legală, obligatorie din 27 septembrie 2026, pe pagina „Garanția legală” și pe fiecare produs. La o garanție a producătorului mai lungă de 2 ani, eticheta oficială GARAN. |
 | `plata-livrare` | Cum plătești și unde livrăm | Metodele de plată, țările și prețurile de livrare în subsol, pe produs, în coș și la începutul comenzii. Se iau singure din setările WooCommerce. Oriunde altundeva: `[plata_livrare]`. |
 | `pret-30-zile` | Cel mai mic preț din 30 de zile | Ține istoricul prețurilor. Prețul tăiat și procentul pornesc de la cel mai mic preț din cele 30 de zile dinaintea reducerii, cum cere legea. Dacă prețul nou nu e mai mic decât acela, produsul nu apare ca redus. |
-| `retragere` | Buton de retragere din contract | Obligatoriu din 19 iunie 2026. Pune „Retrageți-vă din contract aici” în subsol, în cont și în emailul de comandă; clientul primește confirmarea cu data și ora. Formularul-tip din lege apare pe pagina „Retur și rambursare”. |
+| `retragere` | Buton de retragere din contract | Obligatoriu din 19 iunie 2026. Pune „Retrageți-vă din contract aici” în subsol, în cont și în emailul de comandă; clientul primește confirmarea cu data și ora. Formularul-tip din lege apare pe pagina „Retur și rambursare”. Ce urmează după cerere ține de `retururi`. |
 | `siguranta-produs` | Producător și siguranță | Cerute de Regulamentul (UE) 2023/988 la orice produs vândut online: producătorul cu adresă și contact, responsabilul din UE, codurile și avertismentele. |
 | `termeni` | Dovada acceptării termenilor | Salvează în comandă data și ora la care clientul a acceptat termenii, plus versiunea lor. |
 
@@ -76,13 +76,15 @@ Pagina Magazin > Funcții e împărțită pe grupurile de mai jos și are căuta
 | `sameday` | Sameday și easybox | Livrare la adresă sau la easybox ales pe hartă, prin pluginul oficial Sameday. Aici pui prețurile finale; transportul gratuit se aplică și la easybox. Easybox apare doar când coletul încape într-un sertar; altfel, clientul vede de ce. Formularul de AWB e în română. |
 | `checkout-simplu` | Checkout scurt pentru România | Scoate câmpurile care nu se folosesc, pune județul înaintea localității și verifică numărul de telefon. |
 | `comanda-minima` | Comandă minimă și cantități | Valoare minimă a comenzii, plus cantitate minimă, maximă și multiplu pe produs (fila Inventar). |
+| `comanda-telefonica` | Comandă telefonică | Când scrii tu o comandă în panou, alegi livrarea, easybox-ul pe hartă și plata, iar transportul și taxa de ramburs se calculează ca pe site. Merge și la o comandă care încă nu a plecat și nu e plătită. |
 | `comenzi-false` | Protecție la comenzi false | Oprește comenzile trimise de roboți și prea multe comenzi la rând: 5 pe oră cu același telefon sau email, 15 pe oră de la aceeași adresă de internet. Comanda prin API e închisă; o pornești doar pentru butoanele Apple Pay sau Google Pay. |
 | `cos-lateral` | Coș lateral | Coșul se deschide în lateral când adaugi un produs. Cantitățile se schimbă pe loc. |
-| `firma-checkout` | Facturare pe firmă | Persoană fizică sau firmă la comandă. Verifică CUI-ul și completează datele firmei din ANAF. Dacă clientul se răzgândește și comandă ca persoană fizică, datele firmei nu ajung nici în comandă, nici în cont. |
+| `firma-checkout` | Facturare pe firmă | Persoană fizică sau firmă la comandă. Verifică CUI-ul și completează datele firmei din ANAF. Dacă clientul se răzgândește și comandă ca persoană fizică, datele firmei nu ajung nici în comandă, nici în cont. CUI-ul și datele firmei se corectează direct în comandă, lângă adresa de facturare. |
 | `facturi` | Facturi prin SmartBill sau Oblio | Factura pleacă singură la starea aleasă, iar clientul o primește pe email și în cont. Rambursarea sau comanda anulată face stornoul. Ce nu poate pleca apare în „De făcut azi”, cu motivul. Vezi „Facturile”. |
 | `livrare-estimata` | Livrare estimată | Arată ziua în care ajunge comanda. Sare peste weekend și sărbătorile legale din România, inclusiv Paștele. Nu apare la produsele și variantele epuizate. |
 | `plata-card` | Plata cu cardul | Stripe, PayU sau Netopia. O plată refuzată nu pierde comanda: clientul o reia pe loc sau din email, cu alt card ori în alt fel. Cât timp banca nu a răspuns, vede că așteptăm confirmarea. Vezi „Plata cu cardul”. |
-| `taxa-ramburs` | Taxă de ramburs | Adaugă o taxă când clientul plătește la livrare, cu TVA-ul ei în comandă. Suma se vede lângă metoda de plată. Se poate anula peste o valoare a coșului. |
+| `retururi` | Retururi, de la cerere la bani | Clientul bifează produsele din comanda lui și, dacă a plătit la livrare, lasă IBAN-ul. Tu accepți, primești produsele și dai banii din caseta „Retur”; clientul primește email la fiecare pas. Vezi „Retururile”. |
+| `taxa-ramburs` | Taxă de ramburs | Adaugă o taxă când clientul plătește la livrare, cu TVA-ul ei în comandă. Suma se vede lângă metoda de plată. Se poate anula peste o valoare a coșului. La ridicarea personală nu se pune. |
 | `transfer-termen` | Termen la transferul bancar | Clientul vede până când poate plăti și primește un memento. Dacă banii nu ajung, comanda se anulează și produsele revin în stoc. Implicit: termen de 5 zile lucrătoare, memento după 2. |
 | `transport-gratuit` | Bară transport gratuit | „Mai adaugă X lei pentru transport gratuit”, în coș, în coșul lateral și la comandă. Pragul vine din metoda de livrare gratuită. |
 | `urmarire` | Unde e comanda mea | Pagină în care clientul scrie numărul comenzii și emailul și vede ce s-a făcut, unde e coletul și cum plătește, fără cont. Emailurile de comandă duc direct la ea. Nu arată adresa și telefonul. |
@@ -170,6 +172,25 @@ Pagina Magazin > Funcții e împărțită pe grupurile de mai jos și are căuta
 - Analizele WooCommerce numără o comandă la data plății. La ramburs, asta e ziua livrării.
 
 Legătura cu Sameday e testată doar cu răspunsuri simulate, după documentația și pluginul lor. La primul client cu cont, urmărește câteva colete până la capăt.
+
+### Retururile
+
+1. **Cererea.** Din cont sau din email, clientul ajunge direct la comanda lui, cu produsele de bifat. Din subsol scrie întâi numărul comenzii și emailul. Cererea pleacă și fără IBAN; i-l cerem din nou pe email.
+2. **Tu.** Cererea apare în „De făcut azi”, cu data până la care trebuie dați banii: 14 zile de când a cerut. În comandă, caseta „Retur” are un singur buton pentru pasul la care ești: „Acceptă returul”, „Am primit produsele”, apoi banii.
+3. **Banii.** Pe card, prin Stripe sau PayU, îi dă magazinul. Altfel copiezi IBAN-ul în aplicația băncii și apeși „Am trimis banii”. Stornoul pleacă singur, dacă ai pornit facturile.
+
+- **Adresa de retur** e sediul. Alta se scrie la `firma.retur` în fișierul clientului.
+- **Retur cerut la telefon, pe email sau pe hârtie**: îl înregistrezi tu, din aceeași casetă, cu data la care l-a cerut.
+- **Produs folosit**: scazi din sumă și scrii de ce. Clientul vede motivul.
+- **Livrarea**: la un retur întreg se dă înapoi mereu. La unul parțial, bifa pornește goală; ce scrie legea despre cazul ăsta nu am găsit, deci întreabă un jurist. Ce alegi se pune la „Retururi” în Magazin > Funcții.
+- **IBAN-ul** se vede întreg doar în casetă. După ce ai dat banii rămân ultimele 4 caractere.
+- Un colet venit înapoi („Returnată”) sau o comandă anulată cu returul deschis trece direct la bani.
+
+### Comanda telefonică
+
+WooCommerce > Comenzi > Adaugă comandă. Adaugi produsele, scrii adresa, apoi alegi livrarea și plata în caseta „Livrare și plată”. Dacă lipsește easybox-ul sau telefonul clientului, comanda rămâne în așteptare și nu pleacă niciun email. Un preț de transport scris de tine în rândul lui rămâne cel scris.
+
+Regulile care țin de coș nu se aplică aici: reducerea la cantitate, comanda minimă, punctele. Un cupon se pune din butonul „Aplică cuponul”.
 
 ### Producătorul, avertismentele și eticheta GARAN
 

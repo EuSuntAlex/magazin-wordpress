@@ -16,6 +16,9 @@ function mro_firma( string $camp ): string {
 	if ( '' === $v && 'denumire' === $camp ) {
 		$v = get_bloginfo( 'name' );
 	}
+	if ( '' === $v && 'retur' === $camp ) {
+		$v = mro_firma( 'sediu' );
+	}
 	if ( '' === $v && 'email' === $camp ) {
 		$v = get_option( 'woocommerce_email_from_address' ) ?: get_option( 'admin_email' );
 	}
@@ -97,6 +100,13 @@ function mro_prea_des( string $ce, int $max, int $secunde ): bool {
 	set_transient( $k, $n + 1, $secunde );
 	return false;
 }
+
+/** Un lacat in baza de date, pentru lucruri care nu au voie sa se faca de doua ori deodata (facturi, bani dati inapoi). Expira singur, daca procesul moare. */
+function mro_zavor( string $nume, int $secunde ): bool {
+	global $wpdb; $t = time(); $w = $wpdb->prepare( "INSERT IGNORE INTO {$wpdb->options} (option_name, option_value, autoload) VALUES (%s, %s, 'off')", $nume, $t + $secunde );
+	return $wpdb->query( $w ) || $wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->options} SET option_value=%s WHERE option_name=%s AND CAST(option_value AS UNSIGNED) < %d", $t + $secunde, $nume, $t ) ); // phpcs:ignore
+}
+function mro_descuie( string $nume ): void { global $wpdb; $wpdb->delete( $wpdb->options, array( 'option_name' => $nume ) ); }
 
 /** Trimite un email in sablonul WooCommerce, cu aceleasi culori ca emailurile de comanda. */
 function mro_email( string $catre, string $subiect, string $titlu, string $html, array $antete = array(), array $atasamente = array() ): bool {
