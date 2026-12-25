@@ -20,6 +20,7 @@ inapoi; trap - EXIT; (umask 077; printf 'Utilizator: admin\nParola: %s\n' "$NOUA
 # Copiile facute pe calculatorul tau nu exista pe gazduire, iar emailul de proba se confirma din nou acolo.
 T="$(wp eval 'echo $GLOBALS["wpdb"]->options;')"; { echo; echo "DELETE FROM \`$T\` WHERE option_name IN ('updraft_last_backup','updraft_backup_history','mro_copie_buna','mro_email_ok','mro_email_proba','mro_emailuri_picate','mro_versiuni');"
   J="$(wp eval 'global $wpdb; echo $wpdb->get_var( "SHOW TABLES LIKE \"{$wpdb->prefix}mro_jurnal\"" );')"; [ -z "$J" ] || echo "DELETE FROM \`$J\`;"
+  L="$(wp eval 'global $wpdb; echo $wpdb->get_var( "SHOW TABLES LIKE \"{$wpdb->prefix}mro_adrese_lipsa\"" );')"; [ -z "$L" ] || echo "DELETE FROM \`$L\` WHERE lista=0; UPDATE \`$L\` SET vizite=0, de_la=''; UPDATE \`${L/adrese_lipsa/redirect}\` SET vizite=0, ultima=NULL;" # vizitele tale de pe calculator; adresele vechi raman
   [ $PROBA = 1 ] && echo "UPDATE \`$T\` SET option_value='0' WHERE option_name='blog_public';"; } >> "$D/baza.sql"
 spune "Fisierele"; T="$(mktemp -d)"
 rsync -aL --exclude wp-config.php --exclude .magazin-local --exclude 'mu-plugins/emailuri-locale.php' --exclude 'wp-content/upgrade*' --exclude 'wp-content/updraft' --exclude 'uploads/wc-logs' --exclude '.DS_Store' "$SITE/" "$T/" || eroare "copierea"

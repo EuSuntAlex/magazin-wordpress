@@ -233,6 +233,9 @@ function mro_cui_valid( string $cui ): string {
 	return ( ( $s * 10 ) % 11 ) % 10 === (int) substr( $c, -1 ) ? $c : '';
 }
 
+/** O data din baza de date (UTC), la ora magazinului si cu luna in romana: „24 dec. 2026, 19:20”. */
+function mro_data_gmt( string $d, string $f = 'j M Y, H:i' ): string { return $d ? (string) wp_date( $f, (int) strtotime( "$d UTC" ) ) : ''; }
+
 /** Numar cu substantiv: „1 produs”, „5 produse”, „20 de produse”. */
 function mro_cate( int $n, string $unu, string $multe ): string {
 	$r = abs( $n ) % 100;

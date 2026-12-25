@@ -1,9 +1,11 @@
 <?php
 /** Variantele se aleg din butoane sau mostre de culoare, nu din liste. Culoarea se pune pe valoarea atributului (Produse > Atribute). */
 defined( 'ABSPATH' ) || exit;
+require_once __DIR__ . '/catalog.php';
 return array(
-	'titlu' => 'Mostre de culoare și butoane pentru variante', 'grup' => 'produs', 'descriere' => 'Înlocuiește listele de variante cu butoane și mostre de culoare. Arată culorile și în grila de produse. Varianta epuizată e tăiată cu o linie, dar se poate alege pentru alerta de stoc.',
+	'titlu' => 'Mostre de culoare și butoane pentru variante', 'grup' => 'produs', 'descriere' => 'Înlocuiește listele de variante cu butoane și mostre de culoare. Arată culorile și în grila de produse, și în filtru. Cine filtrează după o culoare vede poza variantei cu acea culoare. Varianta epuizată e tăiată cu o linie, dar se poate alege pentru alerta de stoc.',
 	'porneste' => function () {
+		mro_mostre_catalog();
 		// Pana la 100 de variante, pagina stie de la inceput care sunt epuizate (WooCommerce se opreste la 30 si apoi intreaba la fiecare alegere).
 		add_filter( 'woocommerce_ajax_variation_threshold', fn( $n ) => max( (int) $n, 100 ) );
 		$cul = fn( $t ) => preg_match( '/^#[0-9a-f]{6}$/i', (string) get_term_meta( $t, '_mro_culoare', true ) ) ? get_term_meta( $t, '_mro_culoare', true ) : '';

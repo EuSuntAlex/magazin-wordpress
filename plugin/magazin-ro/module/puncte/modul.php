@@ -58,7 +58,7 @@ return array(
 		add_action( 'woocommerce_account_puncte_endpoint', function () {
 			global $wpdb; $u = get_current_user_id(); $n = mro_puncte( $u );
 			echo '<p class="mro-puncte-total">Ai <strong>' . esc_html( mro_cate( $n, 'punct', 'puncte' ) ) . '</strong>, adică ' . wc_price( mro_puncte_lei( max( 0, $n ) ) ) . '.</p><table class="mro-tabel"><tbody>'; // phpcs:ignore
-			foreach ( $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$wpdb->prefix}mro_puncte WHERE client=%d ORDER BY id DESC LIMIT 50", $u ) ) as $r ) { echo '<tr><td>' . esc_html( get_date_from_gmt( $r->creat, 'j M Y' ) ) . '</td><td>' . esc_html( ucfirst( $r->motiv ) . ( $r->comanda > 0 ? ' ' . $r->comanda : '' ) ) . '</td><td>' . ( $r->puncte > 0 ? '+' : '−' ) . (int) abs( $r->puncte ) . '</td></tr>'; }
+			foreach ( $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$wpdb->prefix}mro_puncte WHERE client=%d ORDER BY id DESC LIMIT 50", $u ) ) as $r ) { echo '<tr><td>' . esc_html( mro_data_gmt( $r->creat, 'j M Y' ) ) . '</td><td>' . esc_html( ucfirst( $r->motiv ) . ( $r->comanda > 0 ? ' ' . $r->comanda : '' ) ) . '</td><td>' . ( $r->puncte > 0 ? '+' : '−' ) . (int) abs( $r->puncte ) . '</td></tr>'; }
 			echo '</tbody></table>';
 		} );
 		$primesti = fn( float $pret ) => ( $n = $cate( $pret ) ) > 0 ? 'Primești ' . mro_cate( $n, 'punct', 'puncte' ) : '';

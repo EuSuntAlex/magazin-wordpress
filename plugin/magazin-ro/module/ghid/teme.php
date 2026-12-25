@@ -59,6 +59,21 @@ function mro_ghid_teme(): array {
 		$l['pret'] = array( 'Schimbi un preț sau un stoc', array(
 			'Deschide produsul. Prețul e în <b>Generale</b>, la <b>Preț obișnuit</b>, iar stocul în <b>Inventar</b>, la <b>Cantitate</b>. La un produs cu mărimi sau culori, deschide <b>Variații</b>: fiecare are prețul și stocul ei.', 'Pentru o reducere, scrie <b>Preț promoțional</b>. Cu <b>Programează</b> alegi din ce zi până în ce zi ține.', 'Apasă <b>Actualizează</b>.',
 		), array( mro_activ( 'pret-30-zile' ) ? 'Procentul reducerii se socotește de la cel mai mic preț din ultimele 30 de zile, cum cere legea. Dacă prețul nou nu e mai mic decât acela, produsul nu apare ca redus.' : '' ), array( 'edit.php?post_type=product', 'Deschide produsele' ) );
+		if ( mro_activ( 'import-excel' ) && current_user_can( 'import' ) ) {
+			$l['import'] = array( 'Aduci produse din Excel', array(
+				'Fă tabelul cu câte un produs pe rând și cu numele coloanelor sus: Cod, Denumire, Preț, Stoc, Categorie. Pe pagina de import e un model de descărcat.', 'Alege fișierul și apasă <b>Continuă</b>. Vezi ce e în fiecare coloană; cele cu nume obișnuite sunt deja alese.', 'Pornește importul și așteaptă până spune că e gata.',
+			), array( 'Vrei să schimbi produse pe care le ai deja? Bifează <b>Actualizează produsele existente</b> înainte de <b>Continuă</b>. Fără bifă, ele rămân cum sunt.' ), array( 'edit.php?post_type=product&page=product_importer', 'Importă produse' ) );
+		}
+	}
+	if ( $sef && mro_activ( 'furnizori' ) ) {
+		$l['furnizor'] = array( 'Iei prețurile și stocul de la furnizor', array(
+			'Scrie numele furnizorului, încarcă lista lui, în Excel sau CSV, și apasă <b>Mai departe</b>.', 'Alege ce e în fiecare coloană. La <b>Adaosul meu, în %</b> scrii cât pui peste prețul de cumpărare; lăsat gol, prețurile tale nu se schimbă.', 'Apasă <b>Vezi ce se schimbă</b>. Dacă lista e bună, apasă <b>Aplică în magazin</b>.',
+		), array( 'Data viitoare încarci doar fișierul nou: coloanele se țin minte. Dacă furnizorul are un link fix, magazinul îl poate aduce singur, în fiecare noapte.' ), array( 'admin.php?page=mro-furnizori', 'Deschide furnizorii' ) );
+	}
+	if ( $sef && mro_activ( 'redirectionari' ) ) {
+		$l['adrese'] = array( 'Repari un link care nu mai merge', array(
+			'Deschide redirecționările. Sus sunt adresele pe care le caută lumea și nu mai există.', 'Scrie la fiecare unde să ducă: adresa nouă, codul produsului sau numele lui. Dacă propunerea de sub câmp e bună, apasă pe ea.', 'Apasă <b>Salvează</b>. Cine intră pe adresa veche ajunge direct acolo.',
+		), array(), array( 'admin.php?page=mro-redirectionari', 'Deschide redirecționările' ) );
 	}
 
 	if ( $sef && mro_activ( 'vacanta' ) ) {

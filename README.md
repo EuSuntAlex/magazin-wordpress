@@ -1,6 +1,6 @@
 # Magazin WordPress, șablon
 
-WordPress + WooCommerce, cu 77 de funcții care se opresc dintr-un comutator. Pentru un client nou schimbi aspectul și scoți ce nu îi trebuie.
+WordPress + WooCommerce, cu 80 de funcții care se opresc dintr-un comutator. Pentru un client nou schimbi aspectul și scoți ce nu îi trebuie.
 
 ## Pornire
 
@@ -106,7 +106,7 @@ Pagina Magazin > Funcții e împărțită pe grupurile de mai jos și are căuta
 | `ghid-marimi` | Ghid de mărimi | O pagină aleasă pe categorie se deschide în fereastră, lângă alegerea mărimii. |
 | `insigne` | Insigne pe produse | Reducerea în procente, „Nou”, „Ultimele bucăți”, „Cel mai vândut” și un text propriu pe produs. Se calculează din date reale. |
 | `intrebari` | Întrebări despre produs | Clienții întreabă pe pagina produsului. Răspunzi din administrare; clientul primește răspunsul pe email, iar întrebarea apare public. |
-| `mostre` | Mostre de culoare și butoane pentru variante | Înlocuiește listele de variante cu butoane și mostre de culoare. Arată culorile și în grila de produse. Varianta epuizată e tăiată cu o linie, dar se poate alege pentru alerta de stoc. |
+| `mostre` | Mostre de culoare și butoane pentru variante | Înlocuiește listele de variante cu butoane și mostre de culoare. Arată culorile și în grila de produse, și în filtre. Când cineva filtrează după o culoare, produsele din listă apar în culoarea aceea. Varianta epuizată e tăiată cu o linie, dar se poate alege pentru alerta de stoc. |
 | `partajare` | Trimite unui prieten | Buton care deschide meniul de partajare al telefonului sau copiază linkul. Fără scripturi de la rețele sociale. |
 | `precomanda` | Precomandă | Pentru produse care încă nu au sosit: butonul devine „Precomandă”, iar data livrării apare pe produs, în coș și în comandă. |
 | `pret-euro` (oprit) | Preț orientativ în euro | Sub prețul în lei apare echivalentul în euro, la cursul BNR al zilei. Plata rămâne în lei. |
@@ -136,6 +136,7 @@ Pagina Magazin > Funcții e împărțită pe grupurile de mai jos și are căuta
 | `anunt` | Bară de anunț | Un rând deasupra antetului, pentru transport gratuit sau promoții. Se poate programa. Cât ține anunțul de vacanță, îi lasă locul. |
 | `feed-produse` | Feed Google, Meta și TikTok | Fișier XML cu toate produsele și variantele, la /feed-produse.xml. Se pune în Merchant Center, Meta Commerce Manager sau TikTok. |
 | `masurare` | Evenimente GA4 pentru Tag Manager | Vizualizare produs și listă, adăugare în coș, început de comandă și achiziție, cu valoarea reală. Achiziția se trimite o singură dată și are event_id; trimiterea de pe server nu e inclusă. |
+| `redirectionari` | Redirecționări | Adresele magazinului vechi duc, cu 301, la produsele noi. Le lipești sau le încarci în Magazin > Redirecționări; acolo se strâng și adresele căutate care nu mai există. Vezi „Mutarea de pe alt site”. |
 | `seo` | SEO | Titlu și descriere pentru fiecare pagină, produs și categorie, imagine pentru rețele sociale, date structurate despre firmă. Se oprește singur dacă instalezi Yoast sau Rank Math. |
 | `whatsapp` | Buton WhatsApp | Buton fix pentru WhatsApp, care se dă la o parte când ar acoperi un buton sau un link. În coș e un rând sub total, iar la comandă lipsește. Pe pagina unui produs, mesajul începe cu numele și linkul lui. Apare doar dacă scrii numărul. |
 
@@ -150,8 +151,10 @@ Pagina Magazin > Funcții e împărțită pe grupurile de mai jos și are căuta
 | `curatenie` | Pagini mai ușoare | Scoate din pagini scripturile de emoji, versiunea WordPress și linkurile care nu se folosesc. |
 | `doi-pasi` | Autentificare în doi pași | După parolă, administratorii scriu și un cod primit pe email sau luat din aplicația de pe telefon, prin pluginul oficial Two Factor. Pornește singură după ce confirmi emailul de probă. |
 | `erori` | Alertă la erori | Când o pagină se oprește cu eroare, apare în WooCommerce > Stare > Jurnale și primești un email, cel mult unul pe oră pentru aceeași eroare. Când un email nu pleacă, vezi în administrare care și către cine. |
+| `furnizori` | Prețuri și stoc de la furnizori | Încarci lista furnizorului sau pui linkul către ea. Magazinul ține minte ce e în fiecare coloană și îți arată ce se schimbă înainte să aplici. Vezi „Produse din Excel și de la furnizori”. |
 | `ghid` | Ghid în panou | Magazin > Ghid: cum pregătești o comandă, faci un AWB, dai banii înapoi, adaugi un produs. Pașii se potrivesc cu funcțiile pornite și cu drepturile celui care citește. Angajații îl au direct în meniu. |
 | `imagini-webp` | Imagini WebP | Pozele JPG și PNG încărcate se transformă în WebP la toate mărimile. Originalul rămâne pe server. |
+| `import-excel` | Import din Excel | Produse > Importă primește direct fișierul .xlsx. Același fișier încărcat de două ori nu dublează produsele. |
 | `jurnal` | Jurnal | Cine a schimbat un preț, un stoc, o comandă sau o setare, când și din cât în cât: Magazin > Jurnal. Ultimele schimbări ale unui produs apar și pe pagina lui. |
 | `lista-comenzi` | Plata și livrarea în lista de comenzi | În lista de comenzi vezi dacă s-a plătit, AWB-ul, ultima veste despre colet și cererile de retragere. |
 | `lista-pregatire` | Liste pentru depozit | Din comenzile selectate: o listă de cules, cu totalul pe produse, și câte o pagină de pregătire pe comandă, cu adresa, mesajul de cadou și observațiile. |
@@ -240,6 +243,38 @@ Contul se face din Utilizatori > Adaugă utilizator, cu rolul „Angajat”. Omu
 Cât timp funcția e oprită, angajații nu mai intră în administrare.
 
 Jurnalul ține minte cine a schimbat prețuri, stocuri, produse, cupoane, comenzi, setări, zone de livrare și drepturi. Parolele și cheile apar doar ca „schimbate”, iar la o adresă scrie ce câmp s-a schimbat, nu și ce era în el. Se păstrează 30 de zile. Un asemenea jurnal poate fi socotit monitorizare la locul de muncă, iar [Legea 190/2018, art. 5](https://www.dataprotection.ro/servlet/ViewDocument?id=1520), cere să îi anunți pe angajați dinainte. Dacă se aplică și aici nu am găsit scris negru pe alb, deci întreabă un jurist înainte să mărești termenul.
+
+### Produse din Excel și de la furnizori
+
+**Importul.** Produse > Importă primește direct fișierul .xlsx. Coloanele cu nume obișnuite („Cod”, „Denumire”, „Preț”, „Stoc”, „Categorie”, „Poze”) se potrivesc singure, chiar dacă numele lor nu sunt pe primul rând. Produsele fără cod se recunosc după nume, deci nici ele nu se dublează. Pagina are și un model de descărcat.
+
+**Lista unui furnizor**, în Magazin > Furnizori:
+
+1. Încarci fișierul sau pui linkul către el. Merge și un tabel Google la care are acces oricine are linkul.
+2. Arăți o singură dată ce e în fiecare coloană și scrii cât pui peste prețul de cumpărare.
+3. Vezi ce prețuri și ce stocuri se schimbă, apoi apeși „Aplică în magazin”.
+
+- **Cum se potrivesc produsele**: după cod, după codul de bare sau după codul de la furnizor, scris pe produs. Cele care nu sunt în magazin se pot adăuga ca ciorne.
+- **În fiecare noapte**: un fișier de la un link se poate aduce și aplica singur. Dacă lipsește, e trunchiat, are alte coloane sau arată ciudat, nu schimbă nimic și primești un email.
+- **Prețurile care sar** cu peste 30% te așteaptă pe tine. Procentul se schimbă din Magazin > Funcții.
+- **Doi furnizori pentru același produs**: îl actualizează doar unul, primul care l-a găsit. Pe celălalt îl alegi din pagina produsului, la Inventar.
+- **Ce nu merge**: fișierele .xls vechi, care se salvează întâi ca .xlsx, și cele XML.
+
+Totul e încercat cu fișiere făcute de noi. La primul furnizor adevărat, uită-te la lista schimbărilor și lasă actualizarea de noapte oprită câteva zile.
+
+### Mutarea de pe alt site
+
+1. Înainte să închizi magazinul vechi, scoate din el lista produselor, cu adresă și cod, și `sitemap.xml`. Din Google Search Console, exportă paginile pe care intră lumea.
+2. Încarcă-le în Magazin > Redirecționări. Fiecare adresă veche se leagă de produsul cu același cod; dacă nu are cod, de cel cu același nume în adresă. Dacă fișierul de import are o coloană „Adresa veche”, adresele intră odată cu produsele.
+3. La cele rămase alegi tu unde duc. Până atunci, Magazin > Verificare îți spune câte sunt.
+
+- O adresă veche e legată de produs, nu de adresa lui: dacă o schimbi, cea veche îl urmează.
+- `/blog/*` spre `/noutati/*` mută un dosar întreg.
+- După lansare, ce caută lumea și nu mai există se strânge în aceeași pagină. O adresă căutată de cel puțin cinci ori apare și în „De făcut azi”.
+- Dacă se schimbă și domeniul, cel vechi trebuie să ducă la aceeași găzduire. Altfel cererile nu ajung la magazin.
+- O adresă ca `product_info.php?products_id=12` ajunge la magazin doar dacă găzduirea trimite spre WordPress și fișierele `.php` care lipsesc. Pe unele servere Nginx nu o face: încearcă una.
+
+E încercat cu adrese inventate, de forma celor din OpenCart, PrestaShop și WooCommerce, nu cu ale unui magazin adevărat.
 
 ### Producătorul, avertismentele și eticheta GARAN
 
@@ -351,6 +386,7 @@ Pe găzduire, în ordinea asta:
 
 Ce nu poate vedea verificarea:
 
+- [ ] Magazin mutat de pe alt site: adresele vechi puse în Magazin > Redirecționări și câteva deschise, de probă
 - [ ] Taxa de ramburs nu trece de cât te costă pe tine rambursul la curier (OUG 34/2014, art. 19¹)
 - [ ] Dimensiuni și greutate la toate produsele, dacă livrezi la easybox
 - [ ] Câte o comandă de probă din fiecare zonă de livrare și una cu ridicare personală, dacă le ai

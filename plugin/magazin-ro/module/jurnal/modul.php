@@ -13,10 +13,10 @@ if ( ! function_exists( 'mro_jurnal' ) ) {
 	}
 	/**
 	 * Un rand nou. $fel: pret, cupon, produs, stoc, comanda, setare, cont, plugin. $obiect: ID-ul produsului, comenzii, cuponului sau contului. $nota: ID-ul unei
-	 * note de comanda. Randurile se strang si se scriu la sfarsitul paginii: acelasi lucru schimbat de doua ori ramane unul, iar ce a revenit la loc dispare.
+	 * note de comanda. O lucrare pe sute de produse deodata tace, cu filtrul mro_jurnal_tacut, si isi scrie la sfarsit randul ei. Randurile se strang si se scriu la sfarsitul paginii: acelasi lucru schimbat de doua ori ramane unul, iar ce a revenit la loc dispare.
 	 */
 	function mro_jurnal( string $fel, int $obiect, string $ce, string $vechi = '', string $nou = '', int $nota = 0 ): void {
-		$om = mro_jurnal_om(); if ( ! $om ) { return; } $l = &mro_jurnal_randuri(); $k = "$fel|$obiect|$ce|$nota";
+		$om = mro_jurnal_om(); if ( ! $om || apply_filters( 'mro_jurnal_tacut', false ) ) { return; } $l = &mro_jurnal_randuri(); $k = "$fel|$obiect|$ce|$nota";
 		if ( isset( $l[ $k ] ) ) { $l[ $k ]['nou'] = $nou; } else { $l[ $k ] = array( 'creat' => gmdate( 'Y-m-d H:i:s' ), 'fel' => $fel, 'obiect' => $obiect, 'om' => $om->ID, 'nume' => $om->display_name ?: $om->user_login, 'ce' => $ce, 'vechi' => $vechi, 'nou' => $nou, 'nota' => $nota ); }
 		if ( ! has_action( 'shutdown', 'mro_jurnal_scrie' ) ) { add_action( 'shutdown', 'mro_jurnal_scrie', 5 ); } if ( count( $l ) >= 300 ) { mro_jurnal_scrie(); }
 	}

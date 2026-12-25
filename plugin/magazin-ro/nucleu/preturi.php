@@ -33,6 +33,14 @@ function mro_imparte_tva( float $suma, array $cote ): array {
 /** „149 lei”, „19,99 lei”: text simplu, fara zecimale cand suma e rotunda. */
 function mro_lei( float $x ): string { return html_entity_decode( wp_strip_all_tags( wc_price( $x, array( 'decimals' => floor( $x ) === $x ? 0 : 2 ) ) ), ENT_QUOTES, 'UTF-8' ); }
 
+/**
+ * Pretul de achizitie sta unde il tine WooCommerce (_cogs_total_value), si cand functia lui de costuri e oprita: pornita mai tarziu, le gaseste. E fara TVA
+ * la o firma platitoare, cu TVA la una neplatitoare. Dupa mro_cost_scrie, produsul se salveaza ca de obicei.
+ */
+function mro_cost_scrie( WC_Product $p, ?float $v ): void {
+	if ( \Automattic\WooCommerce\Utilities\FeaturesUtil::feature_is_enabled( 'cost_of_goods_sold' ) ) { $p->set_cogs_value( $v ); return; }
+	if ( $v ) { update_post_meta( $p->get_id(), '_cogs_total_value', wc_format_decimal( $v ) ); } else { delete_post_meta( $p->get_id(), '_cogs_total_value' ); }
+}
 /** Imparte o suma in bani dupa ponderi, fara sa piarda niciun ban: [cheie => pondere] devine [cheie => bani]. */
 function mro_imparte( int $suma, array $ponderi ): array {
 	$t = array_sum( $ponderi ); $r = array(); $a = 0; $dat = 0; if ( ! $t ) { return $r; }

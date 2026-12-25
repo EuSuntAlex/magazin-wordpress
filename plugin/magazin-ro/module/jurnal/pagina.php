@@ -32,7 +32,7 @@ function mro_jurnal_ce( object $r ): string {
 	return esc_html( $r->ce . ': ' ) . ( $c ? '„' . esc_html( mb_strimwidth( $t, 0, 160, '…', 'UTF-8' ) ) . '”' : '<em>ștearsă între timp</em>' );
 }
 function mro_jurnal_din_in( object $r ): string { return '' === $r->vechi && '' === $r->nou ? '' : ( '' === $r->vechi ? '<span class="mro-j-gol">gol</span>' : '<del>' . esc_html( $r->vechi ) . '</del>' ) . ' <span aria-hidden="true">→</span><span class="screen-reader-text"> a devenit </span> ' . ( '' === $r->nou ? '<span class="mro-j-gol">gol</span>' : '<strong>' . esc_html( $r->nou ) . '</strong>' ); }
-function mro_jurnal_cand( object $r ): string { return get_date_from_gmt( $r->creat, 'j M, H:i' ); }
+function mro_jurnal_cand( object $r ): string { return mro_data_gmt( $r->creat, 'j M, H:i' ); }
 
 function mro_jurnal_pagina(): void {
 	global $wpdb; $f = array( 'fel' => mro_cere( 'fel' ), 'om' => absint( mro_cere( 'om' ) ), 'cauta' => mro_cere( 'cauta' ) ); $pag = max( 1, absint( mro_cere( 'paged' ) ) ); list( $l, $tot ) = mro_jurnal_gaseste( $f, $pag ); $oameni = $wpdb->get_results( "SELECT om, MAX(nume) AS nume FROM {$wpdb->prefix}mro_jurnal GROUP BY om ORDER BY nume" ) ?: array(); $filtrat = array_filter( $f );
