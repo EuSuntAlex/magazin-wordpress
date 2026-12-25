@@ -40,13 +40,15 @@ return array(
 			}
 			return array();
 		} );
-		add_action( 'woocommerce_checkout_order_processed', function ( $id, $p, $o ) {
-			global $wpdb;
-			// Sterge cosurile fara email trimis; pe cele recuperate prin email le leaga de comanda.
-			$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->prefix}mro_cosuri WHERE email=%s AND trimise=0", $o->get_billing_email() ) );
-			$wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->prefix}mro_cosuri SET recuperat=%d WHERE email=%s AND recuperat=0", $id, $o->get_billing_email() ) );
+		// Cosul iese din lista cand comanda merge mai departe. Cat timp clientul e la banca nu s-a terminat nimic: daca pleaca de acolo, il mai ajuta linkul catre cos.
+		add_action( 'woocommerce_order_status_changed', function ( $id, $din, $in, $o ) {
+			$merge = in_array( $in, array( 'processing', 'on-hold', 'completed' ), true ); if ( ! in_array( $din, array( 'pending', 'failed', 'cancelled', 'checkout-draft' ), true ) || ! $merge && ( 'failed' !== $in || 'cancelled' === $din ) ) { return; }
+			global $wpdb; $t = $wpdb->prefix . 'mro_cosuri'; $e = $o->get_billing_email();
+			// Sterge cosurile fara email trimis; pe cele recuperate prin email le leaga de comanda. La o plata refuzata pleaca alt email, deci cel despre cos nu mai urmeaza.
+			$wpdb->query( $wpdb->prepare( "DELETE FROM $t WHERE email=%s AND trimise=0", $e ) ); // phpcs:ignore
+			$wpdb->query( $merge ? $wpdb->prepare( "UPDATE $t SET recuperat=%d WHERE email=%s AND recuperat=0", $id, $e ) : $wpdb->prepare( "UPDATE $t SET trimise=2 WHERE email=%s AND recuperat=0", $e ) ); // phpcs:ignore
 			WC()->session && WC()->session->set( 'mro_cos_token', null );
-		}, 10, 3 );
+		}, 10, 4 );
 		add_action( 'mro_cosuri', function () use ( $sters ) {
 			global $wpdb; $t = $wpdb->prefix . 'mro_cosuri';
 			$wpdb->query( $wpdb->prepare( "DELETE FROM $t WHERE actualizat < %s", gmdate( 'Y-m-d H:i:s', time() - 60 * DAY_IN_SECONDS ) ) );

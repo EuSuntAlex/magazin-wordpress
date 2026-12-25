@@ -20,7 +20,7 @@ return array(
 				$l = array(); foreach ( WC()->cart->get_cart() as $x ) { $l[] = $art( $x['data'], (int) $x['quantity'] ); } $pune( 'begin_checkout', array( 'event_id' => $id(), 'ecommerce' => array( 'currency' => $m, 'value' => round( (float) WC()->cart->get_total( 'edit' ), 2 ), 'items' => $l ) ) );
 			} elseif ( is_wc_endpoint_url( 'order-received' ) ) {
 				$o = wc_get_order( absint( get_query_var( 'order-received' ) ) );
-				if ( ! $o || ! hash_equals( $o->get_order_key(), mro_cere( 'key' ) ) || $o->has_status( array( 'failed', 'cancelled' ) ) ) { return; }
+				if ( ! $o || ! hash_equals( $o->get_order_key(), mro_cere( 'key' ) ) || $o->has_status( array( 'failed', 'cancelled' ) ) || $o->needs_payment() ) { return; } // neplatita inca: se numara cand vine confirmarea
 				$l = array(); foreach ( $o->get_items() as $i ) { if ( $p = $i->get_product() ) { $l[] = $art( $p, (int) $i->get_quantity(), $i->get_quantity() ? (float) $o->get_item_total( $i, true ) : 0 ); } }
 				$d = array( 'event' => 'purchase', 'event_id' => 'comanda-' . $o->get_id(), 'ecommerce' => array( 'transaction_id' => $o->get_order_number(), 'value' => round( (float) $o->get_total(), 2 ), 'tax' => round( (float) $o->get_total_tax(), 2 ), 'shipping' => round( (float) $o->get_shipping_total(), 2 ), 'currency' => $o->get_currency(), 'coupon' => implode( ',', $o->get_coupon_codes() ), 'items' => $l ) );
 				$ec = array( 'sha256_email_address' => hash( 'sha256', strtolower( trim( $o->get_billing_email() ) ) ), 'sha256_phone_number' => hash( 'sha256', preg_replace( '/^0(?=[237]\d{8}$)/', '+40', preg_replace( '/[^+\d]/', '', $o->get_billing_phone() ) ) ) );

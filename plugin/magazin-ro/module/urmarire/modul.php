@@ -45,6 +45,9 @@ if ( ! function_exists( 'mro_urmarire_url' ) ) {
 		$s = $o->get_status(); $h = mro_pasi_html( $o );
 		$fara = array( 'cancelled' => 'Comanda a fost anulată.', 'refunded' => 'Ți-am dat banii înapoi pentru comanda asta.', 'failed' => 'Plata nu a reușit, deci comanda nu a pornit.', 'refuzata' => 'Coletul nu a fost ridicat și se întoarce la noi. Dacă îl mai vrei, scrie-ne.', 'returnata' => 'Coletul s-a întors la noi. Dacă îl mai vrei, scrie-ne.' )[ $s ] ?? '';
 		if ( ! $h ) { $h = '<p class="mro-urmarire__mesaj">' . esc_html( $fara ?: wc_get_order_status_name( $s ) ) . '</p>'; }
+		if ( $o->needs_payment() && function_exists( 'mro_plata_url' ) && mro_activ( 'plata-card' ) ) {
+			$h .= '<p>' . ( 'failed' === $s ? 'Am păstrat-o: o poți plăti cu alt card sau în alt fel.' : 'Dacă ai plătit deja, nu plăti din nou: confirmarea băncii poate întârzia.' ) . '</p><p><a class="mro-buton" href="' . esc_url( mro_plata_url( $o ) ) . '">Plătește comanda</a></p>';
+		}
 		if ( function_exists( 'mro_awb_html' ) && mro_activ( 'awb' ) ) {
 			$a = in_array( $s, array( 'expediata', 'completed', 'processing' ), true ) ? mro_awb_html( $o ) : ( 'refuzata' === $s ? mro_awb_link( $o ) : '' ); // la refuz, mesajul de sus spune deja ca se intoarce
 			$h .= $a ? '<p>' . ( 'refuzata' === $s ? 'AWB ' : '' ) . "$a</p>" : '';

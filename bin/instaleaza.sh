@@ -30,8 +30,8 @@ wp plugin is-installed woocommerce || { spune "Descarc WooCommerce"; wp plugin i
 wp plugin is-active woocommerce || wp plugin activate woocommerce --quiet
 wp language plugin install woocommerce ro_RO --quiet 2>/dev/null
 wp plugin is-active magazin-ro || wp plugin activate magazin-ro --quiet || exit 1
-# Integrarile intai: „aplica” seteaza si pluginul Sameday, daca e instalat.
-php -r 'foreach(json_decode(file_get_contents($argv[1]),true)["integrari"]??[] as $x) echo $x,"\n";' "$FISIER" | while read -r p; do spune "Integrare: $p"; wp plugin install "$p" --activate --quiet </dev/null; done
+# Integrarile intai, cu tot cu pluginul procesatorului de card: „aplica” le seteaza doar daca sunt instalate.
+wp magazin integrari "$FISIER" | grep -E '^[a-z0-9-]+$' | while read -r p; do spune "Integrare: $p"; wp plugin install "$p" --activate --quiet </dev/null; done
 spune "Aplic $(basename "$FISIER")"
 wp magazin aplica "$FISIER" || exit 1
 [ $DEMO = 1 ] && { spune "Pun produsele demo"; wp magazin demo "$BAZA/continut/demo" || exit 1; }

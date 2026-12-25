@@ -1,6 +1,6 @@
 # Magazin WordPress, șablon
 
-WordPress + WooCommerce, cu 67 de funcții care se opresc dintr-un comutator. Pentru un client nou schimbi aspectul și scoți ce nu îi trebuie.
+WordPress + WooCommerce, cu 68 de funcții care se opresc dintr-un comutator. Pentru un client nou schimbi aspectul și scoți ce nu îi trebuie.
 
 ## Pornire
 
@@ -81,6 +81,7 @@ Pagina Magazin > Funcții e împărțită pe grupurile de mai jos și are căuta
 | `firma-checkout` | Facturare pe firmă | Persoană fizică sau firmă la comandă. Verifică CUI-ul și completează datele firmei din ANAF. Dacă clientul se răzgândește și comandă ca persoană fizică, datele firmei nu ajung nici în comandă, nici în cont. |
 | `facturi` | Facturi prin SmartBill sau Oblio | Factura pleacă singură la starea aleasă, iar clientul o primește pe email și în cont. Rambursarea sau comanda anulată face stornoul. Ce nu poate pleca apare în „De făcut azi”, cu motivul. Vezi „Facturile”. |
 | `livrare-estimata` | Livrare estimată | Arată ziua în care ajunge comanda. Sare peste weekend și sărbătorile legale din România, inclusiv Paștele. Nu apare la produsele și variantele epuizate. |
+| `plata-card` | Plata cu cardul | Stripe, PayU sau Netopia. O plată refuzată nu pierde comanda: clientul o reia pe loc sau din email, cu alt card ori în alt fel. Cât timp banca nu a răspuns, vede că așteptăm confirmarea. Vezi „Plata cu cardul”. |
 | `taxa-ramburs` | Taxă de ramburs | Adaugă o taxă când clientul plătește la livrare, cu TVA-ul ei în comandă. Suma se vede lângă metoda de plată. Se poate anula peste o valoare a coșului. |
 | `transfer-termen` | Termen la transferul bancar | Clientul vede până când poate plăti și primește un memento. Dacă banii nu ajung, comanda se anulează și produsele revin în stoc. Implicit: termen de 5 zile lucrătoare, memento după 2. |
 | `transport-gratuit` | Bară transport gratuit | „Mai adaugă X lei pentru transport gratuit”, în coș, în coșul lateral și la comandă. Pragul vine din metoda de livrare gratuită. |
@@ -153,6 +154,8 @@ Pagina Magazin > Funcții e împărțită pe grupurile de mai jos și are căuta
 
 | Stare | Când | Ce se întâmplă |
 |---|---|---|
+| Plată în așteptare | Clientul e pe pagina băncii | Produsele sunt ținute pentru el 2 ore. Dacă nu plătește, comanda se anulează. |
+| Eșuată | Banca a refuzat cardul | Produsele nu mai sunt ținute. Clientul primește emailul cu „Plătește comanda” și o poate plăti oricând. |
 | În așteptare | Transfer bancar, până ajung banii | Memento, apoi anulare la termen. Când banii au ajuns, o treci tu în „În procesare”. |
 | În procesare | Ramburs sau plătită | O pregătești și faci AWB-ul. |
 | Expediată | Curierul a ridicat coletul | Emailul „a plecat”, cu linkul de urmărire. Pleacă și factura. |
@@ -182,8 +185,7 @@ Se trec în `integrari` în fișierul clientului și se instalează singure. Ce 
 
 | Pentru | Nume în `integrari` | Îți trebuie de la client |
 |---|---|---|
-| Card, Netopia | `netopia-payments-payment-gateway` | semnătura și cheile contului |
-| Card, Stripe | `woocommerce-gateway-stripe` | cont Stripe |
+| Card, prin Stripe, PayU sau Netopia | nimic: se scrie în `plati`, vezi „Plata cu cardul” | contul de comerciant și cheile lui |
 | Facturi, SmartBill sau Oblio | nimic: e funcția `facturi`, vezi „Facturile” | emailul contului, cheia API, seria de facturi |
 | Curier Sameday și easybox | `samedaycourier-shipping` (deja în exemplu) | utilizator și parolă API |
 | Curier Cargus | `cargus` | cheie API, utilizator |
@@ -204,6 +206,27 @@ Când ai contul clientului:
 **Când apare easybox.** Dimensiunile și greutatea produselor din coș se compară cu cel mai mare sertar (47 × 44,5 × 39 cm, 20 kg). În setări am lăsat loc de ambalaj: 45 × 42 × 37 cm și 19 kg. Dacă produsele tale se împachetează gros, micșorează-le. Produsele fără dimensiuni nu pot fi verificate: la ele, easybox apare la cel mult 5 produse diferite în coș. Completează deci lungimea, lățimea, înălțimea și greutatea la fiecare produs (fila Livrare).
 
 Prețurile se schimbă din Magazin > Funcții > Sameday, nu din pluginul Sameday: ce scrii acolo se suprascrie. Dacă magazinul livrează doar cu alt curier, scoți `sameday` din `livrare` și pui `"curier": { "nume": "Curier la adresă", "pret": 19.99 }`.
+
+### Plata cu cardul
+
+În fișierul clientului: `"plati": ["stripe", "ramburs", "transfer"]`. În loc de `stripe` poți scrie `payu` sau `netopia`; un magazin are un singur procesator. Pluginul lui se instalează singur, iar metoda pornește pe modul de test și rămâne așa până pui cheile reale și îl oprești tu. Dacă treci pe alt procesator, metoda celui vechi se oprește.
+
+Contul și cheile se scriu în WooCommerce > Setări > Plăți, nu în fișier. Ce lipsește apare în Magazin > Verificare, la „Plata cu cardul”. Termenii și pagina de cookies spun singure prin cine se plătește.
+
+Ce se întâmplă cu o comandă:
+
+- **Cardul e refuzat.** Clientul poate încerca pe loc alt card, iar comanda rămâne aceeași. Dacă renunță, după 10 minute primește emailul cu „Plătește comanda”, care o deschide direct. Acolo poate alege și transferul sau rambursul; taxa de ramburs nu se mai adaugă. Tu primești emailul despre comanda eșuată tot atunci, nu la fiecare încercare.
+- **Banca răspunde târziu.** Pagina spune că așteptăm confirmarea și se schimbă singură. Abia după un minut îi arată cum reia plata, ca să nu plătească de două ori.
+- **Pleacă de pe pagina băncii.** După 2 ore comanda se anulează și produsele se eliberează; emailul despre coșul abandonat îi reface coșul. Dacă banii vin totuși după anulare, comanda pornește.
+- **Anulezi o comandă plătită.** Apare în „De făcut azi” până dai banii înapoi.
+
+**Banii înapoi**: la Stripe și PayU, cu „Rambursează” din comandă. La Netopia se dau doar din contul lor; comanda o spune scris lângă buton.
+
+Apple Pay și Google Pay au nevoie de comenzi prin API, oprite de „Protecție la comenzi false”. Dacă le vrei, pornești „Permite comenzi prin API” acolo, apoi butoanele în Stripe.
+
+Pe calculatorul tău metoda se vede doar pe modul de test, ca să nu ia bani adevărați.
+
+Totul e testat doar cu un procesator simulat. La primul client, pe modul de test: o plată reușită, una refuzată, una reluată din email și o rambursare, cu ochii pe starea comenzii, stoc și emailuri. PayU și Netopia confirmă plata printr-o cerere către magazin, deci se probează doar pe găzduire; Stripe merge și de pe calculator.
 
 ### Facturile
 
@@ -243,6 +266,7 @@ Pe găzduire, în ordinea asta:
 - [ ] Emailul de probă din Magazin > Verificare: îl trimiți, apeși butonul din el. De atunci administratorii intră cu parolă și cod
 - [ ] Parola de admin din `gata/<site>/parola-admin.txt` (exportul pune singur una nouă, nu „admin”)
 - [ ] Facturile: cheia scrisă în Magazin > Funcții > Facturi, apoi „Probează legătura” din Magazin > Verificare
+- [ ] Plata cu cardul: cheile reale în WooCommerce > Setări > Plăți, modul de test oprit, apoi o comandă mică plătită cu un card adevărat și rambursată
 - [ ] Google Drive sau Dropbox legat în Setări > UpdraftPlus, o copie făcută și una restaurată de probă
 - [ ] La urmă, Google: `"indexare": true` sau Setări > Citire
 
@@ -264,7 +288,7 @@ Ce nu poate vedea verificarea:
 
 Le face UpdraftPlus în fiecare noapte, la ora din fișierul clientului: `"setari": { "copii-siguranta": { "ora": 3, "pastreaza": 14 } }`. Ce schimbi apoi în pagina lui rămâne; se rescrie doar dacă schimbi ora sau numărul de aici. Fără Google Drive sau Dropbox, copiile stau pe aceeași găzduire cu magazinul. Pe calculatorul tău nu pornesc singure, ca să nu îți umple discul; una la cerere: `bin/wp.sh cron event run updraft_backup`.
 
-**Pe calculatorul tău**, din fișierele descărcate: `bin/restaureaza.sh ~/Downloads/copie-client` reface magazinul întreg, într-un loc gol; cu `--de-la-zero` îl înlocuiește pe cel local. Magazinul refăcut nu trimite emailuri și nu mai e legat la Google Drive-ul clientului. Nici facturi nu face. Are însă conturile lui de curier și de plăți: nu face comenzi de probă cu ele.
+**Pe calculatorul tău**, din fișierele descărcate: `bin/restaureaza.sh ~/Downloads/copie-client` reface magazinul întreg, într-un loc gol; cu `--de-la-zero` îl înlocuiește pe cel local. Magazinul refăcut nu trimite emailuri și nu mai e legat la Google Drive-ul clientului. Nici facturi nu face. Plata cu cardul pe modul real nu se vede în el. Are însă contul de curier al clientului: nu face AWB-uri de probă cu el.
 
 **Pe găzduire**: un WordPress gol cu UpdraftPlus, Setări > UpdraftPlus, legi același Google Drive sau urci fișierele, apoi Restore, cu toate părțile bifate. Drumul ăsta l-am probat până la alegerea părților, nu și ultimul pas; încearcă-l o dată pe un subdomeniu înainte de primul client.
 

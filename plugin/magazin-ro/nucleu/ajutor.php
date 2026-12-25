@@ -217,6 +217,9 @@ function mro_dezvaluie( string $t ): string {
 // Traduceri din WooCommerce care suna nefiresc. Textul butonului final e cerut de OUG 34/2014, art. 8.
 add_filter( 'gettext_woocommerce', fn( $t, $o ) => array( 'Product' => 'Produs', 'Cart totals' => 'Total coș', 'Billing details' => 'Datele tale', 'Returning customer?' => 'Ai deja cont?', 'Click here to login' => 'Autentifică-te', 'Have a coupon?' => 'Ai un cupon?', 'Click here to enter your code' => 'Scrie codul', 'Place order' => 'Comandă cu obligație de plată', 'Additional information' => 'Alte informații', 'Ship to a different address?' => 'Livrăm la altă adresă?', 'Create an account?' => 'Vreau și cont', 'privacy policy' => 'politica de confidențialitate', 'terms and conditions' => 'termenii și condițiile', 'Change status to on-hold' => 'Schimbă starea în așteptare', 'Change status to processing' => 'Schimbă starea în procesare' )[ $o ] ?? $t, 9, 2 );
 
+// Un procesator de plati isi poate pune alt text pe buton („Proceed to…”); ramane cel cerut de lege.
+add_filter( 'woocommerce_available_payment_gateways', function ( $l ) { foreach ( $l as $g ) { $g->order_button_text = ''; } return $l; }, 99 );
+
 // „Refund” e tradus ca butonul din panou („Rambursează”), dar clientul il vede in totalurile comenzii, pentru bani deja primiti inapoi.
 add_filter( 'woocommerce_get_order_item_totals', function ( $r ) { foreach ( $r as $k => $x ) { if ( str_starts_with( (string) $k, 'refund_' ) && 'Rambursează:' === ( $x['label'] ?? '' ) ) { $r[ $k ]['label'] = 'Rambursat:'; } } return $r; } );
 

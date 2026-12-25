@@ -1,6 +1,6 @@
 <?php
 /**
- * Comenzi: wp magazin aplica client.json | wp magazin module | wp magazin porneste <modul> | wp magazin opreste <modul> | wp magazin demo <folder> | wp magazin demo_sterge | wp magazin meniu_din_categorii | wp magazin acasa | wp magazin verifica [--email=adresa]
+ * Comenzi: wp magazin aplica client.json | wp magazin module | wp magazin porneste <modul> | wp magazin opreste <modul> | wp magazin demo <folder> | wp magazin demo_sterge | wp magazin meniu_din_categorii | wp magazin acasa | wp magazin verifica [--email=adresa] | wp magazin integrari client.json
  */
 defined( 'ABSPATH' ) || exit;
 
@@ -41,6 +41,25 @@ class MRO_CLI {
 		if ( ! get_posts( array( 'post_type' => 'wp_navigation', 'numberposts' => 1 ) ) ) { $this->meniu( array() ); }
 		$this->prima_pagina();
 		mro_activari(); wc_delete_product_transients(); WP_CLI::success( 'Am aplicat ' . basename( $a[0] ) );
+	}
+	/** Pluginurile cerute de fisierul clientului, unul pe rand: integrarile si, daca se plateste cu cardul, cel al procesatorului. Le instaleaza bin/instaleaza.sh. */
+	public function integrari( $a ) {
+		$j = json_decode( (string) file_get_contents( $a[0] ), true ) ?: array(); $p = function_exists( 'mro_procesatoare' ) ? array_intersect_key( mro_procesatoare(), array_flip( array_slice( $this->procesatoare( $j['plati'] ?? array() ), 0, 1 ) ) ) : array();
+		foreach ( array_unique( array_merge( $j['integrari'] ?? array(), array_values( array_column( $p, 'plugin' ) ) ) ) as $x ) { WP_CLI::line( $x ); }
+	}
+	/** Procesatoarele de card scrise la „plati”, in ordinea din fisier. */
+	private function procesatoare( array $plati ): array { return function_exists( 'mro_procesatoare' ) ? array_values( array_intersect( $plati, array_keys( mro_procesatoare() ) ) ) : array(); }
+	/** Alege procesatorul din fisier. Contul si cheile lui se scriu in panou. */
+	private function card( array $plati ): void {
+		$c = $this->procesatoare( $plati ); $l = function_exists( 'mro_procesatoare' ) ? mro_procesatoare() : array();
+		foreach ( array_diff( $plati, array( 'ramburs', 'transfer' ), array_keys( $l ) ) as $x ) { WP_CLI::warning( "Plata necunoscuta in fisier: $x. Se pot scrie: " . implode( ', ', array_merge( array( 'ramburs', 'transfer' ), array_keys( $l ) ) ) . '.' ); }
+		if ( count( $c ) > 1 ) { WP_CLI::warning( "Un magazin are un singur procesator de card: am pastrat {$l[ $c[0] ]['nume']}." ); }
+		$acum = (string) ( get_option( 'mro_setari', array() )['plata-card']['procesator'] ?? '' );
+		// O plata cu cardul care merge nu se opreste doar pentru ca fisierul nu o pomeneste.
+		if ( ! $c ) { if ( isset( $l[ $acum ] ) ) { WP_CLI::warning( "Fisierul nu are plata cu cardul, dar in panou e ales {$l[ $acum ]['nume']} si asa ramane. Daca nu il mai vrei, alege acolo „Niciunul”, la Plata cu cardul." ); } return; }
+		$s = get_option( 'mro_setari', array() ); $s['plata-card']['procesator'] = $c[0]; update_option( 'mro_setari', $s ); mro_comuta( 'plata-card', true ); $p = $l[ $c[0] ];
+		if ( ! mro_procesator_pregateste() ) { WP_CLI::warning( "Plata prin {$p['nume']} cere pluginul {$p['plugin']}. Instaleaza-l, apoi aplica fisierul din nou." ); return; }
+		if ( $p['lipsa']( $p['test']() ) ) { WP_CLI::log( "  Card prin {$p['nume']}: scrie cheile in panou, la WooCommerce > Setari > Plati" . ( $p['test']() ? '. Acum e pe modul de test' : '' ) . '.' ); }
 	}
 	/** Pune continutul primei pagini din modelul temei, doar daca pagina e goala: nu calca peste ce ai editat. */
 	private function prima_pagina(): void {
@@ -148,6 +167,7 @@ class MRO_CLI {
 		foreach ( $met as $x ) { $id = $z->add_shipping_method( $x[0] ); if ( $x[1] ) { update_option( "woocommerce_{$x[0]}_{$id}_settings", $x[1] ); } }
 		update_option( 'woocommerce_cod_settings', array( 'enabled' => in_array( 'ramburs', $p, true ) ? 'yes' : 'no', 'title' => 'Ramburs, plată la livrare', 'description' => 'Plătești curierului, numerar sau cu cardul.', 'instructions' => 'Plătești la livrare.', 'enable_for_virtual' => 'no', 'enable_for_methods' => array() ) );
 		update_option( 'woocommerce_bacs_settings', array( 'enabled' => in_array( 'transfer', $p, true ) ? 'yes' : 'no', 'title' => 'Transfer bancar', 'description' => 'Îți trimitem datele contului pe email. Pregătim comanda după ce ajung banii.', 'instructions' => 'Scrie numărul comenzii la detaliile plății.' ) );
+		$this->card( $p );
 		if ( ! empty( $f['iban'] ) ) { update_option( 'woocommerce_bacs_accounts', array( array( 'account_name' => $f['denumire'] ?? '', 'account_number' => '', 'sort_code' => '', 'bank_name' => $f['banca'] ?? '', 'iban' => $f['iban'], 'bic' => '' ) ) ); }
 		WC_Cache_Helper::get_transient_version( 'shipping', true );
 	}

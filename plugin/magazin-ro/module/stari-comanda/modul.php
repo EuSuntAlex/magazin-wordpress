@@ -34,16 +34,16 @@ return array(
 		// Ce ramane de facut la o comanda. Semnele se sterg cand schimbi starea, adica dupa ce te-ai ocupat de ea.
 		add_action( 'woocommerce_order_status_changed', function ( $id, $din, $in, $o ) {
 			$semne = array_filter( array( '_mro_colet_problema', '_mro_de_rambursat' ), fn( $k ) => '' !== $o->get_meta( $k ) );
-			$datorie = 'returnata' === $in && 'cod' !== $o->get_payment_method() && $o->get_date_paid() && (float) $o->get_total() - (float) $o->get_total_refunded() > 0;
+			$datorie = in_array( $in, array( 'returnata', 'cancelled' ), true ) && 'cod' !== $o->get_payment_method() && $o->get_date_paid() && (float) $o->get_total() - (float) $o->get_total_refunded() > 0;
 			foreach ( $semne as $k ) { $o->delete_meta_data( $k ); } if ( $datorie ) { $o->update_meta_data( '_mro_de_rambursat', 1 ); } if ( $semne || $datorie ) { $o->save(); }
 		}, 20, 4 );
 		add_action( 'woocommerce_order_refunded', function ( $id ) { $o = wc_get_order( $id ); if ( $o && $o->get_meta( '_mro_de_rambursat' ) ) { $o->delete_meta_data( '_mro_de_rambursat' ); $o->save(); } } );
-		add_filter( 'mro_liste_comenzi', fn( $l ) => $l + array( 'colete' => array( 'colete cu probleme', '_mro_colet_problema' ), 'de-rambursat' => array( 'returnate, cu banii de dat înapoi', '_mro_de_rambursat' ) ) );
+		add_filter( 'mro_liste_comenzi', fn( $l ) => $l + array( 'colete' => array( 'colete cu probleme', '_mro_colet_problema' ), 'de-rambursat' => array( 'anulate sau returnate, cu banii de dat înapoi', '_mro_de_rambursat' ) ) );
 		add_filter( 'mro_de_facut', function ( $l ) {
 			$e = get_option( 'mro_colete_eroare', array() ); $mult = $e && $e['de_la'] < time() - 6 * HOUR_IN_SECONDS;
 			return array_merge( $l, array(
 				array( mro_numara_comenzi( '_mro_colet_problema' ), 'colet cu probleme', 'colete cu probleme', 'admin.php?page=wc-orders&mro_lista=colete' ),
-				array( mro_numara_comenzi( '_mro_de_rambursat' ), 'comandă returnată, cu banii de dat înapoi', 'comenzi returnate, cu banii de dat înapoi', 'admin.php?page=wc-orders&mro_lista=de-rambursat' ),
+				array( mro_numara_comenzi( '_mro_de_rambursat' ), 'comandă plătită și apoi anulată sau returnată, cu banii de dat înapoi', 'comenzi plătite și apoi anulate sau returnate, cu banii de dat înapoi', 'admin.php?page=wc-orders&mro_lista=de-rambursat' ),
 				array( wc_orders_count( 'refuzata' ), 'colet refuzat, pe drumul înapoi', 'colete refuzate, pe drumul înapoi', 'admin.php?page=wc-orders&status=wc-refuzata' ),
 				array( $mult ? 1 : 0, 'problemă cu legătura la Sameday', '', 'admin.php?page=wc-settings&tab=shipping&section=samedaycourier', $mult ? $e['text'] . ' Până atunci, stările comenzilor nu se schimbă singure.' : '' ),
 			) );

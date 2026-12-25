@@ -32,15 +32,30 @@ return array(
 			}
 			if ( $coduri ) { $o->update_meta_data( '_mro_carduri', $coduri ); $o->save(); $o->add_order_note( 'Carduri cadou trimise: ' . implode( ', ', $coduri ) ); }
 		};
-		add_action( 'woocommerce_payment_complete', $emite ); add_action( 'woocommerce_order_status_completed', $emite );
+		// Unele procesatoare schimba doar starea comenzii, fara „plata incheiata”. La ramburs, cardul pleaca abia dupa ce vin banii.
+		add_action( 'woocommerce_payment_complete', $emite ); add_action( 'woocommerce_order_status_completed', $emite ); add_action( 'woocommerce_order_status_processing', fn( $id, $o ) => 'cod' === $o->get_payment_method() ? null : $emite( $id ), 10, 2 );
 		$sold = function ( $o, int $semn ) {
 			if ( $semn < 0 === (bool) $o->get_meta( '_mro_sold_scazut' ) ) { return; }
 			$f = false;
-			foreach ( $o->get_items( 'coupon' ) as $c ) { $k = new WC_Coupon( $c->get_code() ); if ( $k->get_id() && '' !== $k->get_meta( '_mro_sold' ) ) { $s = max( 0, round( (float) $k->get_meta( '_mro_sold' ) + $semn * ( (float) $c->get_discount() + (float) $c->get_discount_tax() ), 2 ) ); $k->update_meta_data( '_mro_sold', $s ); $k->set_amount( $s ); $k->save(); $f = true; } }
+			foreach ( $o->get_items( 'coupon' ) as $c ) {
+				$k = new WC_Coupon( $c->get_code() ); if ( ! $k->get_id() || '' === $k->get_meta( '_mro_sold' ) ) { continue; }
+				$s = round( (float) $k->get_meta( '_mro_sold' ) + $semn * ( (float) $c->get_discount() + (float) $c->get_discount_tax() ), 2 ); $f = true;
+				if ( $s < 0 ) { $o->add_order_note( 'Cardul cadou ' . strtoupper( $c->get_code() ) . ' a fost folosit între timp și la altă comandă: din reducerea dată aici lipsesc ' . wp_strip_all_tags( wc_price( -$s ) ) . '.' ); $s = 0; }
+				$k->update_meta_data( '_mro_sold', $s ); $k->set_amount( $s ); $k->save();
+			}
 			if ( $f ) { $o->update_meta_data( '_mro_sold_scazut', $semn < 0 ? 1 : '' ); $o->save(); }
 		};
-		add_action( 'woocommerce_checkout_order_processed', fn( $id, $d, $o ) => $sold( $o, -1 ), 20, 3 );
+		// O comanda cu plata refuzata, trimisa din nou, se scade abia cand schimba starea: inca un refuz nu ar mai intoarce soldul.
+		add_action( 'woocommerce_checkout_order_processed', fn( $id, $d, $o ) => $o->has_status( 'failed' ) ? null : $sold( $o, -1 ), 20, 3 );
 		foreach ( array( 'cancelled', 'refunded', 'failed', 'returnata' ) as $s ) { add_action( "woocommerce_order_status_$s", fn( $id, $o ) => $sold( $o, 1 ), 20, 2 ); }
+		// O plata reluata dupa refuz sau venita dupa anulare: soldul s-a intors pe card, deci se scade din nou. Daca l-a cheltuit intre timp, plata nu mai porneste.
+		foreach ( array( 'pending', 'on-hold', 'processing', 'expediata', 'completed' ) as $s ) { add_action( "woocommerce_order_status_$s", fn( $id, $o ) => $sold( $o, -1 ), 5, 2 ); }
+		add_action( 'woocommerce_before_pay_action', function ( $o ) {
+			foreach ( $o->get_meta( '_mro_sold_scazut' ) ? array() : $o->get_items( 'coupon' ) as $c ) {
+				$k = new WC_Coupon( $c->get_code() ); if ( ! $k->get_id() || '' === $k->get_meta( '_mro_sold' ) || (float) $k->get_meta( '_mro_sold' ) + 0.005 >= (float) $c->get_discount() + (float) $c->get_discount_tax() ) { continue; }
+				wc_add_notice( 'Cardul cadou ' . esc_html( strtoupper( $c->get_code() ) ) . ' a fost folosit între timp la altă comandă și nu mai acoperă reducerea de aici. Fă o comandă nouă, cu soldul rămas.', 'error' );
+			}
+		} );
 		add_filter( 'woocommerce_coupon_is_valid', fn( $v, $k ) => '' !== $k->get_meta( '_mro_sold' ) && (float) $k->get_meta( '_mro_sold' ) <= 0 ? throw new Exception( 'Cardul cadou nu mai are sold.' ) : $v, 10, 2 );
 	},
 );

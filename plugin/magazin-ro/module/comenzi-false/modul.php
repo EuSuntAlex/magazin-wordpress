@@ -14,14 +14,23 @@ return array(
 			$p = (int) mro_set( 'comenzi-false', 'persoana' ); $a = (int) mro_set( 'comenzi-false', 'adresa' ); $t = substr( (string) preg_replace( '/\D/', '', $d['billing_phone'] ?? '' ), -9 ); $e = mb_strtolower( trim( $d['billing_email'] ?? '' ) ); $k = fn( $x ) => 'mro_cf_' . substr( wp_hash( $x ), 0, 24 );
 			return ( $p && $t ? array( $k( "t$t" ) => $p ) : array() ) + ( $p && $e ? array( $k( "e$e" ) => $p ) : array() ) + ( $a ? array( $k( 'a' . mro_ip_cheie() ) => $a ) : array() );
 		};
+		$plin = fn( array $d ): bool => (bool) array_filter( $chei( $d ), fn( $m, $k ) => (int) get_transient( $k ) >= $m, ARRAY_FILTER_USE_BOTH );
+		$numara = function ( array $d ) use ( $chei ): void { foreach ( array_keys( $chei( $d ) ) as $k ) { set_transient( $k, (int) get_transient( $k ) + 1, HOUR_IN_SECONDS ); } };
+		$contact = fn( string $altfel ): string => esc_html( implode( ' sau ', array_filter( array( mro_firma( 'telefon' ) ? 'sună-ne la ' . mro_firma( 'telefon' ) : '', mro_firma( 'email' ) ? 'scrie-ne la ' . mro_firma( 'email' ) : '' ) ) ) ?: $altfel );
 		add_action( 'woocommerce_checkout_after_customer_details', fn() => print '<input class="mro-capcana" name="mro_site" tabindex="-1" autocomplete="off" aria-hidden="true">' );
-		add_action( 'woocommerce_after_checkout_validation', function ( $d, $e ) use ( $chei ) {
+		add_action( 'woocommerce_after_checkout_validation', function ( $d, $e ) use ( $plin, $contact ) {
 			if ( current_user_can( 'manage_woocommerce' ) ) { return; }
 			if ( mro_cere( 'mro_site' ) ) { $e->add( 'mro_robot', 'Comanda nu a fost trimisă. Reîncarcă pagina și încearcă din nou.' ); return; }
-			if ( array_filter( $chei( $d ), fn( $m, $k ) => (int) get_transient( $k ) >= $m, ARRAY_FILTER_USE_BOTH ) ) { $c = array_filter( array( mro_firma( 'telefon' ) ? 'sună-ne la ' . mro_firma( 'telefon' ) : '', mro_firma( 'email' ) ? 'scrie-ne la ' . mro_firma( 'email' ) : '' ) ); $e->add( 'mro_des', 'Am primit deja mai multe comenzi de la tine în ultima oră. Dacă mai vrei ceva, ' . esc_html( implode( ' sau ', $c ) ?: 'încearcă mai târziu' ) . '.' ); }
+			if ( $plin( $d ) ) { $e->add( 'mro_des', 'Am primit deja mai multe comenzi de la tine în ultima oră. Dacă mai vrei ceva, ' . $contact( 'încearcă mai târziu' ) . '.' ); }
 		}, 20, 2 );
 		// Se numara fiecare trimitere ajunsa la plata, deci si cardurile incercate unul dupa altul pe aceeasi comanda.
-		add_action( 'woocommerce_checkout_order_processed', function ( $id, $d ) use ( $chei ) { if ( ! current_user_can( 'manage_woocommerce' ) ) { foreach ( array_keys( $chei( (array) $d ) ) as $k ) { set_transient( $k, (int) get_transient( $k ) + 1, HOUR_IN_SECONDS ); } } }, 10, 2 );
+		add_action( 'woocommerce_checkout_order_processed', fn( $id, $d ) => current_user_can( 'manage_woocommerce' ) ? null : $numara( (array) $d ), 10, 2 );
+		// La fel pe pagina de plata a unei comenzi deja facute. Trecerea pe ramburs sau transfer nu incearca niciun card, deci nu se opreste.
+		add_action( 'woocommerce_before_pay_action', function ( $o ) use ( $plin, $numara, $contact ) {
+			if ( current_user_can( 'manage_woocommerce' ) || in_array( mro_cere( 'payment_method' ), array( 'cod', 'bacs', 'cheque' ), true ) ) { return; }
+			$d = array( 'billing_phone' => $o->get_billing_phone(), 'billing_email' => $o->get_billing_email() );
+			$plin( $d ) ? wc_add_notice( 'Ai încercat plata de prea multe ori în ultima oră. Alege altă metodă, ' . $contact( 'sau încearcă mai târziu' ) . '.', 'error' ) : $numara( $d );
+		} );
 		// Magazinul foloseste pagina clasica de comanda. Ruta /wc/store/checkout ar primi comenzi pe langa toate verificarile de aici.
 		if ( ! mro_set( 'comenzi-false', 'api' ) ) { add_filter( 'rest_endpoints', fn( $e ) => array_filter( $e, fn( $r ) => ! preg_match( '#^/wc/store(/v\d+)?/checkout#', $r ), ARRAY_FILTER_USE_KEY ) ); }
 		add_filter( 'woocommerce_store_api_rate_limit_id', fn( $id ) => is_user_logged_in() ? $id : md5( mro_ip_cheie() ) );

@@ -22,10 +22,10 @@ return array(
 		// Taxa se vede langa metoda, inainte sa fie aleasa. Nu in titlu: titlul se salveaza in comanda.
 		add_filter( 'woocommerce_gateway_icon', fn( $i, $id ) => 'cod' === $id && is_checkout() && ! is_checkout_pay_page() && WC()->cart && $taxa( WC()->cart ) ? $i . '<span class="mro-taxa">+ ' . wc_price( $taxa( WC()->cart ) ) . '</span>' : $i, 10, 2 );
 		add_filter( 'woocommerce_available_payment_gateways', function ( $g ) {
-			$max = (float) mro_set( 'taxa-ramburs', 'maxim' );
-			if ( $max && isset( $g['cod'] ) && ! is_admin() && WC()->cart && (float) WC()->cart->get_total( 'edit' ) > $max ) {
-				unset( $g['cod'] );
-			}
+			$max = (float) mro_set( 'taxa-ramburs', 'maxim' ); if ( ! $max || ! isset( $g['cod'] ) || is_admin() ) { return $g; }
+			// Pe pagina de plata a unei comenzi deja facute conteaza totalul ei, nu cosul.
+			$o = is_checkout_pay_page() ? wc_get_order( absint( get_query_var( 'order-pay' ) ) ) : null; $t = $o ? (float) $o->get_total() : ( WC()->cart ? (float) WC()->cart->get_total( 'edit' ) : 0 );
+			if ( $t > $max ) { unset( $g['cod'] ); }
 			return $g;
 		} );
 	},

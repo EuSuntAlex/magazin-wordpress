@@ -1,0 +1,3 @@
+/* Oferta de a plati din nou apare abia dupa un minut, ca nimeni sa nu plateasca de doua ori. Pana atunci nu ocupa loc si nu se poate apasa. */
+.mro-plata-tarziu{display:block;overflow:hidden;margin-top:.9em;animation:mro-tarziu 0s 60s both}
+@keyframes mro-tarziu{from{visibility:hidden;max-height:0;margin-top:0}}
