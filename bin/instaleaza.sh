@@ -30,8 +30,12 @@ wp plugin is-installed woocommerce || { spune "Descarc WooCommerce"; wp plugin i
 wp plugin is-active woocommerce || wp plugin activate woocommerce --quiet
 wp language plugin install woocommerce ro_RO --quiet 2>/dev/null
 wp plugin is-active magazin-ro || wp plugin activate magazin-ro --quiet || exit 1
-# Integrarile intai, cu tot cu pluginul procesatorului de card: „aplica” le seteaza doar daca sunt instalate.
-wp magazin integrari "$FISIER" | grep -E '^[a-z0-9-]+$' | while read -r p; do spune "Integrare: $p"; wp plugin install "$p" --activate --quiet </dev/null; done
+# Integrarile intai, cu tot cu pluginul procesatorului de card: „aplica” le seteaza doar daca sunt instalate. Un plugin nou vine fara traducere, asa ca o
+# iau separat, daca exista; altfel, clientul ar citi in engleza de ce i s-a refuzat cardul.
+wp magazin integrari "$FISIER" | grep -E '^[a-z0-9-]+$' | while read -r p; do
+  spune "Integrare: $p"; wp plugin is-installed "$p" </dev/null; era=$?
+  wp plugin install "$p" --activate --quiet </dev/null; [ $era = 0 ] || wp language plugin install "$p" ro_RO --quiet </dev/null 2>/dev/null
+done
 spune "Aplic $(basename "$FISIER")"
 wp magazin aplica "$FISIER" || exit 1
 [ $DEMO = 1 ] && { spune "Pun produsele demo"; wp magazin demo "$BAZA/continut/demo" || exit 1; }

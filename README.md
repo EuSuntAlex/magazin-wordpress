@@ -211,25 +211,30 @@ Prețurile se schimbă din Magazin > Funcții > Sameday, nu din pluginul Sameday
 
 În fișierul clientului: `"plati": ["stripe", "ramburs", "transfer"]`. În loc de `stripe` poți scrie `payu` sau `netopia`; un magazin are un singur procesator. Pluginul lui se instalează singur, iar metoda pornește pe modul de test și rămâne așa până pui cheile reale și îl oprești tu. Dacă treci pe alt procesator, metoda celui vechi se oprește.
 
-Contul și cheile se scriu în WooCommerce > Setări > Plăți, nu în fișier. Ce lipsește apare în Magazin > Verificare, la „Plata cu cardul”. Termenii și pagina de cookies spun singure prin cine se plătește.
+Contul și cheile se scriu în WooCommerce > Setări > Plăți, nu în fișier. Ce lipsește apare în Magazin > Verificare, la „Plata cu cardul”; la Stripe și PayU, tot acolo vezi dacă ai greșit o cheie. Termenii și pagina de cookies spun singure prin cine se plătește.
+
+- **Stripe**: pe lângă cele două chei, adaugă și webhookul. Fără el, o plată aprobată după ce clientul a închis pagina rămâne neconfirmată.
+- **PayU**: cheile se scriu în WooCommerce > PayU settings, pagină comună tuturor metodelor lor.
+- **Netopia**: certificatul (.cer) și cheia privată (.key) se încarcă din formularul metodei. Magazinul le pune direct în baza de date; pluginul lor ar lăsa o copie a cheii în dosarul public `uploads`, iar pe PHP 8.5 nici nu reușește să le salveze.
 
 Ce se întâmplă cu o comandă:
 
 - **Cardul e refuzat.** Clientul poate încerca pe loc alt card, iar comanda rămâne aceeași. Dacă renunță, după 10 minute primește emailul cu „Plătește comanda”, care o deschide direct. Acolo poate alege și transferul sau rambursul; taxa de ramburs nu se mai adaugă. Tu primești emailul despre comanda eșuată tot atunci, nu la fiecare încercare.
 - **Banca răspunde târziu.** Pagina spune că așteptăm confirmarea și se schimbă singură. Abia după un minut îi arată cum reia plata, ca să nu plătească de două ori.
-- **Pleacă de pe pagina băncii.** După 2 ore comanda se anulează și produsele se eliberează; emailul despre coșul abandonat îi reface coșul. Dacă banii vin totuși după anulare, comanda pornește.
-- **Banca răspunde de două ori sau foarte târziu.** O comandă pornită rămâne unde e: nu se întoarce din „Expediată” și nu se anulează. Răspunsul rămâne scris în notele ei.
+- **Renunță pe pagina băncii.** Comanda rămâne neplătită, dar nu se închide: o poate plăti de acolo sau din email.
+- **Pleacă fără să apese nimic.** După 2 ore comanda se anulează și produsele se eliberează; emailul despre coșul abandonat îi reface coșul. Dacă banii vin totuși după anulare, comanda pornește.
+- **Banca răspunde de două ori sau foarte târziu.** O comandă pornită rămâne unde e: nu se întoarce din „Expediată” și nu se anulează. Nici vestea că prima încercare a picat nu o strică pe a doua, aflată în curs. Răspunsul rămâne scris în notele ei.
 - **Anulezi o comandă plătită.** Apare în „De făcut azi” până dai banii înapoi.
 
 **Banii înapoi**: la Stripe și PayU, cu „Rambursează” din comandă. La Netopia se dau doar din contul lor; comanda o spune scris lângă buton. La PayU, ce dai înapoi din contul lor nu apare și în comandă, deci folosește butonul.
 
 La PayU, în contul lor lași pornită încasarea automată: altfel fiecare plată așteaptă să o aprobi acolo. Reclama lor la rate pornește oprită; o pornești din setările pluginului, dacă ai contract de rate.
 
-Apple Pay și Google Pay au nevoie de comenzi prin API, oprite de „Protecție la comenzi false”. Dacă le vrei, pornești „Permite comenzi prin API” acolo, apoi butoanele în Stripe.
+Apple Pay și Google Pay au nevoie de comenzi prin API, oprite de „Protecție la comenzi false”. Dacă le vrei, pornești „Permite comenzi prin API” acolo, apoi butoanele în Stripe. Dacă te conectezi cu butonul Stripe, contul lor le pornește singur; cât timp API-ul e oprit, clienții nu le văd.
 
 Pe calculatorul tău metoda se vede doar pe modul de test, ca să nu ia bani adevărați.
 
-Totul e testat doar cu un procesator simulat. La primul client, pe modul de test: o plată reușită, una refuzată, una reluată din email și o rambursare, cu ochii pe starea comenzii, stoc și emailuri. PayU și Netopia confirmă plata printr-o cerere către magazin, deci se probează doar pe găzduire; Stripe merge și de pe calculator.
+Totul e încercat cu pluginurile adevărate (Stripe 11.3.0, PayU 2.12.4, Netopia 1.4.4, WooCommerce 11.4.1), dar cu răspunsurile băncii simulate pe calculator, nu cu un cont de test. La primul client, pe modul de test: o plată reușită, una refuzată, una reluată din email și o rambursare, cu ochii pe starea comenzii, stoc și emailuri. PayU și Netopia confirmă plata printr-o cerere către magazin, deci se probează doar pe găzduire; Stripe merge și de pe calculator.
 
 ### Facturile
 

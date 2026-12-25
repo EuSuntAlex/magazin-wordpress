@@ -1,3 +1,9 @@
 /* Oferta de a plati din nou apare abia dupa un minut, ca nimeni sa nu plateasca de doua ori. Pana atunci nu ocupa loc si nu se poate apasa. */
 .mro-plata-tarziu{display:block;overflow:hidden;margin-top:.9em;animation:mro-tarziu 0s 60s both}
 @keyframes mro-tarziu{from{visibility:hidden;max-height:0;margin-top:0}}
+/* Trimiterea spre Netopia: butonul lor vine fara stil, iar „Anuleaza comanda” ar fi singurul care se vede. Stau peste ceata alba pusa de ei, ca sa se poata apasa daca pagina de plata nu se deschide. */
+.woocommerce-order-pay .woocommerce ul.order_details{display:flex;flex-wrap:wrap;gap:1rem 2.2rem;padding:0}.woocommerce-order-pay .woocommerce ul.order_details::before,.woocommerce-order-pay .woocommerce ul.order_details::after{display:none}.woocommerce-order-pay .woocommerce ul.order_details li{float:none;margin:0;padding:0;border:0}
+.woocommerce-order-pay p:has(+#frmPaymentRedirect){display:none}
+#frmPaymentRedirect{position:relative;z-index:1001;display:flex;flex-wrap:wrap;align-items:center;gap:1rem 1.6rem}
+#submit_netopia_payment_form{background:var(--wp--preset--color--primar);color:var(--wp--preset--color--pe-primar);border:0;border-radius:var(--wp--custom--raza-buton);font:inherit;font-weight:600;line-height:1.2;padding:.95rem 1.5rem;cursor:pointer}
+.woocommerce #frmPaymentRedirect a.cancel{background:none;color:inherit;font-weight:400;padding:0;text-decoration:underline;text-underline-offset:.2em}

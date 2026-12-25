@@ -27,10 +27,13 @@ return array(
 		'minute'     => array( 'eticheta' => 'Emailul despre plata refuzată pleacă după (minute)', 'tip' => 'numar', 'implicit' => 10, 'pas' => '1', 'ajutor' => 'Dacă plătește între timp, nu mai pleacă.' ),
 	),
 	'porneste' => function () {
-		add_action( 'admin_init', fn() => ! wp_doing_ajax() && mro_set( 'plata-card', 'procesator' ) !== get_option( 'mro_procesator', '' ) ? mro_procesator_pregateste() : null );
+		// Inaintea pluginului PayU: dupa ce porneste si el, orice scriere in setarile lui trece prin formularul lui, care ar porni la loc reclama la rate.
+		add_action( 'admin_init', fn() => ! wp_doing_ajax() && mro_set( 'plata-card', 'procesator' ) !== get_option( 'mro_procesator', '' ) ? mro_procesator_pregateste() : null, 1 );
 		add_filter( 'woocommerce_gateway_title', fn( $t, $id ) => $id === ( mro_procesator()['metoda'] ?? '' ) ? (string) mro_set( 'plata-card', 'titlu' ) : $t, 20, 2 );
-		// O copie pe calculatorul tau nu ia bani adevarati: cat timp e pe modul real, metoda nu se vede.
-		add_filter( 'woocommerce_available_payment_gateways', function ( $l ) { $p = mro_local() ? mro_procesator() : array(); return $p && ! $p['test']() ? array_filter( $l, fn( $g ) => ! str_starts_with( $g->id, $p['ale_lui'] ) ) : $l; }, 30 );
+		// O copie pe calculatorul tau nu ia bani adevarati: cat timp e pe modul real, metoda nu se vede. Nici fara chei, unde pluginul ar arata-o si asa.
+		add_filter( 'woocommerce_available_payment_gateways', function ( $l ) { $p = $l ? mro_procesator() : array(); return $p && ( mro_local() && ! $p['test']() || ! empty( $p['ascunde'] ) && $p['lipsa']( $p['test']() ) ) ? array_filter( $l, fn( $g ) => ! str_starts_with( $g->id, $p['ale_lui'] ) ) : $l; }, 30 );
+		add_action( 'init', function () { $p = mro_procesator(); if ( ! empty( $p['porneste'] ) ) { $p['porneste'](); } }, 1 );
+		foreach ( mro_procesatoare() as $x ) { if ( ! empty( $x['texte'] ) ) { add_filter( "gettext_{$x['plugin']}", function ( $t, $o ) use ( $x ) { static $l = null; $l ??= $x['texte'](); return $l[ $o ] ?? $t; }, 20, 2 ); } }
 
 		// Refuzul. WooCommerce scrie imediat clientului, chiar daca el e inca pe pagina si incearca alt card.
 		$acum = fn( $da, $o ) => $da && $o instanceof WC_Order && mro_plata_online( $o ) && array_filter( array( 'woocommerce_order_status_failed', 'woocommerce_order_status_pending_to_failed', 'woocommerce_order_status_on-hold_to_failed' ), fn( $a ) => doing_action( "{$a}_notification" ) ) ? false : $da;
@@ -57,17 +60,21 @@ return array(
 
 		// Raspunsurile bancii pot veni tarziu sau de doua ori, iar pluginurile PayU si Netopia nu stiu de „Expediată”, „Refuzată” si „Returnată”: ar trimite
 		// inapoi o comanda plecata ori ar anula-o, cu storno cu tot. Dupa ce a pornit, de la ei se primeste doar rambursarea. Cine a trecut pe alta metoda nu
-		// mai pierde comanda din cauza platii lasate balta; banii veniti totusi se iau in seama.
+		// mai pierde comanda din cauza platii lasate balta; banii veniti totusi se iau in seama. Nici o incercare veche, inchisa abia acum, nu o strica pe cea in curs.
 		$intarziate = array();
 		add_action( 'woocommerce_before_order_object_save', function ( $o ) use ( &$intarziate ) {
-			$in = $o->get_changes()['status'] ?? ''; if ( ! $in || 'refunded' === $in || ! preg_grep( '/^woocommerce_api_/', $GLOBALS['wp_current_filter'] ) ) { return; }
-			$p = current( array_filter( mro_procesatoare(), fn( $p ) => ! empty( $p['api'] ) && preg_grep( '/^woocommerce_api_' . preg_quote( $p['api'], '/' ) . '/', $GLOBALS['wp_current_filter'] ) ) ); if ( ! $p ) { return; }
-			$v = $o->get_base_data(); $din = $v['status']; $pornita = in_array( $din, array_merge( wc_get_is_paid_statuses(), array( 'refuzata', 'returnata', 'refunded' ) ), true ) || 'cancelled' === $din && $v['date_paid'];
-			if ( ! $pornita && ( str_starts_with( $o->get_payment_method(), $p['ale_lui'] ) || in_array( $in, wc_get_is_paid_statuses(), true ) ) ) { return; }
+			$in = $o->get_changes()['status'] ?? ''; $p = $in && 'refunded' !== $in ? mro_procesator_raspunde() : array(); if ( ! $p ) { return; }
+			$v = $o->get_base_data(); $din = $v['status']; $platita = in_array( $in, wc_get_is_paid_statuses(), true ); $pornita = in_array( $din, array_merge( wc_get_is_paid_statuses(), array( 'refuzata', 'returnata', 'refunded' ) ), true ) || 'cancelled' === $din && $v['date_paid'];
+			$t = $platita || empty( $p['tranzactie'] ) ? '' : $p['tranzactie'](); $veche = '' !== $t && $v['transaction_id'] && $t !== $v['transaction_id'];
+			if ( ! $pornita && ! $veche && ( $platita || str_starts_with( $o->get_payment_method(), $p['ale_lui'] ) ) ) { if ( 'cancelled' === $in && 'pending' === $din && ! empty( $p['reia'] ) ) { $o->set_status( 'failed' ); } return; }
 			$o->set_status( $din ); $o->set_date_completed( $v['date_completed'] ); ( function () { $this->status_transition = false; } )->call( $o ); $intarziate[ $o->get_id() ] = true;
 			$o->add_order_note( sprintf( 'Răspuns întârziat de la %s: „%s”. Starea comenzii rămâne „%s”.', $p['nume'], wc_get_order_status_name( $in ), wc_get_order_status_name( $din ) ) );
 		} );
 		add_filter( 'woocommerce_can_reduce_order_stock', function ( $da, $o ) use ( &$intarziate ) { return $da && empty( $intarziate[ $o->get_id() ] ); }, 10, 2 );
+		// Netopia scrie clientului o nota la fiecare raspuns, chiar daca plata abia a picat sau confirmarea vine a doua oara, iar WooCommerce i-o trimite pe email.
+		// Ce are de aflat stie din emailurile magazinului; notele raman in comanda, pentru tine.
+		add_filter( 'woocommerce_email_enabled_customer_note', fn( $da ) => $da && ! mro_procesator_raspunde(), 20 );
+		add_action( 'woocommerce_order_note_added', fn( $id ) => mro_procesator_raspunde() ? delete_comment_meta( $id, 'is_customer_note' ) : null );
 
 		// Emailul catre client. Un subiect scris de tine in WooCommerce > Setari > Emailuri ramane cum l-ai scris.
 		foreach ( array( 'subject' => 'Plata pentru comanda %s nu a reușit', 'heading' => 'Plata nu a reușit' ) as $k => $x ) {
@@ -117,10 +124,11 @@ return array(
 		add_shortcode( 'plata_card', fn() => ( $p = mro_procesator() ) ? 'Datele cardului ajung direct la ' . esc_html( $p['nume'] ) . ', care procesează plata; noi nu le vedem și nu le păstrăm.' : '' );
 		add_shortcode( 'cookies_plata', fn() => ( $c = mro_procesator()['cookies'] ?? '' ) ? '<p>La plată: ' . esc_html( $c ) . '</p>' : '' );
 		add_filter( 'mro_verificare', function ( $r ) {
-			$p = mro_procesator(); if ( ! $p ) { return $r; } $g = WC()->payment_gateways()->payment_gateways()[ $p['metoda'] ] ?? null; $e = array(); $test = $g && $p['test'](); $lipsa = $g ? $p['lipsa']( $test ) : array();
+			$p = mro_procesator(); if ( ! $p ) { return $r; } $g = WC()->payment_gateways()->payment_gateways()[ $p['metoda'] ] ?? null; $e = array(); $test = $g && $p['test'](); $lipsa = $g ? $p['lipsa']( $test ) : array(); $rele = false;
 			if ( ! $g ) { $e[] = "Ai ales {$p['nume']}, dar pluginul lui ({$p['plugin']}) nu e pornit, deci clienții nu pot plăti cu cardul."; } elseif ( 'yes' !== $g->enabled ) { $e[] = "Metoda {$p['nume']} e oprită în setările de plată."; }
 			if ( $lipsa ) { $e[] = 'Lipsește ' . implode( ', ', $lipsa ) . ( $test ? ', pentru modul de test.' : '.' ); }
-			$r[] = mro_rand( 'Plata cu cardul', $g ? array_merge( $e, $p['probleme']() ) : $e, "Prin {$p['nume']}." . ( mro_local() && ! $test ? ' Pe calculatorul tău, metoda nu se vede cât timp e pe modul real, ca să nu ia bani adevărați.' : '' ), 'lansare', $g ? "admin.php?page=wc-settings&tab=checkout&section={$p['metoda']}" : 'plugin-install.php?s=' . rawurlencode( $p['plugin'] ) . '&tab=search&type=term' );
+			if ( ! $e && ! empty( $p['primeste'] ) && ( $test || ! mro_local() ) && ! $p['primeste']( $g ) ) { $rele = true; $e[] = "{$p['nume']} nu primește cheile sau nu răspunde acum, deci clienții nu pot plăti cu cardul. Compară cheile cu cele din contul {$p['nume']}."; }
+			$r[] = mro_rand( 'Plata cu cardul', $g ? array_merge( $e, $p['probleme']() ) : $e, "Prin {$p['nume']}." . ( mro_local() && ! $test ? ' Pe calculatorul tău, metoda nu se vede cât timp e pe modul real, ca să nu ia bani adevărați.' : '' ), 'lansare', $g ? ( ( $lipsa || $rele ) && ! empty( $p['chei_in'] ) ? $p['chei_in'] : "admin.php?page=wc-settings&tab=checkout&section={$p['metoda']}" ) : 'plugin-install.php?s=' . rawurlencode( $p['plugin'] ) . '&tab=search&type=term' );
 			return $r;
 		} );
 	},
