@@ -2,7 +2,7 @@
 defined( 'ABSPATH' ) || exit;
 return array(
 	'titlu' => 'Ghid de mărimi', 'grup' => 'produs', 'descriere' => 'O pagină aleasă pe categorie se deschide în fereastră, lângă alegerea mărimii.',
-	'setari' => array( 'pagina' => array( 'eticheta' => 'Ghid general (pentru toate produsele)', 'tip' => 'pagina', 'implicit' => 0 ), 'text' => array( 'eticheta' => 'Textul linkului', 'tip' => 'text', 'implicit' => 'Ghid de mărimi' ) ),
+	'setari' => array( 'pagina' => array( 'eticheta' => 'Ghid general (pentru toate produsele)', 'tip' => 'pagina', 'implicit' => 0 ), 'text' => array( 'public' => 1, 'eticheta' => 'Textul linkului', 'tip' => 'text', 'implicit' => 'Ghid de mărimi' ) ),
 	'porneste' => function () {
 		add_action( 'mro_zona_produs-pret', function ( $p ) {
 			$id = 0; foreach ( $p ? $p->get_category_ids() : array() as $c ) { $id = $id ?: (int) get_term_meta( $c, '_mro_ghid', true ); }

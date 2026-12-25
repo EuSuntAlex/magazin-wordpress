@@ -21,7 +21,8 @@ if ( ! function_exists( 'mro_transferuri' ) ) {
 		foreach ( array_filter( $r ) as $k => $v ) { $h .= '<li>' . esc_html( $k ) . ': <strong>' . esc_html( html_entity_decode( $v, ENT_QUOTES, 'UTF-8' ) ) . '</strong></li>'; }
 		return "<ul class=\"mro-date-plata\">$h</ul>";
 	}
-	function mro_memento_plata( WC_Order $o ): bool {
+	function mro_memento_plata( WC_Order $o ): bool { return mro_in_limba( mro_limba_comenzii( $o ), fn() => mro_memento_scrie( $o ) ); }
+	function mro_memento_scrie( WC_Order $o ): bool {
 		$p = mro_plata_pana( $o ); $n = esc_html( $o->get_order_number() ); $link = function_exists( 'mro_urmarire_url' ) && mro_activ( 'urmarire' ) ? mro_urmarire_url( $o ) : ( $o->get_customer_id() ? $o->get_view_order_url() : '' );
 		return mro_email( $o->get_billing_email(), "Comanda $n așteaptă plata", $p ? "Mai poți plăti până $p" : 'Comanda ta așteaptă plata',
 			'<p>' . ( $o->get_billing_first_name() ? 'Bună ' . esc_html( $o->get_billing_first_name() ) . ',' : 'Bună,' ) . "</p><p>Nu am primit încă plata pentru comanda $n. " . ( $p ? 'Ținem produsele deoparte până ' . esc_html( $p ) . ', apoi anulăm comanda.' : 'O pregătim imediat ce ajung banii.' ) . '</p>'

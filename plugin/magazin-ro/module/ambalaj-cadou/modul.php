@@ -3,7 +3,7 @@ defined( 'ABSPATH' ) || exit;
 return array(
 	'titlu' => 'Ambalaj cadou', 'grup' => 'comanda',
 	'descriere' => 'Bifă la comandă pentru ambalaj cadou, cu preț și mesaj pentru destinatar.',
-	'setari' => array( 'pret' => array( 'eticheta' => 'Preț ambalaj (lei, cu TVA)', 'tip' => 'numar', 'implicit' => 15 ), 'text' => array( 'eticheta' => 'Textul bifei', 'tip' => 'text', 'implicit' => 'Împachetează comanda pentru cadou' ) ),
+	'setari' => array( 'pret' => array( 'eticheta' => 'Preț ambalaj (lei, cu TVA)', 'tip' => 'numar', 'implicit' => 15 ), 'text' => array( 'public' => 1, 'eticheta' => 'Textul bifei', 'tip' => 'text', 'implicit' => 'Împachetează comanda pentru cadou' ) ),
 	'porneste' => function () {
 		$vrea = function (): bool {
 			if ( isset( $_POST['post_data'] ) ) { parse_str( wp_unslash( $_POST['post_data'] ), $d ); return ! empty( $d['mro_cadou'] ); } // phpcs:ignore

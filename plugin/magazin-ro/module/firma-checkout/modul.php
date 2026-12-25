@@ -31,8 +31,9 @@ return array(
 			if ( 'pj' !== ( $d['billing_tip'] ?? '' ) ) {
 				return;
 			}
-			if ( ! mro_cui_valid( (string) ( $d['billing_cui'] ?? '' ) ) ) {
-				$eroare( 'billing_cui', 'CUI-ul nu este corect. Verifică cifrele.' );
+			$tara = (string) ( $d['billing_country'] ?? '' ) ?: 'RO';
+			if ( ! mro_firma_cui( (string) ( $d['billing_cui'] ?? '' ), $tara ) ) {
+				$eroare( 'billing_cui', 'RO' === $tara ? 'CUI-ul nu este corect. Verifică cifrele.' : 'Scrie codul de TVA al firmei.' );
 			}
 			if ( '' === trim( (string) ( $d['billing_company'] ?? '' ) ) ) {
 				$eroare( 'billing_company', 'Scrie denumirea firmei.' );

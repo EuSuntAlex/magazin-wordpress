@@ -54,7 +54,7 @@ function mro_retur_scoate( WC_Order $o, array $r, array $q, string $mesaj = '' )
 		$i = $o->get_item( $id, false ); $era = $i->get_quantity(); $f = ( $era - $n ) / $era; if ( $f <= 0 ) { $o->remove_item( $id ); continue; }
 		$scade = fn( $l ) => array_map( fn( $v ) => (float) $v * $f, (array) $l ); $tva = $i->get_taxes(); $i->set_quantity( $era - $n ); $i->set_subtotal( (float) $i->get_subtotal() * $f ); $i->set_total( (float) $i->get_total() * $f ); $i->set_taxes( array( 'total' => $scade( $tva['total'] ?? array() ), 'subtotal' => $scade( $tva['subtotal'] ?? array() ) ) ); $i->save();
 	}
-	$o->save(); $o->update_taxes(); $o->calculate_totals( false ); mro_retur_salveaza( $o, $r, "scos din comandă: $lista. Total nou: " . mro_lei( (float) $o->get_total() ) . '.' ); mro_retur_email( $o, $r, 'scos', $mesaj );
+	$o->save(); $o->update_taxes(); $o->calculate_totals( false ); mro_retur_salveaza( $o, $r, "scos din comandă: $lista. Total nou: " . mro_lei( (float) $o->get_total(), $o->get_currency() ) . '.' ); mro_retur_email( $o, $r, 'scos', $mesaj );
 	// Factura facuta deja nu se mai potriveste: se storneaza si se face alta, pe produsele ramase.
 	if ( function_exists( 'mro_factura_acum' ) && mro_activ( 'facturi' ) && mro_facturi_merg() && mro_factura_activa( $o ) ) { mro_factura_acum( $o, array( 'refa', 'ceruta' ) ); } return true;
 }
@@ -86,12 +86,12 @@ function mro_retur_plateste( WC_Order $o, array $r, array $x ) {
 		$suma = $tot - $minus; if ( $suma < 0 || ( ! $suma && ! $cadou ) ) { return new WP_Error( 'retur', 'Nu ar mai rămâne nimic de dat înapoi. Scade mai puțin sau închide returul fără bani înapoi.' ); }
 		$prin = 'card' === ( $x['prin'] ?? '' ) && mro_retur_automat( $o ) ? 'card' : 'mana'; $a['bani'] = 'mana' === $prin && $a['iban'] ? 'cont' : mro_retur_cale( $o ); $a['suma'] = $suma; $a['cadou'] = $cadou; $a['minus'] = $minus; $a['motiv'] = $motiv; mro_retur_acum( $a );
 		$intreg = fn( $p, $id ) => $id === $o->get_id() && ! $s['tot'] ? true : $p; add_filter( 'woocommerce_order_is_partially_refunded', $intreg, 10, 2 ); // un retur partial la o comanda platita toata cu un card cadou are suma 0
-		$f = wc_create_refund( array( 'order_id' => $o->get_id(), 'amount' => $suma / 100, 'reason' => 'Retur' . ( $minus ? ', am reținut ' . mro_lei( $minus / 100 ) . ": $motiv" : '' ), 'line_items' => mro_retur_randuri( $o, $q, $s, $liv, $suma ), 'refund_payment' => 'card' === $prin && $suma > 0, 'restock_items' => false ) );
+		$f = wc_create_refund( array( 'order_id' => $o->get_id(), 'amount' => $suma / 100, 'reason' => 'Retur' . ( $minus ? ', am reținut ' . mro_lei( $minus / 100, $o->get_currency() ) . ": $motiv" : '' ), 'line_items' => mro_retur_randuri( $o, $q, $s, $liv, $suma ), 'refund_payment' => 'card' === $prin && $suma > 0, 'restock_items' => false ) );
 		remove_filter( 'woocommerce_order_is_partially_refunded', $intreg, 10 ); if ( is_wp_error( $f ) ) { return new WP_Error( 'retur', 'Banii nu au plecat: ' . $f->get_error_message() . ' Returul rămâne deschis.' ); }
 		// wc_create_refund a schimbat comanda in alt obiect.
 		$o = wc_get_order( $o->get_id() ); if ( $cadou && ! $o->has_status( 'refunded' ) ) { mro_retur_card_pune( $o, $parte ); $o = wc_get_order( $o->get_id() ); }
 		$a['pas'] = 'platit'; $a['ramb'] = $f->get_id(); $unde = mro_retur_unde( $o, $a ); $a['iban'] = substr( $a['iban'], -4 );
-		mro_retur_salveaza( $o, $a, 'am dat înapoi ' . implode( ' și ', array_filter( array( $suma ? mro_lei( $suma / 100 ) . " $unde" . ( 'card' === $prin ? '' : ' (trimiși de tine)' ) : '', $cadou ? mro_lei( $cadou / 100 ) . ' pe cardul cadou' : '' ) ) ) . ( $minus ? ', cu ' . mro_lei( $minus / 100 ) . " mai puțin: $motiv" : '' ) . '.' );
+		mro_retur_salveaza( $o, $a, 'am dat înapoi ' . implode( ' și ', array_filter( array( $suma ? mro_lei( $suma / 100, $o->get_currency() ) . " $unde" . ( 'card' === $prin ? '' : ' (trimiși de tine)' ) : '', $cadou ? mro_lei( $cadou / 100, $o->get_currency() ) . ' pe cardul cadou' : '' ) ) ) . ( $minus ? ', cu ' . mro_lei( $minus / 100, $o->get_currency() ) . " mai puțin: $motiv" : '' ) . '.' );
 		return true;
 	} finally { mro_retur_acum( null ); mro_retur_lucreaza( false ); mro_descuie( $lacat ); }
 }
@@ -111,7 +111,7 @@ function mro_retur_dupa_rambursare( int $id, int $rid ): void {
 	$o = mro_retur_lucreaza() ? null : wc_get_order( $id ); $r = $o instanceof WC_Order ? mro_retur_deschis( $o ) : null; $f = $r ? wc_get_order( $rid ) : null; if ( ! $f ) { return; }
 	$q = $r['pri'] ?: ( $r['acc'] ?: $r['q'] ); $ram = mro_retur_ramase( $o ); $dat = array(); foreach ( $f->get_items() as $i ) { $dat[ (int) $i->get_meta( '_refunded_item_id' ) ] = abs( $i->get_quantity() ); }
 	$bun = (float) $o->get_remaining_refund_amount() <= 0 || ! array_filter( $q, fn( $n, $k ) => ( $dat[ $k ] ?? 0 ) < $n && isset( $ram[ $k ] ), ARRAY_FILTER_USE_BOTH ); if ( ! $bun ) { return; }
-	$r['pas'] = 'platit'; $r['pri'] = $r['pri'] ?: $q; $r['bani'] = mro_retur_cale( $o ); $r['suma'] = mro_retur_bani( $f->get_amount() ); $r['ramb'] = $rid; $r['iban'] = substr( $r['iban'], -4 ); mro_retur_salveaza( $o, $r, 'închis odată cu rambursarea de ' . mro_lei( (float) $f->get_amount() ) . ', făcută din butonul „Rambursează”.' );
+	$r['pas'] = 'platit'; $r['pri'] = $r['pri'] ?: $q; $r['bani'] = mro_retur_cale( $o ); $r['suma'] = mro_retur_bani( $f->get_amount() ); $r['ramb'] = $rid; $r['iban'] = substr( $r['iban'], -4 ); mro_retur_salveaza( $o, $r, 'închis odată cu rambursarea de ' . mro_lei( (float) $f->get_amount(), $o->get_currency() ) . ', făcută din butonul „Rambursează”.' );
 }
 
 /** Starea comenzii s-a schimbat cu un retur deschis: coletul s-a intors sau comanda s-a anulat. Atunci se intoarce tot, oricat ceruse clientul. */

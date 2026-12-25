@@ -179,7 +179,7 @@ function mro_factura_email( int $id, string $nr ): void {
 	if ( ! $f && ! $d['link'] ) { $o->add_order_note( "Emailul cu $nr nu a plecat: nu am putut lua PDF-ul din " . $s::NUME . '. Încearcă din „Acțiuni comandă”.' ); return; }
 	$storno = 'storno' === $d['fel']; $t = ( $storno ? 'Storno' : 'Factura' ) . ' pentru comanda ' . $o->get_order_number(); $cont = $o->get_customer_id() ? ' O găsești și în contul tău, la comanda ' . $o->get_order_number() . '.' : '';
 	$h = '<p>Bună, ' . esc_html( $o->get_billing_first_name() ) . '!</p><p>' . esc_html( ( $storno ? "Factura de stornare $nr din " : "Factura $nr din " ) . mro_factura_data( $d['data'] ) . ', de ' . mro_factura_lei( $d['total'] ) . ', ' . ( $f ? 'e atașată.' : 'e gata.' ) . $cont ) . '</p>' . ( $d['link'] ? mro_buton_email( $d['link'], $storno ? 'Vezi stornoul' : 'Vezi factura' ) : '' );
-	$ok = mro_email( $o->get_billing_email(), $t, $t, $h, array(), $f ? array( 'Factura-' . sanitize_file_name( str_replace( ' ', '-', $nr ) ) . '.pdf' => $f ) : array() ); if ( $f ) { wp_delete_file( $f ); }
+	$ok = mro_in_limba( mro_limba_comenzii( $o ), fn() => mro_email( $o->get_billing_email(), $t, $t, $h, array(), $f ? array( 'Factura-' . sanitize_file_name( str_replace( ' ', '-', $nr ) ) . '.pdf' => $f ) : array() ) ); if ( $f ) { wp_delete_file( $f ); }
 	$o->add_order_note( $ok ? "Clientul a primit $nr pe email." : "Emailul cu $nr nu a plecat." );
 }
 

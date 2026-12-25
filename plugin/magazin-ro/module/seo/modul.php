@@ -3,14 +3,14 @@
 defined( 'ABSPATH' ) || exit;
 return array(
 	'titlu' => 'SEO', 'grup' => 'marketing', 'descriere' => 'Titlu și descriere pentru fiecare pagină, produs și categorie, imagine pentru rețele sociale, date structurate despre firmă. Se oprește singur dacă instalezi Yoast sau Rank Math.',
-	'setari' => array( 'imagine' => array( 'eticheta' => 'Imagine pentru distribuire (adresă)', 'tip' => 'url', 'implicit' => '' ), 'descriere' => array( 'eticheta' => 'Descrierea magazinului', 'tip' => 'zona', 'implicit' => '' ), 'gsc' => array( 'eticheta' => 'Cod Google Search Console', 'tip' => 'text', 'implicit' => '' ) ),
+	'setari' => array( 'imagine' => array( 'eticheta' => 'Imagine pentru distribuire (adresă)', 'tip' => 'url', 'implicit' => '' ), 'descriere' => array( 'public' => 1, 'eticheta' => 'Descrierea magazinului', 'tip' => 'zona', 'implicit' => '' ), 'gsc' => array( 'eticheta' => 'Cod Google Search Console', 'tip' => 'text', 'implicit' => '' ) ),
 	'porneste' => function () {
 		if ( defined( 'WPSEO_VERSION' ) || defined( 'RANK_MATH_VERSION' ) || defined( 'SEOPRESS_VERSION' ) || defined( 'AIOSEO_VERSION' ) ) { return; }
 		$meta = fn( $k ) => is_singular() || is_shop() ? get_post_meta( is_shop() ? wc_get_page_id( 'shop' ) : get_queried_object_id(), $k, true ) : ( is_tax() || is_category() || is_tag() ? get_term_meta( get_queried_object_id(), $k, true ) : '' );
 		$desc = function () use ( $meta ): string {
 			$d = $meta( '_mro_descriere' );
 			if ( ! $d ) { if ( is_front_page() ) { $d = mro_set( 'seo', 'descriere' ) ?: get_bloginfo( 'description' ); } elseif ( is_singular() ) { $p = get_post(); $d = $p->post_excerpt ?: ( 'page' === $p->post_type && str_contains( $p->post_content, '[' ) ? '' : $p->post_content ); } elseif ( is_tax() || is_category() ) { $d = term_description(); } }
-			$d = trim( preg_replace( '/\s+/u', ' ', wp_strip_all_tags( strip_shortcodes( excerpt_remove_blocks( (string) $d ) ) ) ) ); return mb_strlen( $d ) > 160 ? preg_replace( '/\s+\S*$/u', '', mb_substr( $d, 0, 158 ) ) . '…' : $d;
+			$d = trim( preg_replace( '/\s+/u', ' ', wp_strip_all_tags( strip_shortcodes( excerpt_remove_blocks( mro_tradu_html( (string) $d ) ) ) ) ) ); return mb_strlen( $d ) > 160 ? preg_replace( '/\s+\S*$/u', '', mb_substr( $d, 0, 158 ) ) . '…' : $d;
 		};
 		add_filter( 'pre_get_document_title', fn( $t ) => $meta( '_mro_titlu' ) ?: $t, 20 );
 		add_filter( 'document_title_separator', fn() => '|' );

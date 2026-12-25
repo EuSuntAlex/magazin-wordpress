@@ -266,7 +266,7 @@ class MRO_CLI {
 		$this->ca_admin();
 		$d = rtrim( $a[0], '/' ); $j = json_decode( (string) file_get_contents( "$d/produse.json" ), true ); if ( ! $j ) { WP_CLI::error( 'produse.json lipseste sau nu e corect' ); }
 		if ( wc_get_products( array( 'limit' => 1, 'return' => 'ids' ) ) && empty( get_option( 'mro_demo' ) ) ) { WP_CLI::error( 'Magazinul are deja produse; nu amestec demo cu date reale.' ); }
-		$ids = get_option( 'mro_demo', array() ); if ( $ids ) { WP_CLI::log( 'Demo exista deja.' ); return; }
+		$ids = get_option( 'mro_demo', array() ); if ( $ids ) { WP_CLI::log( 'Demo exista deja.' ); $this->demo_traduceri( $d ); return; }
 		foreach ( $j['atribute'] as $n => $x ) {
 			if ( ! taxonomy_exists( "pa_$n" ) ) { wc_create_attribute( array( 'name' => $x['nume'], 'slug' => $n, 'has_archives' => true ) ); register_taxonomy( "pa_$n", 'product' ); }
 			foreach ( $x['valori'] as $s => $v ) { $t = wp_insert_term( $v[0], "pa_$n", array( 'slug' => $s ) ); if ( ! is_wp_error( $t ) && ! empty( $v[1] ) ) { update_term_meta( $t['term_id'], '_mro_culoare', $v[1] ); } }
@@ -289,7 +289,13 @@ class MRO_CLI {
 		}
 		foreach ( $j['produse'] as $x ) { $p = wc_get_product( $harta[ $x['slug'] ] ); if ( ! empty( $x['impreuna'] ) ) { $p->update_meta_data( '_mro_impreuna', array_map( fn( $s ) => $harta[ $s ], $x['impreuna'] ) ); $p->update_meta_data( '_mro_impreuna_proc', 10 ); } if ( ! empty( $x['cross'] ) ) { $p->set_cross_sell_ids( array_map( fn( $s ) => $harta[ $s ], $x['cross'] ) ); } $p->save(); }
 		foreach ( $j['jurnal'] ?? array() as $x ) { $ids[] = $n = wp_insert_post( array( 'post_type' => 'post', 'post_status' => 'publish', 'post_title' => $x['titlu'], 'post_excerpt' => $x['scurt'], 'post_content' => $x['text'] ) ); set_post_thumbnail( $n, $poza( $x['poza'], $x['titlu'] ) ); }
-		$this->meniu( $cat ); wp_update_post( array( 'ID' => (int) get_option( 'page_on_front' ), 'post_content' => '' ) ); $this->prima_pagina(); update_option( 'mro_demo', array_merge( $ids, array_values( $img ) ) ); if ( function_exists( 'mro_feed_scrie' ) ) { mro_feed_scrie(); } WP_CLI::success( count( $j['produse'] ) . ' produse demo' );
+		$this->meniu( $cat ); wp_update_post( array( 'ID' => (int) get_option( 'page_on_front' ), 'post_content' => '' ) ); $this->prima_pagina(); update_option( 'mro_demo', array_merge( $ids, array_values( $img ) ) ); if ( function_exists( 'mro_feed_scrie' ) ) { mro_feed_scrie(); } $this->demo_traduceri( $d ); WP_CLI::success( count( $j['produse'] ) . ' produse demo' );
+	}
+	/** Produsele demo si in celelalte limbi: traduceri-<limba>.json, langa produse.json. */
+	private function demo_traduceri( string $d ) {
+		if ( ! mro_activ( 'limbi' ) || ! function_exists( 'mro_limbi_scrie' ) ) { return; } mro_activari(); $puse = array();
+		foreach ( glob( "$d/traduceri-*.json" ) ?: array() as $f ) { $l = substr( basename( $f, '.json' ), strlen( 'traduceri-' ) ); $t = json_decode( (string) file_get_contents( $f ), true ); if ( is_array( $t ) && mro_limbi_locale( $l ) ) { list( $n ) = mro_limbi_scrie( $l, $t ); $puse[ $l ] = array_keys( $t ); WP_CLI::log( "  $n texte demo, traduse ($l)" ); } }
+		update_option( 'mro_demo_traduceri', $puse, false );
 	}
 	private function meniu( $cat ) {
 		$l = ''; $e = fn( $t, $u, $k = 'custom', $ty = 'custom', $id = 0 ) => '<!-- wp:navigation-link ' . wp_json_encode( array( 'label' => $t, 'type' => $ty, 'id' => $id ?: null, 'url' => $u, 'kind' => $k ), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ) . ' /-->';
@@ -300,7 +306,9 @@ class MRO_CLI {
 	/** Reface meniul din categoriile magazinului. */
 	public function meniu_din_categorii() { $this->meniu( get_terms( array( 'taxonomy' => 'product_cat', 'parent' => 0, 'hide_empty' => true, 'fields' => 'ids', 'exclude' => array( (int) get_option( 'default_product_cat' ) ) ) ) ); WP_CLI::success( 'Meniul e gata' ); }
 	/** Sterge doar produsele, articolele si pozele puse de demo. */
-	public function demo_sterge() { foreach ( get_option( 'mro_demo', array() ) as $id ) { $p = wc_get_product( $id ); $p ? $p->delete( true ) : wp_delete_post( $id, true ); } delete_option( 'mro_demo' ); WP_CLI::success( 'Am sters demo-ul' ); }
+	public function demo_sterge() { foreach ( get_option( 'mro_demo', array() ) as $id ) { $p = wc_get_product( $id ); $p ? $p->delete( true ) : wp_delete_post( $id, true ); }
+		if ( function_exists( 'mro_limbi_scrie' ) && mro_activ( 'limbi' ) ) { foreach ( (array) get_option( 'mro_demo_traduceri', array() ) as $l => $k ) { mro_limbi_scrie( (string) $l, array_fill_keys( (array) $k, '' ) ); } } delete_option( 'mro_demo_traduceri' ); delete_option( 'mro_demo' ); WP_CLI::success( 'Am sters demo-ul' );
+	}
 }
 
 function mro_importa_poza( string $f, string $alt ): int {

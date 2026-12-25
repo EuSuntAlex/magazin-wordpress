@@ -1,6 +1,6 @@
 (function(){
 	let l=M.pastreaza('favorite')||[];
-	function arata(){document.querySelectorAll('[data-mro-favorit]').forEach(b=>{const da=l.includes(+b.dataset.mroFavorit);b.setAttribute('aria-pressed',da);const s=b.querySelector('span');if(s)s.textContent=da?'E la favorite':'Adaugă la favorite'});
+	function arata(){document.querySelectorAll('[data-mro-favorit]').forEach(b=>{const da=l.includes(+b.dataset.mroFavorit);b.setAttribute('aria-pressed',da);const s=b.querySelector('span');if(s)s.textContent=da?M.t('E la favorite'):M.t('Adaugă la favorite')});
 		document.querySelectorAll('.mro-fav-nr').forEach(e=>{e.textContent=l.length;e.hidden=!l.length})}
 	const tine=()=>{M.pastreaza('favorite',l);arata()};
 	async function pagina(){const p=document.querySelector('.mro-favorite');if(!p)return;if(!l.length){p.innerHTML='<p></p>';p.firstChild.textContent=p.dataset.gol;return}

@@ -26,7 +26,7 @@ return array(
 	'titlu' => 'Buton de retragere din contract', 'grup' => 'legal',
 	'descriere' => 'Obligatoriu din 19 iunie 2026. Pune „Retrageți-vă din contract aici” în subsol, în cont și în emailul de comandă; clientul primește confirmarea cu data și ora. Formularul-tip din lege apare pe pagina „Retur și rambursare”.',
 	'setari' => array(
-		'text' => array( 'eticheta' => 'Textul butonului', 'tip' => 'text', 'implicit' => 'Retrageți-vă din contract aici' ),
+		'text' => array( 'public' => 1, 'eticheta' => 'Textul butonului', 'tip' => 'text', 'implicit' => 'Retrageți-vă din contract aici' ),
 		'zile' => array( 'eticheta' => 'Zile de la livrare', 'tip' => 'numar', 'implicit' => 14 ),
 	),
 	'porneste' => function () {

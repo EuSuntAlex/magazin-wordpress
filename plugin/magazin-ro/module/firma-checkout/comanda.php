@@ -3,8 +3,14 @@
 defined( 'ABSPATH' ) || exit;
 if ( function_exists( 'mro_firma_campuri' ) ) { return; }
 
-/** „RO” ramane cum l-a scris omul: arata daca firma e platitoare de TVA. */
-function mro_firma_cui( string $x ): string { $c = mro_cui_valid( $x ); return $c ? ( preg_match( '/^\s*RO/i', $x ) ? 'RO' : '' ) . $c : ''; }
+/**
+ * Codul firmei, scris curat; gol daca nu e bun. „RO” ramane cum l-a scris omul: arata daca firma e platitoare de TVA. O firma din alta tara are alt fel de cod;
+ * daca e valabil, se vede in VIES, inainte de factura.
+ */
+function mro_firma_cui( string $x, string $tara = 'RO' ): string {
+	if ( 'RO' !== ( $tara ?: 'RO' ) ) { $x = strtoupper( trim( $x ) ); return preg_match( '/^[A-Z0-9][A-Z0-9 .\-*+]{4,18}$/', $x ) ? $x : ''; }
+	$c = mro_cui_valid( $x ); return $c ? ( preg_match( '/^\s*RO/i', $x ) ? 'RO' : '' ) . $c : '';
+}
 
 /** Aceleasi date, in campurile citite de pluginul oficial SmartBill. */
 function mro_firma_smartbill( WC_Order $o, bool $pj, string $cui, string $reg ): void {
@@ -27,7 +33,7 @@ function mro_firma_salveaza( int $id ): void {
 	$scris = fn( $k ) => isset( $_POST[ "_billing_$k" ] ) && is_scalar( $_POST[ "_billing_$k" ] ) ? trim( wc_clean( wp_unslash( $_POST[ "_billing_$k" ] ) ) ) : ''; $era = array( 'tip' => 'pj' === $o->get_meta( '_billing_tip' ) ? 'pj' : 'pf', 'cui' => (string) $o->get_meta( '_billing_cui' ), 'reg_com' => (string) $o->get_meta( '_billing_reg_com' ), 'company' => $o->get_billing_company() ); // phpcs:ignore
 	$n = array( 'tip' => 'pj' === $scris( 'tip' ) ? 'pj' : 'pf', 'cui' => $scris( 'cui' ), 'reg_com' => isset( $_POST['_billing_reg_com'] ) ? $scris( 'reg_com' ) : $era['reg_com'], 'company' => $scris( 'company' ) ); // phpcs:ignore
 	if ( 'pj' === $n['tip'] ) {
-		$bun = mro_firma_cui( $n['cui'] ); $m = ! $bun ? "CUI-ul „{$n['cui']}” nu este corect." : ( '' === $n['company'] ? 'Lipsește denumirea firmei.' : '' );
+		$bun = mro_firma_cui( $n['cui'], $scris( 'country' ) ); $m = ! $bun ? "CUI-ul „{$n['cui']}” nu este corect." : ( '' === $n['company'] ? 'Lipsește denumirea firmei.' : '' );
 		if ( $m ) { WC_Admin_Meta_Boxes::add_error( "$m Datele de facturare au rămas cum erau." ); $n = $era; } else { $n['cui'] = $bun; }
 	} elseif ( 'pj' === $era['tip'] ) { $n = array( 'tip' => 'pf', 'cui' => '', 'reg_com' => '', 'company' => '' ); } else { return; } // o firma scrisa pe o comanda fara CUI ramane cum e
 	foreach ( $n as $k => $v ) { $_POST[ "_billing_$k" ] = wp_slash( $v ); } if ( $n === $era ) { return; }

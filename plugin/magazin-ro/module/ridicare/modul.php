@@ -35,7 +35,7 @@ return array(
 	'descriere' => 'La comandă, clientul vede de unde și când poate lua produsele. Când comanda e gata, îl anunți dintr-un clic: primește un email cu adresa, programul și ziua până la care o păstrezi. Cele nepreluate la timp apar în „De făcut azi”. Metoda „Ridicare locală” se adaugă în WooCommerce > Setări > Livrare, la zonă. Pe pagini: [ridicare_personala].',
 	'setari' => array(
 		'adresa'   => array( 'eticheta' => 'Adresa de unde se ridică', 'tip' => 'text', 'implicit' => '' ),
-		'program'  => array( 'eticheta' => 'Programul', 'tip' => 'text', 'implicit' => '', 'ajutor' => 'De exemplu: luni–vineri, 10–18' ),
+		'program'  => array( 'public' => 1, 'eticheta' => 'Programul', 'tip' => 'text', 'implicit' => '', 'ajutor' => 'De exemplu: luni–vineri, 10–18' ),
 		'pastrare' => array( 'eticheta' => 'Câte zile păstrezi comanda', 'tip' => 'numar', 'implicit' => 7, 'pas' => '1' ),
 		'plata'    => array( 'eticheta' => 'Se poate plăti la ridicare', 'tip' => 'da_nu', 'implicit' => 0, 'ajutor' => 'Cere bon fiscal, deci casă de marcat. Folosește setarea de ramburs, dar fără taxa lui. Oprit, cine ridică personal plătește înainte, cu cardul sau prin transfer.' ),
 	),

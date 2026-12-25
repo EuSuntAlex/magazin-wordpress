@@ -30,8 +30,15 @@ function mro_imparte_tva( float $suma, array $cote ): array {
 	$t = wc_tax_enabled() ? array_map( 'wc_round_tax_total', WC_Tax::calc_inclusive_tax( $suma, $cote ) ) : array();
 	return array( round( $suma - array_sum( $t ), wc_get_price_decimals() ), $t );
 }
-/** „149 lei”, „19,99 lei”: text simplu, fara zecimale cand suma e rotunda. */
-function mro_lei( float $x ): string { return html_entity_decode( wp_strip_all_tags( wc_price( $x, array( 'decimals' => floor( $x ) === $x ? 0 : 2 ) ) ), ENT_QUOTES, 'UTF-8' ); }
+/**
+ * „149 lei”, „19,99 lei”: text simplu, fara zecimale cand suma e rotunda. In paginile magazinului apare in moneda aleasa de client; banii unei comenzi si ce
+ * pleaca pe email au moneda lor, data aici.
+ */
+function mro_lei( float $x, string $moneda = '' ): string { return html_entity_decode( wp_strip_all_tags( wc_price( $x, array( 'decimals' => floor( $x ) === $x ? 0 : 2, 'currency' => $moneda ) ) ), ENT_QUOTES, 'UTF-8' ); }
+/** Cel mai mic si cel mai mare pret al unui produs, asa cum le vede clientul: [min, max]. Gol cand nu are pret. */
+function mro_pret_capete( WC_Product $p ): array {
+	$x = array_map( 'floatval', $p->is_type( 'variable' ) ? array( $p->get_variation_price( 'min', true ), $p->get_variation_price( 'max', true ) ) : array_fill( 0, 2, wc_get_price_to_display( $p ) ) ); return $x[1] > 0 ? $x : array();
+}
 
 /**
  * Pretul de achizitie sta unde il tine WooCommerce (_cogs_total_value), si cand functia lui de costuri e oprita: pornita mai tarziu, le gaseste. E fara TVA

@@ -46,4 +46,17 @@ dialog.mro-fereastra::backdrop{background:rgb(15 16 20/.62)}
 .mro-pasi .acum>span:not(.mro-ascuns){flex-basis:100%}
 /* bara de deasupra antetului: anuntul si vacanta */
 .mro-anunt{background:var(--mro-accent);color:var(--mro-pe-accent);display:flex;align-items:center;justify-content:center;position:relative;padding:.55rem 3rem;font-weight:600;font-size:.96rem;text-align:center;text-wrap:balance}.mro-anunt[hidden]{display:none}.mro-anunt p{margin:0}.mro-anunt a{color:inherit}.mro-anunt button{position:absolute;right:0;top:0;bottom:0;width:44px;display:grid;place-items:center;border:0;background:none;color:inherit;padding:0;cursor:pointer}.mro-anunt button:focus-visible{outline-offset:-4px}.mro-anunt svg{width:16px;height:16px}@media(max-width:640px){.mro-anunt{padding:.35rem 44px .35rem 1rem;font-size:.84rem;line-height:1.35}}
+/* alegerea limbii si a monedei, in antet si in subsol */
+.mro-alege a{color:inherit;text-decoration:none}.mro-alege a:hover,.mro-alege a[aria-current]{text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:2px}
+.mro-zona--cont:has(.mro-alege--antet){display:flex;align-items:center;gap:inherit}.mro-alege--antet{position:relative;font-weight:600}.mro-alege--antet.doua{display:flex}.mro-alege--antet.doua a,.mro-alege--antet summary{display:grid;place-items:center;min-width:36px;height:44px;white-space:nowrap}
+.mro-alege--antet summary{grid-auto-flow:column;gap:.35rem;cursor:pointer;list-style:none}.mro-alege--antet summary::-webkit-details-marker{display:none}.mro-alege--antet summary::after{content:"";width:.42em;height:.42em;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-25%) rotate(45deg)}
+.mro-alege--antet>div{position:absolute;z-index:95;top:100%;right:0;display:flex;padding:.5rem 0;background:var(--mro-fundal);color:var(--mro-text);border:1px solid var(--mro-linie);box-shadow:0 14px 34px rgb(0 0 0/.14)}.mro-alege--antet>div nav{display:flex;flex-direction:column;min-width:130px}.mro-alege--antet>div nav+nav{border-left:1px solid var(--mro-linie)}
+.mro-alege--antet>div p{margin:0;padding:.3rem 1rem;color:var(--mro-slab);font-size:.86rem;font-weight:500}.mro-alege--antet>div a{display:flex;align-items:center;min-height:44px;padding:0 1rem;white-space:nowrap}
+.mro-alege--subsol{display:flex;flex-wrap:wrap;gap:0 1.4rem}.mro-alege--subsol a{display:inline-flex;align-items:center;min-height:44px}
+/* unde meniul are loc putin, din doua se arata doar cealalta, iar campul de cautare se strange cat a luat ea */
+@media(max-width:1440px){.mro-alege--antet.doua a[aria-current]{display:none}}
+@media(min-width:1241px) and (max-width:1440px){.antet__unelte:has(.mro-alege--antet) .mro-zona--cautare{width:15vw}html:not([lang^=ro]) .antet__unelte:has(.mro-alege--antet) .mro-zona--cautare{width:12vw}}
+/* pe ecran mic lista se aseaza sub antet, la marginea din dreapta: sub buton ar iesi din pagina */
+@media(max-width:900px){.mro-alege--antet{position:static}.mro-alege--antet>div{right:20px}}
+@media(max-width:640px){.mro-alege--antet.doua a{min-width:40px}}
 @media(prefers-reduced-motion:reduce){.mro-ic,*{scroll-behavior:auto}}

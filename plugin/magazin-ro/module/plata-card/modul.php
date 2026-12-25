@@ -23,7 +23,7 @@ return array(
 	'descriere' => 'O plată refuzată nu pierde comanda: clientul o reia pe loc sau din email, cu alt card ori în alt fel, fără să o refacă. Cât timp banca nu a răspuns, vede că așteptăm confirmarea. Contul și cheile se scriu în WooCommerce > Setări > Plăți.',
 	'setari' => array(
 		'procesator' => array( 'eticheta' => 'Procesatorul de plăți', 'tip' => 'alege', 'implicit' => '', 'optiuni' => array( '' => 'Niciunul' ) + array_map( fn( $p ) => $p['nume'], mro_procesatoare() ), 'ajutor' => 'Instalează întâi pluginul lui. La alegere, metoda lui pornește cu setările potrivite, iar cea de dinainte se oprește.' ),
-		'titlu'      => array( 'eticheta' => 'Numele metodei, cum îl vede clientul', 'tip' => 'text', 'implicit' => 'Card online' ),
+		'titlu'      => array( 'public' => 1, 'eticheta' => 'Numele metodei, cum îl vede clientul', 'tip' => 'text', 'implicit' => 'Card online' ),
 		'minute'     => array( 'eticheta' => 'Emailul despre plata refuzată pleacă după (minute)', 'tip' => 'numar', 'implicit' => 10, 'pas' => '1', 'ajutor' => 'Dacă plătește între timp, nu mai pleacă.' ),
 	),
 	'porneste' => function () {

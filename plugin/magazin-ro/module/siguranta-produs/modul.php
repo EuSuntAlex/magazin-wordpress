@@ -54,7 +54,7 @@ return array(
 	'setari' => array(
 		'producator'         => $t( 'Producătorul obișnuit', 'Se folosește la produsele care nu au altul. Gol, dacă fiecare produs are producătorul lui.' ), 'producator_adresa' => $t( 'Adresa lui poștală' ), 'producator_contact' => $t( 'Email sau pagină de contact' ),
 		'responsabil'        => $t( 'Responsabil în UE', 'Doar dacă producătorul e din afara Uniunii.' ), 'responsabil_adresa' => $t( 'Adresa responsabilului' ), 'responsabil_contact' => $t( 'Email sau pagină de contact' ),
-		'avertismente'       => array( 'eticheta' => 'Avertisment comun', 'tip' => 'zona', 'implicit' => '', 'ajutor' => 'Apare la produsele fără avertisment propriu.' ),
+		'avertismente'       => array( 'public' => 1, 'eticheta' => 'Avertisment comun', 'tip' => 'zona', 'implicit' => '', 'ajutor' => 'Apare la produsele fără avertisment propriu.' ),
 	),
 	'porneste' => function () {
 		add_action( 'mro_zona_produs-jos', function ( $p ) {

@@ -57,11 +57,11 @@ function mro_ajax( string $nume, callable $f, bool $scrie = true ): void {
 	add_action( 'wc_ajax_mro_' . $nume, function () use ( $f, $scrie ) {
 		nocache_headers();
 		if ( $scrie && ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_REQUEST['jeton'] ?? '' ) ), 'mro' ) ) {
-			wp_send_json_error( array( 'cod' => 'jeton', 'mesaj' => 'Sesiunea a expirat. Reîncarcă pagina.' ), 403 );
+			wp_send_json_error( array( 'cod' => 'jeton', 'mesaj' => mro_tradu( 'Sesiunea a expirat. Reîncarcă pagina.' ) ), 403 );
 		}
 		$r = $f();
 		if ( is_wp_error( $r ) ) {
-			wp_send_json_error( array( 'cod' => $r->get_error_code(), 'mesaj' => $r->get_error_message() ), 400 );
+			wp_send_json_error( array( 'cod' => $r->get_error_code(), 'mesaj' => mro_tradu( $r->get_error_message() ) ), 400 );
 		}
 		wp_send_json_success( $r );
 	} );
@@ -124,6 +124,8 @@ function mro_descuie( string $nume ): void { global $wpdb; $wpdb->delete( $wpdb-
 
 /** Trimite un email in sablonul WooCommerce, cu aceleasi culori ca emailurile de comanda. */
 function mro_email( string $catre, string $subiect, string $titlu, string $html, array $antete = array(), array $atasamente = array() ): bool {
+	// Ce isi scrie magazinul siesi ramane in romana, chiar daca l-a pornit un client de pe pagina in engleza.
+	if ( 'ro' !== mro_limba() && function_exists( 'mro_limbi_e_al_magazinului' ) && mro_limbi_e_al_magazinului( $catre ) ) { return mro_in_limba( 'ro', fn() => mro_email( $catre, $subiect, $titlu, $html, $antete, $atasamente ) ); }
 	$m = WC()->mailer();
 	return (bool) $m->send( $catre, $subiect, $m->wrap_message( $titlu, $html ), array_merge( array( 'Content-Type: text/html; charset=UTF-8' ), $antete ), $atasamente );
 }
@@ -242,8 +244,9 @@ function mro_cui_valid( string $cui ): string {
 /** O data din baza de date (UTC), la ora magazinului si cu luna in romana: „24 dec. 2026, 19:20”. */
 function mro_data_gmt( string $d, string $f = 'j M Y, H:i' ): string { return $d ? (string) wp_date( $f, (int) strtotime( "$d UTC" ) ) : ''; }
 
-/** Numar cu substantiv: „1 produs”, „5 produse”, „20 de produse”. */
+/** Numar cu substantiv: „1 produs”, „5 produse”, „20 de produse”. In alta limba fara „de”, ca traducerea sa gaseasca substantivul. */
 function mro_cate( int $n, string $unu, string $multe ): string {
+	if ( 'ro' !== mro_limba() ) { return $n . ' ' . ( 1 === $n ? $unu : $multe ); }
 	$r = abs( $n ) % 100;
 	return $n . ( 1 === $n ? " $unu" : ( 0 === $n || ( $r > 0 && $r < 20 ) ? " $multe" : " de $multe" ) );
 }

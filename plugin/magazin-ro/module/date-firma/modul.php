@@ -7,7 +7,7 @@ return array(
 	'descriere' => 'Denumire, CUI, sediu și contact, scrise o singură dată. Apar în subsol, în paginile legale și în emailuri.',
 	'setari' => array(
 		'denumire' => $t( 'Denumire firmă' ), 'cui' => $t( 'CUI' ), 'reg_com' => $t( 'Nr. Registrul Comerțului' ), 'capital' => $t( 'Capital social' ),
-		'sediu' => $t( 'Sediu social' ), 'retur' => array( 'ajutor' => 'Unde îți trimit clienții produsele înapoi. Goală, se folosește sediul.' ) + $t( 'Adresa de retur' ), 'telefon' => $t( 'Telefon' ), 'email' => $t( 'Email', 'email' ), 'program' => $t( 'Program' ),
+		'sediu' => $t( 'Sediu social' ), 'retur' => array( 'ajutor' => 'Unde îți trimit clienții produsele înapoi. Goală, se folosește sediul.' ) + $t( 'Adresa de retur' ), 'telefon' => $t( 'Telefon' ), 'email' => $t( 'Email', 'email' ), 'program' => array( 'public' => 1 ) + $t( 'Program' ),
 		'banca' => $t( 'Bancă' ), 'iban' => $t( 'IBAN' ), 'facebook' => $t( 'Facebook (adresa paginii)', 'url' ), 'instagram' => $t( 'Instagram', 'url' ), 'tiktok' => $t( 'TikTok', 'url' ),
 	),
 	'porneste' => function () {

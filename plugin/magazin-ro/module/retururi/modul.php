@@ -9,7 +9,7 @@ return array(
 	'titlu' => 'Retururi, de la cerere la bani', 'grup' => 'comanda',
 	'descriere' => 'Clientul deschide cererea din comandă, cu produsele de bifat, și lasă IBAN-ul dacă a plătit la livrare. Cererea apare în „De făcut azi”, cu termenul de 14 zile. În comandă, caseta „Retur” te duce pas cu pas: accepți, primești produsele înapoi în stoc, dai banii. Clientul primește un email la fiecare pas, iar stornoul pleacă singur. Are nevoie de „Buton de retragere din contract”.',
 	'setari' => array(
-		'pregatire' => array( 'eticheta' => 'Ce îi scrii clientului despre colet', 'tip' => 'text', 'implicit' => 'Împachetează produsele ca să nu se strice pe drum.', 'ajutor' => 'Apare în emailul de acceptare, lângă adresa de retur. Adresa se scrie la „Datele firmei”.' ),
+		'pregatire' => array( 'public' => 1, 'eticheta' => 'Ce îi scrii clientului despre colet', 'tip' => 'text', 'implicit' => 'Împachetează produsele ca să nu se strice pe drum.', 'ajutor' => 'Apare în emailul de acceptare, lângă adresa de retur. Adresa se scrie la „Datele firmei”.' ),
 		'livrare'   => array( 'eticheta' => 'La un retur parțial, propune și banii de livrare', 'tip' => 'da_nu', 'implicit' => 0, 'ajutor' => 'La un retur întreg, livrarea se dă mereu înapoi. La unul parțial, întreabă-ți juristul; în comandă poți bifa oricum altfel.' ),
 	),
 	// Cererile venite cat timp functia era oprita: primesc termenul de la data notei scrise de WooCommerce.

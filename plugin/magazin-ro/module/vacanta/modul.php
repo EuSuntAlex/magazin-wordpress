@@ -49,7 +49,7 @@ return array(
 	'setari' => array(
 		'de_la'   => array( 'eticheta' => 'Prima zi în care nu lucrezi', 'tip' => 'data', 'implicit' => '' ),
 		'pana'    => array( 'eticheta' => 'Ultima zi în care nu lucrezi', 'tip' => 'data', 'implicit' => '' ),
-		'mesaj'   => array( 'eticheta' => 'Mesaj (gol = se scrie singur)', 'tip' => 'text', 'implicit' => '', 'ajutor' => 'Scris singur, arată așa: „Suntem în vacanță până pe 14 martie. Poți comanda, iar coletele pleacă din 15 martie.”' ),
+		'mesaj'   => array( 'public' => 1, 'eticheta' => 'Mesaj (gol = se scrie singur)', 'tip' => 'text', 'implicit' => '', 'ajutor' => 'Scris singur, arată așa: „Suntem în vacanță până pe 14 martie. Poți comanda, iar coletele pleacă din 15 martie.”' ),
 		'anunta'  => array( 'eticheta' => 'Anunță cu câte zile înainte', 'tip' => 'numar', 'implicit' => 7, 'pas' => '1' ),
 		'opreste' => array( 'eticheta' => 'Oprește comenzile cât ține', 'tip' => 'da_nu', 'implicit' => 0, 'ajutor' => 'Produsele se văd, dar fără butonul de coș. Coșurile începute rămân. Din panou poți scrie comenzi în continuare.' ),
 	),

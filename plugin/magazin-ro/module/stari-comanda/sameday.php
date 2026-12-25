@@ -57,8 +57,16 @@ if ( ! function_exists( 'mro_sameday_etape' ) ) {
 		$c = $o->get_meta( '_mro_colet' ); $n = function_exists( 'mro_awb_al' ) ? mro_awb_al( $o )[0] : '';
 		return is_array( $c ) && ( '' === $n || $n === $c['awb'] ) ? $c : array();
 	}
+	/** Sameday isi scrie vestile doar in romana. In alta limba, clientul vede etapa coletului, spusa de noi. */
 	function mro_colet_text( WC_Order $o ): string {
-		$c = mro_colet( $o ); return empty( $c['text'] ) ? '' : rtrim( $c['text'], '. ' ) . ( $c['cand'] ? ', ' . wp_date( 'j M, H:i', $c['cand'] ) : '' );
+		$c = mro_colet( $o ); if ( empty( $c['text'] ) ) { return ''; } $t = 'ro' === mro_limba() ? $c['text'] : ( mro_colet_etapa( (string) ( $c['etapa'] ?? '' ) ) ?: $c['text'] );
+		return rtrim( $t, '. ' ) . ( $c['cand'] ? ', ' . wp_date( 'j M, H:i', $c['cand'] ) : '' );
+	}
+	function mro_colet_etapa( string $e ): string {
+		return array(
+			'inregistrat' => 'Coletul e înregistrat la curier', 'drum' => 'Coletul e pe drum', 'livrare' => 'Curierul e pe drum spre tine', 'punct' => 'Coletul te așteaptă la punctul de ridicare', 'esuat' => 'Curierul nu te-a găsit și mai încearcă', 'livrat' => 'Coletul a fost livrat',
+			'refuzat' => 'Coletul nu a fost ridicat', 'retur' => 'Coletul se întoarce la noi', 'returnat' => 'Coletul s-a întors la noi', 'anulat' => 'AWB-ul a fost anulat', 'problema' => 'Curierul a anunțat o problemă cu coletul',
+		)[ $e ] ?? '';
 	}
 
 	/** Trece comanda in starea pe care o arata coletul. Doar la o veste noua: daca schimbi tu starea dupa aceea, ramane cum ai pus-o. */

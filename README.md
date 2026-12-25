@@ -1,6 +1,6 @@
 # Magazin WordPress, șablon
 
-WordPress + WooCommerce, cu 84 de funcții care se opresc dintr-un comutator. Pentru un client nou schimbi aspectul și scoți ce nu îi trebuie.
+WordPress + WooCommerce, cu 86 de funcții care se opresc dintr-un comutator. Pentru un client nou schimbi aspectul și scoți ce nu îi trebuie.
 
 ## Pornire
 
@@ -109,7 +109,7 @@ Pagina Magazin > Funcții e împărțită pe grupurile de mai jos și are căuta
 | `mostre` | Mostre de culoare și butoane pentru variante | Înlocuiește listele de variante cu butoane și mostre de culoare. Arată culorile și în grila de produse, și în filtre. Când cineva filtrează după o culoare, produsele din listă apar în culoarea aceea. Varianta epuizată e tăiată cu o linie, dar se poate alege pentru alerta de stoc. |
 | `partajare` | Trimite unui prieten | Buton care deschide meniul de partajare al telefonului sau copiază linkul. Fără scripturi de la rețele sociale. |
 | `precomanda` | Precomandă | Pentru produse care încă nu au sosit: butonul devine „Precomandă”, iar data livrării apare pe produs, în coș și în comandă. |
-| `pret-euro` (oprit) | Preț orientativ în euro | Sub prețul în lei apare echivalentul în euro, la cursul BNR al zilei. Plata rămâne în lei. |
+| `pret-euro` (oprit) | Preț orientativ în euro | Sub prețul în lei apare echivalentul în euro, la cursul BNR al zilei. Plata rămâne în lei. Dacă vrei ca omul să aleagă moneda, folosește `monede`. |
 | `recenzii` | Recenzii verificate, cu poze | Doar cine a cumpărat poate scrie. Se pot adăuga până la 3 poze. După livrare, clientul primește un email care îi cere părerea; linkul din el merge și pentru comenzile fără cont. Pe site, „Ana Pop” apare ca „Ana P.”. |
 | `stoc-alerta` | Anunță-mă când revine în stoc | La produsele și variantele epuizate, clientul lasă emailul și primește un mesaj automat când revin. Lista e în WooCommerce > Notificări. |
 | `vazute-recent` | Văzute recent | Ultimele produse văzute, pe pagina de produs și oriunde pui [vazute_recent]. Lista stă doar în browserul clientului. |
@@ -123,6 +123,8 @@ Pagina Magazin > Funcții e împărțită pe grupurile de mai jos și are căuta
 | `cerere-oferta` (oprit) | Cerere de ofertă | Pentru B2B sau produse la comandă: în loc de coș apare „Cere ofertă”. Se aplică la tot magazinul, la produsele fără preț sau doar la cele bifate. |
 | `cos-abandonat` | Recuperare coș abandonat | Două emailuri către cine a început comanda și nu a terminat-o, cu link care reface coșul. Opțional, reducere în al doilea. |
 | `cumparate-impreuna` | Cumpărate împreună | Pe pagina produsului, un set de produse care se adaugă în coș dintr-un clic, cu reducere opțională. Se alege pe produs, în fila Produse legate. |
+| `limbi` (oprit) | Mai multe limbi | Magazinul întreg și în engleză, la adresele care încep cu `/en/`, cu emailurile comenzii în limba clientului. Textele șablonului vin traduse; produsele, paginile și meniul le traduci în Magazin > Traduceri. Vezi „Mai multe limbi și monede”. |
+| `monede` (oprit) | Prețuri și în alte monede | Clientul alege moneda și vede prețurile la cursul BNR al zilei, iar în coș și la comandă și suma exactă în lei. Comanda, plata și factura rămân în lei. Vezi „Mai multe limbi și monede”. |
 | `newsletter` | Newsletter cu cupon de bun venit | Formular [newsletter], bifă la comandă și fereastră opțională. Abonarea se confirmă pe email, apoi vine cuponul. Lista se exportă în CSV. |
 | `numaratoare` | Numărătoare la promoții | Arată cât mai ține reducerea, din data reală de sfârșit pusă pe produs. Fără dată de sfârșit, nu apare. |
 | `promotii` | Promoții pe categorii | Reducere procentuală pe o categorie sau pe tot magazinul, cu dată de început și de sfârșit. Dacă produsul are deja un preț redus, rămâne cel mai mic. |
@@ -312,6 +314,29 @@ La un catalog mare, le aduci din CSV (Produse > Importă). Coloanele cu numele a
 
 Eticheta GARAN apare doar când scrii o garanție a producătorului de cel puțin 3 ani și marca. Fișierele ei și notificarea sunt cele de pe commission.europa.eu; nu le modifica.
 
+### Mai multe limbi și monede
+
+În fișierul clientului: `"module": { "limbi": 1, "monede": 1 }`, iar la `setari` alegi limbile și monedele: `"limbi": { "en": 1 }`, `"monede": { "eur": 1 }`. Clientul le schimbă din antet sau din subsol și rămâne pe aceeași pagină.
+
+**Limbile.** Magazinul lucrează în română și se traduce la afișare, deci comenzile, facturile, rapoartele și panoul rămân în română.
+
+- **Engleza** are deja traduse textele șablonului, paginile legale și emailurile. La altă limbă le traduci și pe ele.
+- **Ce traduci tu**: produsele, categoriile, paginile scrise de tine, meniul. În Magazin > Traduceri scrii direct sau descarci un Excel pe care îl poți trimite unui traducător.
+- **Ce nu e tradus apare în română**, deci din pagină nu lipsește nimic. Dacă schimbi un text în română, traducerea veche nu mai apare și îl găsești din nou pe listă.
+- **WordPress și WooCommerce** au traducerile lor. Dacă lipsesc pentru o limbă, Magazin > Traduceri le descarcă de pe wordpress.org.
+- **Google** primește adresele din fiecare limbă, legate între ele, și harta site-ului cu toate.
+- **Paginile legale în engleză** sunt traducerea fidelă a celor românești, nu texte pentru legea altei țări.
+- **Notificarea europeană despre garanție** se publică nemodificată, deci pe paginile în engleză apare tot cea în română. Versiunea oficială în engleză se ia de pe commission.europa.eu și se pune la `plugin/magazin-ro/module/garantie/notificare-en.svg`.
+
+**Monedele.** Se schimbă doar ce scrie în pagină, la cursul BNR al zilei. Coșul se socotește în lei, iar comanda, plata și factura rămân în lei:
+
+- Între rezidenți, [Regulamentul BNR 4/2005](https://legislatie.just.ro/Public/DetaliiDocumentAfis/85170), schimbat prin [6/2012](https://legislatie.just.ro/Public/DetaliiDocumentAfis/138131), cere plata în lei. Unui client din altă țară care plătește cu cardul îi face schimbul banca lui.
+- Lângă total apare „Plătești în lei”, cu suma exactă și ziua cursului.
+- Cine intră pe paginile în engleză vede întâi euro. Se oprește din Magazin > Funcții.
+- Dacă găzduirea nu ajunge la bnr.ro, rămâne ultimul curs, iar Magazin > Verificare îți spune din ce zi e.
+
+**Clienții din alte țări** își scriu telefonul cu prefix și, la firme, codul de TVA. Factura unei firme din altă țară se face de mână: TVA-ul depinde de codul ei, verificat în VIES.
+
 ## Integrări
 
 Se trec în `integrari` în fișierul clientului și se instalează singure. Ce cere contul clientului **nu e probat aici**.
@@ -424,7 +449,7 @@ Un colet refuzat sau o comandă rambursată rămâne altfel vânzare în Analyti
 
 **Compari** se pornește cu `"compari": 1`, iar în contul lor pui adresa `/feed-compari.xml`. Produsele fără stoc nu intră, fiindcă acolo plătești fiecare clic.
 
-**Găzduire cu cache de pagini** (LiteSpeed, Cloudflare): exclude vizitatorii care au cookie-ul `mro_acord`. Altfel, cine a acceptat primește pagina făcută pentru cine nu a ales încă, fără Meta și TikTok în ea.
+**Găzduire cu cache de pagini** (LiteSpeed, Cloudflare): exclude vizitatorii care au cookie-ul `mro_acord` sau `mro_moneda`. Altfel, cine a acceptat primește pagina făcută pentru cine nu a ales încă, fără Meta și TikTok în ea, iar cine a ales euro vede tot lei.
 
 „Origine”, din pagina unei comenzi, se completează doar la clienții care au acceptat marketingul.
 
@@ -456,6 +481,8 @@ Ce nu poate vedea verificarea:
 - [ ] Produsele care nu se pot returna (făcute la comandă, igienă, perisabile): alese pe produs, la „Se poate returna?”
 - [ ] Magazin mutat de pe alt site: istoricul prețurilor pornește de la zero. În primele 30 de zile, prețul obișnuit trebuie să fie cel mai mic preț practicat înainte de reducere
 - [ ] Textele legale citite de un avocat: sunt un punct de plecare, nu consultanță
+- [ ] Magazin și în engleză: Magazin > Traduceri fără texte netraduse, o comandă de probă făcută în engleză, iar paginile legale traduse citite și ele de avocat
+- [ ] Livrare în alte țări: cotele de TVA și pragul pentru vânzări în UE lămurite cu contabilul
 - [ ] Avertismentele de pe ambalaj, la produsele care le au
 - [ ] Garanție a producătorului mai lungă de 2 ani, dacă există: anii și marca pe produs, ca să apară eticheta GARAN
 - [ ] Comandă de probă cu fiecare metodă de plată, inclusiv rambursare și factură

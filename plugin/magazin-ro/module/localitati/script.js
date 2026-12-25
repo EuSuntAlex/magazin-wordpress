@@ -9,12 +9,12 @@
 	const leaga=function(t){
 		const o=el(t+'_city'),cutie=o&&o.closest('.woocommerce-input-wrapper,.form-row');if(!o||o.tagName!=='INPUT'||!cutie)return;
 		const judet=()=>(el(t+'_country')||{value:'RO'}).value==='RO'?(el(t+'_state')||{}).value||'':'',cod=el(t+'_postcode'),lista=document.createElement('ul'),stire=document.createElement('span');let l=[],vad=[],ales=-1,din=null;
-		lista.id='mro-loc-'+t;lista.className='mro-loc';lista.hidden=true;lista.setAttribute('role','listbox');lista.setAttribute('aria-label','Localități');stire.className='mro-ascuns';stire.setAttribute('role','status');cutie.classList.add('mro-loc-camp');cutie.append(lista,stire);
+		lista.id='mro-loc-'+t;lista.className='mro-loc';lista.hidden=true;lista.setAttribute('role','listbox');lista.setAttribute('aria-label',M.t('Localități'));stire.className='mro-ascuns';stire.setAttribute('role','status');cutie.classList.add('mro-loc-camp');cutie.append(lista,stire);
 		for(const[k,v]of Object.entries({role:'combobox','aria-autocomplete':'list','aria-expanded':'false','aria-controls':lista.id,spellcheck:'false',autocorrect:'off'}))o.setAttribute(k,v);
 		const inchide=()=>{lista.hidden=true;ales=-1;o.setAttribute('aria-expanded','false');o.removeAttribute('aria-activedescendant')},
-		arata=()=>{vad=gaseste(l,cheie(o.value));if(!vad.length){inchide();stire.textContent=l.length&&o.value.trim()?'Nicio localitate cu numele acesta în listă':'';return}
+		arata=()=>{vad=gaseste(l,cheie(o.value));if(!vad.length){inchide();stire.textContent=l.length&&o.value.trim()?M.t('Nicio localitate cu numele acesta în listă'):'';return}
 			ales=-1;o.removeAttribute('aria-activedescendant');lista.replaceChildren(...vad.map((x,i)=>{const e=document.createElement('li'),m=x.n.match(/^(.*?) \((.*)\)$/);e.id=lista.id+'-'+i;e.setAttribute('role','option');e.setAttribute('aria-selected','false');e.append(m?m[1]:x.n);if(m){const s=document.createElement('small');s.textContent=', com. '+m[2];e.append(s)}return e}));
-			lista.hidden=false;lista.scrollTop=0;o.setAttribute('aria-expanded','true');stire.textContent=vad.length===1?'O localitate':vad.length+' localități'},
+			lista.hidden=false;lista.scrollTop=0;o.setAttribute('aria-expanded','true');stire.textContent=vad.length===1?M.t('O localitate'):M.t('{n1} localități',{n1:vad.length})},
 		muta=n=>{ales=(n+vad.length)%vad.length;[...lista.children].forEach((e,i)=>e.setAttribute('aria-selected',String(i===ales)));const e=lista.children[ales];o.setAttribute('aria-activedescendant',e.id);e.scrollIntoView({block:'nearest'})},
 		scrieCod=c=>{if(cod&&cod.value!==c){cod.value=c;cod.dispatchEvent(new Event('change',{bubbles:true}))}},
 		// „din” e localitatea recunoscuta ultima data. Codul postal e al ei, deci se schimba odata cu ea; cel scris inainte de a alege localitatea ramane.

@@ -2,6 +2,12 @@
 
 Ce scrii aici apare în panoul magazinelor lansate, la „Vezi detaliile versiunii”. Scrie pentru cel care are magazinul: ce poate face acum, nu ce s-a schimbat în cod. O funcție nouă vine oprită în magazinele lansate, deci spune și unde se pornește.
 
+## 1.12.0
+
+- Mai multe limbi: magazinul întreg apare și în engleză, cu emailurile comenzii în limba clientului. După ce pornești funcția din Magazin > Funcții, produsele și paginile tale le traduci în Magazin > Traduceri, acolo sau într-un Excel.
+- Prețuri și în alte monede: clientul alege moneda și vede prețurile la cursul BNR al zilei, iar în coș și la comandă și suma exactă în lei. Comenzile și facturile rămân în lei. Se pornește din Magazin > Funcții.
+- Clienții din alte țări își pot scrie telefonul cu prefix și codul de TVA al firmei.
+
 ## 1.11.0
 
 - Banii de la curier: încarci borderoul de ramburs și vezi ce comenzi livrate nu au fost plătite. După ce pornești funcția din Magazin > Funcții, o găsești în Magazin > Banii de la curier.

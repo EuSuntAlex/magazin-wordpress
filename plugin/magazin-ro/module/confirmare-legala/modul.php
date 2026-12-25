@@ -9,7 +9,7 @@ if ( ! function_exists( 'mro_contract_html' ) ) {
 	/** Textul intreg al unei pagini, curatat pentru email: ramane doar textul, cu titluri, liste si linkuri. */
 	function mro_text_pagina( string $cheie ): string {
 		$id = (int) ( get_option( 'mro_pagini', array() )[ $cheie ] ?? 0 ); $p = $id ? get_post( $id ) : null; if ( ! $p || 'publish' !== $p->post_status ) { return ''; }
-		$h = do_shortcode( do_blocks( str_replace( '[formular_retragere]', '', $p->post_content ) ) );
+		$h = do_shortcode( do_blocks( mro_tradu_html( str_replace( '[formular_retragere]', '', $p->post_content ) ) ) );
 		$h = preg_replace( array( '#<(script|style|button|form|img)\b.*?(</\1>|/?>)#is', '#<summary[^>]*>(.*?)</summary>#is', '#<h[1-6][^>]*>(.*?)</h[1-6]>#is' ), array( '', '<p><strong>$1</strong></p>', '<h4>$1</h4>' ), $h );
 		return trim( preg_replace( array( '/<(p|h4|ul|ol|li|strong|em)\s[^>]*>/i', '#<p>\s*</p>#', '/\n\s*\n+/' ), array( '<$1>', '', "\n" ), wp_kses( $h, array( 'p' => array(), 'h4' => array(), 'ul' => array(), 'ol' => array(), 'li' => array(), 'strong' => array(), 'em' => array(), 'br' => array(), 'a' => array( 'href' => array() ) ) ) ) );
 	}
@@ -25,9 +25,9 @@ if ( ! function_exists( 'mro_contract_html' ) ) {
 		$prod = array(); $garantii = array();
 		foreach ( $o->get_items() as $x ) {
 			$p = $x->get_product(); $pp = $p && $p->is_type( 'variation' ) ? wc_get_product( $p->get_parent_id() ) : $p; if ( ! $pp ) { continue; }
-			$d = trim( wp_strip_all_tags( $pp->get_short_description() ) ); $dim = $p->has_dimensions() ? 'dimensiuni ' . html_entity_decode( wp_strip_all_tags( wc_format_dimensions( $p->get_dimensions( false ) ) ), ENT_QUOTES, 'UTF-8' ) : '';
+			$d = trim( wp_strip_all_tags( mro_tradu_html( $pp->get_short_description() ) ) ); $dim = $p->has_dimensions() ? 'dimensiuni ' . html_entity_decode( wp_strip_all_tags( wc_format_dimensions( $p->get_dimensions( false ) ) ), ENT_QUOTES, 'UTF-8' ) : '';
 			$nu = function_exists( 'mro_fara_retur' ) && mro_activ( 'retragere' ) ? mro_fara_retur( $pp ) : '';
-			$r = '<strong>' . esc_html( $x->get_name() ) . '</strong>' . ( $d || $dim ? ': ' . esc_html( trim( mb_strimwidth( $d, 0, 260, '…' ) . ( $d && $dim ? ' ' : '' ) . ( $dim ? ucfirst( $dim ) . '.' : '' ) ) ) : '' );
+			$r = '<strong>' . esc_html( $x->get_name() ) . '</strong>' . ( $d || $dim ? ': ' . esc_html( trim( mb_strimwidth( $d, 0, 260, '…' ) . ( $d && $dim ? ' ' : '' ) . ( $dim ? mro_tradu( ucfirst( $dim ) . '.' ) : '' ) ) ) : '' );
 			$prod[] = $nu ? rtrim( $r, '. ' ) . '. ' . esc_html( $nu ) . '.' : $r;
 			$g = function_exists( 'mro_garan' ) && mro_activ( 'garantie' ) ? mro_garan( $pp ) : null; if ( $g ) { $garantii[] = esc_html( $x->get_name() . ": producătorul ({$g[1]}) oferă, separat de garanția legală, o garanție comercială de durabilitate de {$g[0]} ani, fără costuri suplimentare." ); }
 		}

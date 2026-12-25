@@ -29,6 +29,10 @@ return array(
 			if ( 'RO' === ( $d['billing_country'] ?? 'RO' ) && ! empty( $d['billing_phone'] ) && ! preg_match( '/^(\+?40|0040|0)[237]\d{8}$/', preg_replace( '/[\s.\-()\/]/', '', $d['billing_phone'] ) ) ) {
 				$e->add( 'billing_phone', 'Numărul de telefon nu este corect. Exemplu: 0722 123 456.', array( 'id' => 'billing_phone' ) );
 			}
+			// Fara prefix, curierul nu poate suna un client din alta tara. Un numar romanesc e bun si asa.
+			if ( 'RO' !== ( $d['billing_country'] ?? 'RO' ) && ! empty( $d['billing_phone'] ) && ! preg_match( '/^((\+|00)[1-9]\d{7,14}|0[237]\d{8})$/', preg_replace( '/[\s.\-()\/]/', '', $d['billing_phone'] ) ) && ! $e->get_error_messages( 'billing_phone_validation' ) ) {
+				$e->add( 'billing_phone', 'Numărul de telefon nu este corect. Scrie-l cu prefixul țării, de exemplu +49 151 23456789.', array( 'id' => 'billing_phone' ) );
+			}
 		}, 10, 2 );
 	},
 );

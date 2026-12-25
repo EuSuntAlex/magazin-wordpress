@@ -3,17 +3,21 @@
  * Cautarea in produse. Fiecare produs are un rand cu cuvintele lui, fara diacritice, plus radacina fiecarui cuvant (scrisa cu ~ in fata),
  * ca „farfurii” sa gaseasca „Farfurie întinsă” si „rosie” sa gaseasca „Roșu ardei”.
  * Randurile se refac singure: la salvare, randul produsului se sterge, iar urmatoarea cautare il scrie din nou.
+ * In celelalte limbi ale magazinului, cuvintele traduse au codul limbii in fata („en.plate”), ca o cautare in romana sa nu dea peste ele.
  */
 defined( 'ABSPATH' ) || exit;
 
-/** Cuvintele unui text: litere mici, fara diacritice; „350ml” devine „350 ml”. */
+/** Cuvintele unui text: litere mici, fara diacritice; „350ml” devine „350 ml”. Chirilicele se scriu cu litere latine. */
 function mro_cuvinte( string $t ): array {
-	$t = strtolower( remove_accents( wp_strip_all_tags( str_replace( '<', ' <', html_entity_decode( $t, ENT_QUOTES, 'UTF-8' ) ) ) ) );
+	static $chi = null; $chi ??= array_combine( preg_split( '//u', 'абвгдежзийклмнопрстуфхцчшщъыьэюяёіїєґ', -1, PREG_SPLIT_NO_EMPTY ), array( 'a', 'b', 'v', 'g', 'd', 'e', 'zh', 'z', 'i', 'i', 'k', 'l', 'm', 'n', 'o', 'p', 'r', 's', 't', 'u', 'f', 'h', 'ts', 'ch', 'sh', 'sht', 'a', 'y', '', 'e', 'yu', 'ya', 'e', 'i', 'i', 'e', 'g' ) );
+	$t = wp_strip_all_tags( str_replace( '<', ' <', html_entity_decode( $t, ENT_QUOTES, 'UTF-8' ) ) ); if ( preg_match( '/\p{Cyrillic}/u', $t ) ) { $t = strtr( mb_strtolower( $t ), $chi ); }
+	$t = strtolower( remove_accents( $t, 'ro_RO' ) ); // aceeasi scriere in orice limba ar fi pagina: in germana, WordPress face din „ü” un „ue”
 	return preg_split( '/[^a-z0-9]+/', preg_replace( '/\b(\d+)([a-z]+)\b/', '$1 $2', $t ), -1, PREG_SPLIT_NO_EMPTY ) ?: array();
 }
 
-/** Radacina unui cuvant fara diacritice: taie pluralul si articolul, apoi aduce la o singura forma sunetele care se schimba (ceașcă–cești, covor–covoare, verde–verzi). */
-function mro_radacina( string $c ): string {
+/** Radacina unui cuvant fara diacritice: taie pluralul si articolul, apoi aduce la o singura forma sunetele care se schimba (ceașcă–cești, covor–covoare, verde–verzi). In engleza, doar pluralul. */
+function mro_radacina( string $c, string $l = 'ro' ): string {
+	if ( 'ro' !== $l ) { return 'en' === $l && strlen( $c ) > 3 && ! preg_match( '/\d/', $c ) ? preg_replace( array( '/ies$/', '/(ch|sh|ss|x|z)es$/', '/([^su])s$/' ), array( 'y', '$1', '$1' ), $c ) : $c; }
 	static $alte = array( 'mese' => 'masa', 'mesele' => 'masa', 'meselor' => 'masa', 'masura' => 'masurat', 'masuri' => 'masurat', 'fete' => 'fata', 'fetele' => 'fata', 'stele' => 'stea', 'sepci' => 'sapca', 'sepcile' => 'sapca', 'oua' => 'ou', 'ouale' => 'ou', 'pijamale' => 'pijama', 'pijamalele' => 'pijama' );
 	static $sufixe = array( 'urilor', 'iilor', 'urile', 'eaua', 'elor', 'ilor', 'ului', 'iile', 'uri', 'ura', 'ure', 'ele', 'ile', 'iei', 'iul', 'ul', 'el', 'il', 'ea', 'ia', 'ie', 'ii', 'iu', 'a', 'e', 'i', 'u' );
 	$c = $alte[ $c ] ?? $c;
@@ -29,9 +33,9 @@ function mro_radacina( string $c ): string {
 }
 
 /** Textul unei coloane din index: cuvintele, apoi radacinile, fiecare intre spatii. */
-function mro_index_text( string $t ): string {
-	$c = array_slice( array_unique( mro_cuvinte( $t ) ), 0, 600 );
-	return $c ? ' ' . implode( ' ', array_unique( array_merge( $c, array_map( fn( $x ) => '~' . mro_radacina( $x ), $c ) ) ) ) . ' ' : '';
+function mro_index_text( string $t, string $l = 'ro' ): string {
+	$c = array_slice( array_unique( mro_cuvinte( $t ) ), 0, 600 ); $s = 'ro' === $l ? '' : "$l.";
+	return $c ? ' ' . implode( ' ', array_unique( array_merge( array_map( fn( $x ) => $s . $x, $c ), array_map( fn( $x ) => "~$s" . mro_radacina( $x, $l ), $c ) ) ) ) . ' ' : '';
 }
 
 /** Codul fara liniute si spatii, ca „vsf alb”, „VSF-ALB” si „vsfalb” sa fie acelasi lucru. */
@@ -66,10 +70,16 @@ function mro_index_scrie( array $ids ): void {
 				$grup[] = get_term( $s )->name ?? '';
 			}
 		}
-		$wpdb->replace( $wpdb->prefix . 'mro_index', array(
-			'produs' => $id, 'nume' => mro_index_text( $p->get_name() ), 'grup' => mro_index_text( implode( ' ', $grup ) ), 'coduri' => $cod ? ' ' . implode( ' ', array_unique( $cod ) ) . ' ' : '',
-			'rest' => mro_index_text( $p->get_short_description() . ' ' . strip_shortcodes( $p->get_description() ) ), 'modificat' => get_post_field( 'post_modified_gmt', $id, 'raw' ),
-		) );
+		$nume = $p->get_name(); $rest = array( $p->get_short_description(), strip_shortcodes( $p->get_description() ) );
+		$rand = array( 'nume' => mro_index_text( $nume ), 'grup' => mro_index_text( implode( ' ', $grup ) ), 'rest' => mro_index_text( implode( ' ', $rest ) ) );
+		// Ce nu e tradus se gaseste, in orice limba, dupa cuvintele romanesti.
+		foreach ( mro_limbi_straine() as $l ) {
+			$x = array( 'nume' => array( $nume, mro_tradu( $nume, $l ) ), 'grup' => array( implode( ' ', $grup ), implode( ' ', mro_tradu_lista( $grup, $l ) ) ), 'rest' => array( implode( ' ', $rest ), implode( ' ', array_map( fn( $h ) => mro_tradu_html( $h, $l ), $rest ) ) ) );
+			foreach ( $x as $k => list( $ro, $trad ) ) {
+				$rand[ $k ] .= $ro === $trad ? '' : mro_index_text( $trad, $l );
+			}
+		}
+		$wpdb->replace( $wpdb->prefix . 'mro_index', array( 'produs' => $id, 'coduri' => $cod ? ' ' . implode( ' ', array_unique( $cod ) ) . ' ' : '', 'modificat' => get_post_field( 'post_modified_gmt', $id, 'raw' ) ) + $rand );
 	}
 }
 
@@ -104,23 +114,23 @@ function mro_index_uita( array $ids ): void {
 	delete_transient( 'mro_index_cuvinte' );
 }
 
-/** Cuvintele din numele produselor, din categorii si din atribute: array( 'vaza' => array( 'vază', 4 ) ). */
+/** Cuvintele din numele produselor, din categorii si din atribute, asa cum le vede clientul in limba lui: array( 'vaza' => array( 'vază', 4 ) ). */
 function mro_index_vocabular(): array {
 	global $wpdb;
-	$v = get_transient( 'mro_index_cuvinte' );
-	if ( is_array( $v ) ) {
-		return $v;
+	$toate = (array) ( get_transient( 'mro_index_cuvinte' ) ?: array() ); $l = mro_limba();
+	if ( isset( $toate[ $l ] ) ) {
+		return $toate[ $l ];
 	}
 	$v = array();
-	foreach ( array_merge( $wpdb->get_col( "SELECT post_title FROM {$wpdb->posts} WHERE post_type = 'product' AND post_status = 'publish'" ), get_terms( array( 'taxonomy' => mro_index_taxonomii(), 'fields' => 'names' ) ) ) as $t ) {
+	foreach ( mro_tradu_lista( array_merge( $wpdb->get_col( "SELECT post_title FROM {$wpdb->posts} WHERE post_type = 'product' AND post_status = 'publish'" ), get_terms( array( 'taxonomy' => mro_index_taxonomii(), 'fields' => 'names' ) ) ) ) as $t ) {
 		foreach ( preg_split( '/[^\p{L}\p{N}]+/u', mb_strtolower( html_entity_decode( $t, ENT_QUOTES, 'UTF-8' ) ), -1, PREG_SPLIT_NO_EMPTY ) ?: array() as $c ) {
-			$n = strtolower( remove_accents( $c ) );
+			$n = implode( '', mro_cuvinte( $c ) );
 			if ( strlen( $n ) > 3 ) {
 				$v[ $n ] = array( $v[ $n ][0] ?? $c, ( $v[ $n ][1] ?? 0 ) + 1 );
 			}
 		}
 	}
-	set_transient( 'mro_index_cuvinte', $v, DAY_IN_SECONDS );
+	set_transient( 'mro_index_cuvinte', array( $l => $v ) + $toate, DAY_IN_SECONDS );
 	return $v;
 }
 
@@ -158,11 +168,13 @@ function mro_cuvant_apropiat( string $c ): string {
  */
 function mro_index_cauta( array $cuv, int $n, bool $toate = true ): array {
 	global $wpdb;
-	$p = array(); $cate = array(); $are = array();
-	foreach ( array_values( $cuv ) as $i => $c ) {
-		$rad = mro_radacina( $c ); $r = "LIKE '% ~$rad %'"; $b = "LIKE '% $c%'"; // $c si $rad au doar litere si cifre
-		$p[] = "CASE WHEN i.nume $r THEN 140 + 5 * ( i.nume LIKE ' $rad%' ) WHEN i.coduri LIKE '% $c %' THEN 130 WHEN i.grup $r THEN 115 WHEN i.rest $r THEN 103 WHEN i.nume $b THEN 40 + 5 * ( i.nume LIKE ' $c%' ) WHEN " . ( strlen( $c ) > 2 ? "i.coduri $b" : '0' ) . " THEN 30 WHEN i.grup $b THEN 15 WHEN i.rest $b THEN 3 ELSE 0 END AS p$i";
-		$are[] = '( ' . implode( ' OR ', array_map( fn( $x ) => "i.$x $r OR i.$x $b", array( 'nume', 'grup', 'rest' ) ) ) . " OR i.coduri $b )";
+	$p = array(); $cate = array(); $are = array(); $l = mro_limba();
+	foreach ( array_values( $cuv ) as $i => $c ) { // $c si radacinile au doar litere si cifre
+		$la = array( array( '', $c, mro_radacina( $c ) ) ); if ( 'ro' !== $l ) { $la[] = array( "$l.", "$l.$c", "$l." . mro_radacina( $c, $l ) ); } // in alta limba, si cuvintele ei, si cele romanesti
+		$sau = fn( $f ) => '( ' . implode( ' OR ', array_map( $f, $la ) ) . ' )'; $r = fn( $x ) => $sau( fn( $y ) => "i.$x LIKE '% ~$y[2] %'" ); $b = fn( $x ) => $sau( fn( $y ) => "i.$x LIKE '% $y[1]%'" );
+		$intai = fn( $n ) => $sau( fn( $y ) => "i.nume LIKE '" . ( $y[0] ? '%  ' : ' ' ) . "$y[$n]%'" ); // numele tradus incepe dupa doua spatii
+		$p[] = "CASE WHEN {$r( 'nume' )} THEN 140 + 5 * {$intai( 2 )} WHEN i.coduri LIKE '% $c %' THEN 130 WHEN {$r( 'grup' )} THEN 115 WHEN {$r( 'rest' )} THEN 103 WHEN {$b( 'nume' )} THEN 40 + 5 * {$intai( 1 )} WHEN " . ( strlen( $c ) > 2 ? "i.coduri LIKE '% $c%'" : '0' ) . " THEN 30 WHEN {$b( 'grup' )} THEN 15 WHEN {$b( 'rest' )} THEN 3 ELSE 0 END AS p$i";
+		$are[] = '( ' . implode( ' OR ', array_map( fn( $x ) => "{$r( $x )} OR {$b( $x )}", array( 'nume', 'grup', 'rest' ) ) ) . " OR i.coduri LIKE '% $c%' )";
 		$cate[] = $toate ? "( p$i > 0 )" : "( p$i NOT IN ( 0, 3, 103 ) )";
 	}
 	$suma = implode( ' + ', array_map( fn( $i ) => "p$i", array_keys( $p ) ) ); $gasite = implode( ' + ', $cate );
@@ -183,8 +195,8 @@ function mro_index_cauta( array $cuv, int $n, bool $toate = true ): array {
 
 /** Toate cuvintele cautate se gasesc intr-un text scurt, de exemplu numele unei categorii. */
 function mro_se_potriveste( array $cuv, string $text ): bool {
-	$x = mro_index_text( $text );
-	return $cuv && ! array_filter( $cuv, fn( $c ) => ! str_contains( $x, ' ~' . mro_radacina( $c ) . ' ' ) && ! str_contains( $x, " $c" ) );
+	$l = mro_limba(); $x = mro_index_text( $text ) . ( 'ro' === $l ? '' : mro_index_text( mro_tradu( $text ), $l ) );
+	return $cuv && ! array_filter( $cuv, fn( $c ) => ! str_contains( $x, ' ~' . mro_radacina( $c ) . ' ' ) && ! str_contains( $x, " $c" ) && ( 'ro' === $l || ! str_contains( $x, " ~$l." . mro_radacina( $c, $l ) . ' ' ) && ! str_contains( $x, " $l.$c" ) ) );
 }
 
 /**
@@ -208,7 +220,7 @@ function mro_cauta( string $t, int $n = 500 ): array {
 	}
 	// Cuvintele de legatura si literele singure nu conteaza.
 	$toate = array_unique( mro_cuvinte( $t ) );
-	$cuv   = array_slice( array_values( array_filter( array_diff( $toate, array( 'de', 'cu', 'la', 'pe', 'si', 'sau', 'un', 'al', 'ale', 'din', 'in', 'pentru', 'cel', 'cea', 'cele' ) ), fn( $c ) => strlen( $c ) > 1 || ctype_digit( $c ) ) ), 0, 6 ) ?: array_slice( $toate, 0, 1 );
+	$cuv   = array_slice( array_values( array_filter( array_diff( $toate, array( 'de', 'cu', 'la', 'pe', 'si', 'sau', 'un', 'al', 'ale', 'din', 'in', 'pentru', 'cel', 'cea', 'cele' ), 'en' === mro_limba() ? array( 'the', 'an', 'of', 'for', 'and', 'or', 'with', 'on', 'to', 'from' ) : array() ), fn( $c ) => strlen( $c ) > 1 || ctype_digit( $c ) ) ), 0, 6 ) ?: array_slice( $toate, 0, 1 );
 	// Pana e gata indexul si la alte alfabete cauta WooCommerce, ca inainte.
 	if ( ! $cuv || ! empty( $r ) ) {
 		$ids = array_slice( array_values( array_filter( array_map( 'absint', WC_Data_Store::load( 'product' )->search_products( wc_clean( $t ), '', false, false, $n ) ), fn( $i ) => $i && 'product' === get_post_type( $i ) ) ), 0, $n );

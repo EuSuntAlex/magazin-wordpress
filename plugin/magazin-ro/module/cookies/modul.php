@@ -6,7 +6,7 @@ return array(
 	'descriere' => 'Banner cu „Accept” și „Refuz” la fel de vizibile, alegere pe categorii, Consent Mode v2. Încarcă GTM doar după acord.',
 	'setari' => array(
 		'gtm'      => array( 'eticheta' => 'Cod Google Tag Manager', 'tip' => 'text', 'implicit' => '', 'ajutor' => 'De forma GTM-XXXXXXX. GA4 și Google Ads se adaugă în GTM. Meta și TikTok, fie acolo, fie prin pluginurile lor, nu în ambele.' ),
-		'text'     => array( 'eticheta' => 'Textul bannerului', 'tip' => 'zona', 'implicit' => 'Folosim cookies necesare pentru coș și comandă. Cu acordul tău, folosim și cookies de statistică și de marketing.' ),
+		'text'     => array( 'public' => 1, 'eticheta' => 'Textul bannerului', 'tip' => 'zona', 'implicit' => 'Folosim cookies necesare pentru coș și comandă. Cu acordul tău, folosim și cookies de statistică și de marketing.' ),
 		'valabil'  => array( 'eticheta' => 'Reîntreabă după (zile)', 'tip' => 'numar', 'implicit' => 180 ),
 		'versiune' => array( 'eticheta' => 'Versiunea politicii', 'tip' => 'numar', 'implicit' => 1, 'ajutor' => 'Mărește numărul ca să ceri din nou acordul tuturor.' ),
 	),

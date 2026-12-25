@@ -29,6 +29,6 @@ if (window.jQuery) jQuery(function ($) {
 		if (deDeschis && b && !ales) b.click();
 		deDeschis = false;
 		// Dupa ce ai ales lockerul, nu mai are rost mesajul „Alege un easybox”.
-		if (ales) $('.woocommerce-NoticeGroup-checkout, .woocommerce-error').filter((_, e) => e.textContent.trim() === 'Alege un easybox de pe hartă.').remove();
+		if (ales) $('.woocommerce-NoticeGroup-checkout, .woocommerce-error').filter((_, e) => e.textContent.trim() === M.t('Alege un easybox de pe hartă.')).remove();
 	});
 });

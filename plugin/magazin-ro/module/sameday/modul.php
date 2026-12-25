@@ -45,8 +45,8 @@ return array(
 	'setari' => array(
 		'pret_acasa'   => array( 'eticheta' => 'Livrare la adresă (lei, cu TVA; 0 = oprită)', 'tip' => 'numar', 'implicit' => 19.99, 'pas' => '0.01', 'ajutor' => 'O zonă poate avea prețurile ei: WooCommerce > Setări > Livrare, la zona respectivă, Sameday.' ),
 		'pret_easybox' => array( 'eticheta' => 'Livrare la easybox (lei, cu TVA; 0 = oprită)', 'tip' => 'numar', 'implicit' => 12.99, 'pas' => '0.01' ),
-		'nume_acasa'   => array( 'eticheta' => 'Numele livrării la adresă', 'tip' => 'text', 'implicit' => 'Curier la adresă' ),
-		'nume_easybox' => array( 'eticheta' => 'Numele livrării la easybox', 'tip' => 'text', 'implicit' => 'Easybox Sameday' ),
+		'nume_acasa'   => array( 'public' => 1, 'eticheta' => 'Numele livrării la adresă', 'tip' => 'text', 'implicit' => 'Curier la adresă' ),
+		'nume_easybox' => array( 'public' => 1, 'eticheta' => 'Numele livrării la easybox', 'tip' => 'text', 'implicit' => 'Easybox Sameday' ),
 		'colet'        => array( 'eticheta' => 'Cel mai mare colet la easybox (cm; 0 = fără verificare)', 'tip' => 'text', 'implicit' => '45 x 42 x 37', 'ajutor' => 'Sertarul mare are 47 × 44,5 × 39 cm; aici am lăsat loc de ambalaj. Se compară cu dimensiunile produselor din coș. Fără dimensiuni completate, easybox apare la cel mult 5 produse diferite.' ),
 		'greutate'     => array( 'eticheta' => 'Greutate maximă la easybox (kg; 0 = fără limită)', 'tip' => 'numar', 'implicit' => 19, 'pas' => '0.1', 'ajutor' => 'Limita Sameday e de 20 kg, cu tot cu ambalaj.' ),
 	),

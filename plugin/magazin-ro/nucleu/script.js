@@ -1,12 +1,14 @@
 /* Ajutor comun pentru scripturile modulelor. */
 (function(M){
+/* Un text in limba paginii. {n1} si {1} tin locul valorilor: M.t('{n1} poze',{n1:3}). Traducerile vin de la functia „Mai multe limbi”. */
+M.t=function(t,x){t=M.texte&&M.texte[t]||t;for(const k in x||{})t=t.replace('{'+k+'}',x[k]);return t};
 M.cere=async function(nume,date,reincerc){
 	const b=date instanceof FormData?date:new URLSearchParams(date||{});b.set('jeton',M.jeton);
 	const r=await fetch(M.ajax.replace('%%',nume),{method:'POST',body:b,credentials:'same-origin'});
-	let j;try{j=await r.json()}catch(e){throw new Error('Nu am putut face legătura cu magazinul. Încearcă din nou.')}
+	let j;try{j=await r.json()}catch(e){throw new Error(M.t('Nu am putut face legătura cu magazinul. Încearcă din nou.'))}
 	if(!j.success){
 		if(j.data&&j.data.cod==='jeton'&&!reincerc){const n=await fetch(M.ajax.replace('%%','jeton'),{credentials:'same-origin'});M.jeton=(await n.json()).data;return M.cere(nume,date,true)}
-		throw new Error((j.data&&j.data.mesaj)||'Ceva nu a mers. Încearcă din nou.')
+		throw new Error((j.data&&j.data.mesaj)||M.t('Ceva nu a mers. Încearcă din nou.'))
 	}
 	return j.data;
 };
@@ -15,7 +17,7 @@ M.gata=function(f){document.readyState==='loading'?document.addEventListener('DO
 M.mesaj=function(el,text,rau){if(!el)return;el.textContent=text;el.dataset.tip=rau?'rau':'bun';el.hidden=!text};
 M.fereastra=function(html,eticheta){
 	const d=document.createElement('dialog');d.className='mro-fereastra';d.setAttribute('aria-label',eticheta||'');
-	d.innerHTML='<button type="button" class="mro-rotund mro-fereastra__inchide" aria-label="Închide"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button><div class="mro-fereastra__corp"></div>';
+	d.innerHTML='<button type="button" class="mro-rotund mro-fereastra__inchide" aria-label="'+M.t('Închide')+'"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button><div class="mro-fereastra__corp"></div>';
 	d.lastElementChild.innerHTML=html;document.body.append(d);
 	d.addEventListener('click',e=>{if(e.target===d||e.target.closest('.mro-fereastra__inchide'))d.close()});
 	d.addEventListener('close',()=>d.remove());d.showModal();return d;
@@ -35,7 +37,7 @@ M.gata(()=>{const a=document.querySelector('.mro-anunt');if(a&&window.ResizeObse
 /* Formular simplu: <form data-mro-trimite="nume_actiune"> cu un <p class="mro-mesaj"> */
 M.pe('submit','form[data-mro-trimite]',async function(e,f){
 	e.preventDefault();const b=f.querySelector('[type=submit]'),m=f.querySelector('.mro-mesaj');b.disabled=true;M.mesaj(m,'');
-	try{const r=await M.cere(f.dataset.mroTrimite,new FormData(f));M.mesaj(m,r.mesaj||'Gata.');f.reset();f.dispatchEvent(new CustomEvent('mro:trimis',{bubbles:true,detail:r}))}
+	try{const r=await M.cere(f.dataset.mroTrimite,new FormData(f));M.mesaj(m,r.mesaj||M.t('Gata.'));f.reset();f.dispatchEvent(new CustomEvent('mro:trimis',{bubbles:true,detail:r}))}
 	catch(x){M.mesaj(m,x.message,true)}b.disabled=false;
 });
 })(window.MRO=window.MRO||{});
@@ -49,5 +51,11 @@ window.MRO&&window.MRO.gata(function(){
 	document.addEventListener('change',e=>{if(!e.target.matches(F+' .qty'))return;clearTimeout(t);t=setTimeout(()=>{const b=document.querySelector('[name=update_cart]');if(b){b.disabled=false;b.click()}},500)});
 	// Formularul vine din nou de pe server: butonul apasat isi pastreaza locul la tastatura.
 	const stire=document.createElement('p');stire.className='mro-ascuns';stire.setAttribute('role','status');document.body.append(stire);
-	jQuery(document.body).on('updated_wc_div',()=>{stare();const s=document.querySelector('.order-total .amount');stire.textContent=s?'Coș actualizat. Total: '+s.textContent:'';if(!ultim)return;const i=document.querySelector(`${F} .qty[name="${ultim[0]}"]`),b=i&&i.parentNode.querySelector(`[data-pas="${ultim[1]}"]`);ultim=null;if(b)(b.disabled?i:b).focus({preventScroll:true})});
+	jQuery(document.body).on('updated_wc_div',()=>{stare();const s=document.querySelector('.order-total .amount');stire.textContent=s?window.MRO.t('Coș actualizat. Total: {1}',{1:s.textContent}):'';if(!ultim)return;const i=document.querySelector(`${F} .qty[name="${ultim[0]}"]`),b=i&&i.parentNode.querySelector(`[data-pas="${ultim[1]}"]`);ultim=null;if(b)(b.disabled?i:b).focus({preventScroll:true})});
 });
+
+// Lista cu limbi si monede din antet se inchide cand apesi in alta parte sau pe Escape.
+(function(){
+	const inchide=(e,tot)=>document.querySelectorAll('.mro-alege[open]').forEach(d=>{if(tot||!d.contains(e.target)){d.open=false;if(tot)d.firstElementChild.focus()}});
+	document.addEventListener('click',e=>inchide(e));document.addEventListener('keydown',e=>{if(e.key==='Escape')inchide(e,true)});
+})();

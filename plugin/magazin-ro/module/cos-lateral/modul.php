@@ -22,7 +22,7 @@ return array(
 			if ( $k && $c->get_cart_item( $k ) && isset( $_REQUEST['cant'] ) ) { // phpcs:ignore
 				$x = $c->get_cart_item( $k ); $q = max( 0, (int) mro_cere( 'cant' ) );
 				$stoc = $x['data']->get_max_purchase_quantity();
-				if ( $stoc > 0 && $q > $stoc ) { $q = $stoc; wc_add_notice( "Mai avem $stoc bucăți.", 'notice' ); }
+				if ( $stoc > 0 && $q > $stoc ) { $q = $stoc; wc_add_notice( 'Mai avem ' . mro_cate( (int) $stoc, 'bucată', 'bucăți' ) . '.', 'notice' ); }
 				if ( apply_filters( 'woocommerce_update_cart_validation', true, $k, $x, $q ) ) { $c->set_quantity( $k, $q ); }
 			}
 			return $arata();

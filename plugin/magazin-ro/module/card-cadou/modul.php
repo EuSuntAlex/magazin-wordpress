@@ -18,7 +18,7 @@ if ( ! function_exists( 'mro_card_parte' ) ) {
 		foreach ( $parte as $id => $x ) {
 			$c = $o->get_item( $id, false ); $k = $c ? new WC_Coupon( $c->get_code() ) : null; if ( ! $k || ! $k->get_id() || $x <= 0 ) { continue; }
 			$s = round( (float) $k->get_meta( '_mro_sold' ) + $x / 100, 2 ); $k->update_meta_data( '_mro_sold', $s ); $k->set_amount( $s ); $k->save(); $c->update_meta_data( '_mro_inapoi', (int) $c->get_meta( '_mro_inapoi' ) + $x ); $c->save();
-			$o->add_order_note( 'Pe cardul cadou ' . strtoupper( $c->get_code() ) . ' s-au întors ' . mro_lei( $x / 100 ) . '.' );
+			$o->add_order_note( 'Pe cardul cadou ' . strtoupper( $c->get_code() ) . ' s-au întors ' . mro_lei( $x / 100, $o->get_currency() ) . '.' );
 		}
 	}
 }
@@ -48,7 +48,7 @@ return array(
 					$cod = 'CADOU-' . strtoupper( implode( '-', str_split( substr( mro_nou_token(), 0, 12 ), 4 ) ) ); $v = (float) $p->get_regular_price( 'edit' );
 					$k = new WC_Coupon(); $k->set_code( $cod ); $k->set_discount_type( 'fixed_cart' ); $k->set_amount( $v ); $k->set_date_expires( strtotime( '+' . max( 1, (int) mro_set( 'card-cadou', 'luni' ) ) . ' months' ) ); $k->set_description( 'Card cadou, comanda ' . $o->get_order_number() ); $k->update_meta_data( '_mro_sold', $v ); $k->save();
 					$coduri[] = $cod;
-					mro_email( $c['email'], 'Ai primit un card cadou de la ' . $c['dela'], 'Ai primit un cadou', '<p>' . esc_html( $c['dela'] ) . ' ți-a trimis un card cadou de ' . wc_price( $v ) . '.</p>' . ( $c['mesaj'] ? '<blockquote>' . nl2br( esc_html( $c['mesaj'] ) ) . '</blockquote>' : '' ) . '<p>Codul tău: <strong style="font-size:20px">' . esc_html( $cod ) . '</strong></p><p>Se scrie la „Cupon”, când comanzi. Ce nu folosești rămâne pe card. Valabil până la ' . esc_html( wp_date( 'j F Y', $k->get_date_expires()->getTimestamp() ) ) . '.</p>' . mro_buton_email( wc_get_page_permalink( 'shop' ), 'Vezi produsele' ) );
+					mro_in_limba( mro_limba_comenzii( $o ), fn() => mro_email( $c['email'], 'Ai primit un card cadou de la ' . $c['dela'], 'Ai primit un cadou', '<p>' . esc_html( $c['dela'] ) . ' ți-a trimis un card cadou de ' . esc_html( mro_lei( $v, $o->get_currency() ) ) . '.</p>' . ( $c['mesaj'] ? '<blockquote>' . nl2br( esc_html( $c['mesaj'] ) ) . '</blockquote>' : '' ) . '<p>Codul tău: <strong style="font-size:20px">' . esc_html( $cod ) . '</strong></p><p>Se scrie la „Cupon”, când comanzi. Ce nu folosești rămâne pe card. Valabil până la ' . esc_html( wp_date( 'j F Y', $k->get_date_expires()->getTimestamp() ) ) . '.</p>' . mro_buton_email( wc_get_page_permalink( 'shop' ), 'Vezi produsele' ) ) );
 				}
 			}
 			if ( $coduri ) { $o->update_meta_data( '_mro_carduri', $coduri ); $o->save(); $o->add_order_note( 'Carduri cadou trimise: ' . implode( ', ', $coduri ) ); }
@@ -61,7 +61,7 @@ return array(
 			foreach ( $o->get_items( 'coupon' ) as $c ) {
 				$k = new WC_Coupon( $c->get_code() ); if ( ! $k->get_id() || '' === $k->get_meta( '_mro_sold' ) ) { continue; }
 				$s = round( (float) $k->get_meta( '_mro_sold' ) + $semn * ( (float) $c->get_discount() + (float) $c->get_discount_tax() - (int) $c->get_meta( '_mro_inapoi' ) / 100 ), 2 ); $f = true;
-				if ( $s < 0 ) { $o->add_order_note( 'Cardul cadou ' . strtoupper( $c->get_code() ) . ' a fost folosit între timp și la altă comandă: din reducerea dată aici lipsesc ' . wp_strip_all_tags( wc_price( -$s ) ) . '.' ); $s = 0; }
+				if ( $s < 0 ) { $o->add_order_note( 'Cardul cadou ' . strtoupper( $c->get_code() ) . ' a fost folosit între timp și la altă comandă: din reducerea dată aici lipsesc ' . mro_lei( -$s, $o->get_currency() ) . '.' ); $s = 0; }
 				$k->update_meta_data( '_mro_sold', $s ); $k->set_amount( $s ); $k->save();
 			}
 			if ( $f ) { $o->update_meta_data( '_mro_sold_scazut', $semn < 0 ? 1 : '' ); $o->save(); }

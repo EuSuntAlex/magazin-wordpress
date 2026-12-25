@@ -14,8 +14,8 @@
 	M.pe('change','#billing_city,#billing_address_1',()=>{if(pus&&pus.postcode&&val('postcode')===pus.postcode&&(val('city')!==pus.city||!val('address_1').toLowerCase().includes((sediu.strada||'').toLowerCase())))pune('postcode','')});
 	M.pe('change','#billing_cui',async function(e,t){
 		const r=t.closest('.form-row');let m=r.querySelector('.mro-mesaj');if(!m){m=document.createElement('p');m.className='mro-mesaj';m.setAttribute('role','status');r.append(m)}
-		if(!t.value.trim()||t.dataset.anaf!=='1')return M.mesaj(m,'');M.mesaj(m,'Caut firma la ANAF…');
-		try{const d=await M.cere('cui',{cui:t.value});M.mesaj(m,d.tva?'Plătitor de TVA':'Neplătitor de TVA');
+		if(!t.value.trim()||t.dataset.anaf!=='1'||(val('country')||'RO')!=='RO')return M.mesaj(m,'');M.mesaj(m,M.t('Caut firma la ANAF…'));
+		try{const d=await M.cere('cui',{cui:t.value});M.mesaj(m,d.tva?M.t('Plătitor de TVA'):M.t('Neplătitor de TVA'));
 			pune('company',d.denumire);if(d.reg_com)pune('reg_com',d.reg_com);
 			goleste();sediu={state:d.judet,city:d.oras,address_1:(d.strada+' '+d.numar).trim(),postcode:d.cod,strada:d.strada};completeaza()}
 		catch(x){M.mesaj(m,x.message,true)}

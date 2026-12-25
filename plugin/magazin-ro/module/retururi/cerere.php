@@ -55,7 +55,7 @@ function mro_retur_stare_html( WC_Order $o ): string {
 		if ( isset( $pasi[ $r['pas'] ] ) ) {
 			$n = array_search( $r['pas'], array_keys( $pasi ), true ); $i = 0; $h .= '<ol class="mro-pasi">';
 			foreach ( $pasi as $k => $t ) { $f = $i <= $n; $acum = $i === $n + 1; $h .= '<li class="' . ( $f ? 'facut' : ( $acum ? 'acum' : 'urmeaza' ) ) . '"' . ( $acum ? ' aria-current="step"' : '' ) . '><strong>' . esc_html( $f ? $t : array( 'acceptat' => 'Îl verificăm', 'primit' => 'Așteptăm produsele', 'platit' => 'Primești banii' )[ $k ] ) . '</strong>' . ( $f ? '<span class="mro-ascuns"> (făcut)</span>' : '' ) . ( 'platit' === $k && ! $f ? '<span>până pe ' . esc_html( mro_retur_zi( mro_retur_pana( $r ) ) ) . '</span>' : '' ) . '</li>'; ++$i; }
-			$h .= '</ol>'; if ( 'platit' === $r['pas'] && ! empty( $r['suma'] ) ) { $h .= '<p>Am trimis ' . esc_html( mro_lei( $r['suma'] / 100 ) . ' ' . mro_retur_unde( $o, $r ) ) . '.</p>'; } elseif ( 'platit' !== $r['pas'] && $o->get_date_paid() && ( $r['iban'] || ! mro_retur_cere_iban( $o ) ) ) { $h .= '<p>Trimitem banii ' . esc_html( mro_retur_unde( $o, $r ) ) . '.</p>'; }
+			$h .= '</ol>'; if ( 'platit' === $r['pas'] && ! empty( $r['suma'] ) ) { $h .= '<p>Am trimis ' . esc_html( mro_lei( $r['suma'] / 100, $o->get_currency() ) . ' ' . mro_retur_unde( $o, $r ) ) . '.</p>'; } elseif ( 'platit' !== $r['pas'] && $o->get_date_paid() && ( $r['iban'] || ! mro_retur_cere_iban( $o ) ) ) { $h .= '<p>Trimitem banii ' . esc_html( mro_retur_unde( $o, $r ) ) . '.</p>'; }
 		} else { $h .= '<p>' . esc_html( 'refuzat' === $r['pas'] ? 'Returul nu a fost acceptat: ' . ( $r['motiv'] ?? '' ) : 'Returul e închis. Nu ai plătit nimic, deci nu era nimic de dat înapoi.' ) . '</p>'; }
 		$h .= '</section>';
 	}
