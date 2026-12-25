@@ -246,12 +246,13 @@ class MRO_CLI {
 		$ac = mro_pagina( 'acasa', 'Acasă', '' ); $bl = mro_pagina( 'jurnal', 'Jurnal', '' ); $this->pune( array( 'show_on_front' => 'page', 'page_on_front' => $ac, 'page_for_posts' => $bl ) );
 	}
 	private function aspect( $a ) {
-		$tema = 'magazin-baza'; if ( get_stylesheet() !== $tema && wp_get_theme( $tema )->exists() ) { switch_theme( $tema ); }
+		$tema = 'magazin-baza'; if ( get_template() !== $tema && wp_get_theme( $tema )->exists() ) { switch_theme( $tema ); } // tema clientului are aceeasi baza, deci ramane pornita
 		if ( ! wp_is_block_theme() ) { return; }
-		$g = array( 'version' => WP_Theme_JSON::LATEST_SCHEMA, 'isGlobalStylesUserThemeJSON' => true ); $f = get_stylesheet_directory() . '/styles/' . sanitize_file_name( $a['stil'] ?? '' ) . '.json';
+		$g = array( 'version' => WP_Theme_JSON::LATEST_SCHEMA, 'isGlobalStylesUserThemeJSON' => true ); $f = get_theme_file_path( 'styles/' . sanitize_file_name( $a['stil'] ?? '' ) . '.json' );
 		if ( ! empty( $a['stil'] ) && is_file( $f ) ) { $v = json_decode( (string) file_get_contents( $f ), true ); $g += array_intersect_key( $v, array( 'settings' => 1, 'styles' => 1 ) ); } elseif ( ! empty( $a['stil'] ) && 'cobalt' !== $a['stil'] ) { WP_CLI::warning( "Nu exista stilul {$a['stil']}" ); }
 		if ( ! empty( $a['culori'] ) ) {
-			$baza = json_decode( (string) file_get_contents( get_stylesheet_directory() . '/theme.json' ), true )['settings']['color']['palette']; $pal = $g['settings']['color']['palette']['theme'] ?? $g['settings']['color']['palette'] ?? $baza;
+			$paleta = fn( $d ) => is_file( "$d/theme.json" ) ? array_column( json_decode( (string) file_get_contents( "$d/theme.json" ), true )['settings']['color']['palette'] ?? array(), null, 'slug' ) : array();
+			$baza = array_values( array_merge( $paleta( get_template_directory() ), $paleta( get_stylesheet_directory() ) ) ); $pal = $g['settings']['color']['palette']['theme'] ?? $g['settings']['color']['palette'] ?? $baza;
 			foreach ( $pal as &$c ) { $c['color'] = $a['culori'][ $c['slug'] ] ?? $c['color']; } unset( $c ); $g['settings']['color']['palette'] = array( 'theme' => $pal );
 		} elseif ( isset( $g['settings']['color']['palette'][0] ) ) { $g['settings']['color']['palette'] = array( 'theme' => $g['settings']['color']['palette'] ); }
 		if ( isset( $g['settings']['typography']['fontFamilies'][0] ) ) { $g['settings']['typography']['fontFamilies'] = array( 'theme' => $g['settings']['typography']['fontFamilies'] ); }

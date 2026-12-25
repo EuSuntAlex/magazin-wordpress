@@ -13,7 +13,7 @@ function mro_sql_optiuni_proba( string $ce = 'option_name' ): string { global $w
 function mro_adrese_ramase(): array {
 	global $wpdb; $r = array(); $nume = array( 'options' => 'Setări', 'users' => 'Conturi', 'usermeta' => 'Conturi', 'posts' => 'Pagini, produse și comenzi', 'postmeta' => 'Pagini, produse și comenzi', 'comments' => 'Recenzii și note de comandă', 'mro_abonati' => 'Abonați la newsletter', 'mro_cosuri' => 'Coșuri abandonate', 'mro_mesaje' => 'Mesaje din contact', 'mro_intrebari' => 'Întrebări despre produse', 'mro_oferte' => 'Cereri de ofertă' );
 	foreach ( $wpdb->get_col( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $wpdb->prefix ) . '%' ) ) as $t ) {
-		$n = substr( $t, strlen( $wpdb->prefix ) ); if ( preg_match( '/^(actionscheduler_|woocommerce_sessions|woocommerce_log|wc_admin_note|wc_customer_lookup|wc_rate_limits)/', $n ) ) { continue; }
+		$n = substr( $t, strlen( $wpdb->prefix ) ); if ( preg_match( '/^(actionscheduler_|woocommerce_sessions|woocommerce_log|wc_admin_note|wc_customer_lookup|wc_rate_limits|mro_jurnal$)/', $n ) ) { continue; }
 		foreach ( $wpdb->get_results( "SHOW COLUMNS FROM `$t`" ) as $c ) {
 			if ( ! preg_match( '/char|text|json/i', $c->Type ) ) { continue; }
 			if ( 'options' === $n && 'option_value' !== $c->Field ) { continue; }

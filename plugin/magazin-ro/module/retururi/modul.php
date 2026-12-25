@@ -57,14 +57,14 @@ return array(
 		add_action( 'woocommerce_process_shop_order_meta', 'mro_retur_din_caseta', 70 );
 		add_action( 'admin_notices', function () {
 			$o = 'woocommerce_page_wc-orders' === ( get_current_screen()->id ?? '' ) && 'edit' === mro_cere( 'action' ) ? wc_get_order( absint( mro_cere( 'id' ) ) ) : null; $r = $o instanceof WC_Order ? mro_retur_deschis( $o ) : null; if ( ! $r ) { return; }
-			echo '<div class="notice notice-warning"><p><strong>' . esc_html( array( 'cerut' => 'Clientul vrea să returneze produse.', 'acceptat' => 'Aștepți produsele returnate.', 'primit' => 'Ai de dat banii înapoi.' )[ $r['pas'] ] ) . '</strong> ' . ( $o->get_date_paid() ? 'Termenul e ' . esc_html( mro_retur_zi( mro_retur_pana( $r ) ) ) . '. ' : '' ) . '<a href="#mro-retur">Vezi returul</a></p></div>';
+			echo '<div class="notice notice-warning"><p><strong>' . esc_html( array( 'cerut' => 'Clientul vrea să returneze produse.', 'acceptat' => 'Aștepți produsele returnate.', 'primit' => mro_retur_ai_voie() ? 'Ai de dat banii înapoi.' : 'Mai sunt de dat banii înapoi.' )[ $r['pas'] ] ) . '</strong> ' . ( $o->get_date_paid() ? 'Termenul e ' . esc_html( mro_retur_zi( mro_retur_pana( $r ) ) ) . '. ' : '' ) . '<a href="#mro-retur">Vezi returul</a></p></div>';
 		} );
 		add_action( 'woocommerce_order_refunded', 'mro_retur_dupa_rambursare', 20, 2 ); add_action( 'woocommerce_order_status_changed', 'mro_retur_dupa_stare', 40, 4 );
 
 		// „De făcut azi” si lista de comenzi.
 		add_filter( 'mro_liste_comenzi', fn( $l ) => $l + array( 'retururi' => array( 'cu un retur deschis', '_mro_retur' ), 'retur-cerut' => array( 'cu un retur de verificat', '_mro_retur', 'cerut' ), 'retur-acceptat' => array( 'cu un retur pe drum', '_mro_retur', 'acceptat' ), 'retur-primit' => array( 'cu un retur ajuns, de dat banii', '_mro_retur', 'primit' ) ) );
 		add_filter( 'mro_de_facut', function ( $l ) {
-			foreach ( array( 'cerut' => array( 'retur de verificat', 'retururi de verificat' ), 'primit' => array( 'retur ajuns, cu banii de dat înapoi', 'retururi ajunse, cu banii de dat înapoi' ), 'acceptat' => array( 'retur pe drum spre tine', 'retururi pe drum spre tine' ) ) as $k => $t ) { $n = mro_numara_comenzi( '_mro_retur', $k ); $l[] = array( $n, $t[0], $t[1], "admin.php?page=wc-orders&mro_lista=retur-$k", $n ? mro_retur_termen( $k ) : '' ); }
+			foreach ( array( 'cerut' => array( 'retur de verificat', 'retururi de verificat' ), 'primit' => mro_retur_ai_voie() ? array( 'retur ajuns, cu banii de dat înapoi', 'retururi ajunse, cu banii de dat înapoi' ) : null, 'acceptat' => array( 'retur pe drum spre tine', 'retururi pe drum spre tine' ) ) as $k => $t ) { if ( ! $t ) { continue; } $n = mro_numara_comenzi( '_mro_retur', $k ); $l[] = array( $n, $t[0], $t[1], "admin.php?page=wc-orders&mro_lista=retur-$k", $n ? mro_retur_termen( $k ) : '' ); }
 			return $l;
 		} );
 		add_filter( 'views_woocommerce_page_wc-orders', function ( $v ) { $n = mro_numara_comenzi( '_mro_retur' ); return $n ? $v + array( 'mro_retururi' => '<a href="' . esc_url( admin_url( 'admin.php?page=wc-orders&mro_lista=retururi' ) ) . '"' . ( 'retururi' === mro_cere( 'mro_lista' ) ? ' class="current" aria-current="page"' : '' ) . '>Retururi <span class="count">(' . (int) $n . ')</span></a>' ) : $v; } );

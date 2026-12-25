@@ -2,10 +2,10 @@
 /** Administrarea vazuta de client: meniu scurt, sigla magazinului la autentificare, prima pagina cu ce are de facut. */
 defined( 'ABSPATH' ) || exit;
 return array(
-	'titlu' => 'Administrare simplificată', 'grup' => 'tehnic', 'descriere' => 'Pentru rolul „Administrator magazin”: meniu scurt, fără reclame și notificări de la pluginuri, și lista „De făcut azi” pe prima pagină. Pagina de autentificare poartă sigla magazinului.',
+	'titlu' => 'Administrare simplificată', 'grup' => 'tehnic', 'descriere' => 'Pentru rolurile „Administrator magazin” și „Angajat”: meniu scurt, fără reclame și notificări de la pluginuri, și lista „De făcut azi” pe prima pagină. Pagina de autentificare poartă sigla magazinului.',
 	'setari' => array( 'suport' => array( 'eticheta' => 'Contact pentru suport', 'tip' => 'text', 'implicit' => '', 'ajutor' => 'Apare în subsolul administrării, de exemplu suport@firma-ta.ro' ) ),
 	'porneste' => function () {
-		$c = fn() => current_user_can( 'manage_woocommerce' ) && ! current_user_can( 'manage_options' );
+		$c = fn() => current_user_can( 'edit_shop_orders' ) && ! current_user_can( 'manage_options' );
 		add_action( 'admin_menu', function () use ( $c ) {
 			if ( ! $c() ) { return; }
 			foreach ( array( 'edit-comments.php', 'tools.php', 'woocommerce-marketing' ) as $m ) { remove_menu_page( $m ); }
@@ -22,7 +22,7 @@ return array(
 		add_action( 'add_meta_boxes', fn() => $c() ? remove_meta_box( 'order_custom', wc_get_page_screen_id( 'shop-order' ), 'normal' ) : null, 99 );
 		add_action( 'wp_dashboard_setup', function () {
 			foreach ( array( 'dashboard_primary', 'dashboard_quick_press', 'dashboard_site_health', 'dashboard_activity' ) as $w ) { remove_meta_box( $w, 'dashboard', 'normal' ); remove_meta_box( $w, 'dashboard', 'side' ); } remove_action( 'welcome_panel', 'wp_welcome_panel' );
-			if ( ! current_user_can( 'manage_woocommerce' ) ) { return; }
+			if ( ! current_user_can( 'edit_shop_orders' ) ) { return; }
 			wp_add_dashboard_widget( 'mro_azi', 'De făcut azi', function () {
 				global $wpdb;
 				// Numar, la singular, la plural, link. Alte functii isi pot adauga randul cu filtrul mro_de_facut.
@@ -33,11 +33,11 @@ return array(
 					array( (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}wc_product_meta_lookup l JOIN {$wpdb->posts} p ON p.ID=l.product_id AND p.post_status='publish' WHERE l.stock_status='outofstock' AND NOT EXISTS (SELECT 1 FROM {$wpdb->posts} v WHERE v.post_parent=p.ID AND v.post_type='product_variation' AND v.post_status='publish')" ), 'produs sau variantă fără stoc', 'produse sau variante fără stoc', 'admin.php?page=wc-admin&path=%2Fanalytics%2Fstock&type=outofstock' ),
 					array( (int) get_comments( array( 'status' => 'hold', 'type' => 'review', 'count' => true ) ), 'recenzie de aprobat', 'recenzii de aprobat', 'edit.php?post_type=product&page=product-reviews&comment_status=moderated' ),
 					mro_activ( 'intrebari' ) ? array( (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}mro_intrebari WHERE raspuns=''" ), 'întrebare fără răspuns', 'întrebări fără răspuns', 'admin.php?page=mro-intrebari' ) : array( 0 ),
-				) ), fn( $x ) => $x[0] > 0 );
-				if ( ! $l ) { echo '<p style="font-size:15px">Nimic de făcut acum.</p>'; return; }
+				) ), fn( $x ) => $x[0] > 0 && mro_link_permis( $x[3] ) ); // un angajat vede doar randurile pe care le poate deschide
+				if ( ! $l ) { echo '<p style="font-size:15px">Nimic de făcut acum.</p>'; do_action( 'mro_azi_jos' ); return; }
 				echo '<ul style="font-size:15px;line-height:2">';
 				foreach ( $l as $x ) { echo '<li><a href="' . esc_url( admin_url( $x[3] ) ) . '">' . preg_replace( '/^\d+/', '<strong>$0</strong>', esc_html( mro_cate( (int) $x[0], $x[1], $x[2] ) ) ) . '</a>' . ( empty( $x[4] ) ? '' : ' <span style="color:#50575e">' . esc_html( $x[4] ) . '</span>' ) . '</li>'; } // phpcs:ignore
-				echo '</ul>';
+				echo '</ul>'; do_action( 'mro_azi_jos' );
 			}, null, null, 'normal', 'high' );
 		} );
 		add_filter( 'admin_footer_text', fn() => mro_set( 'panou-client', 'suport' ) ? 'Suport: ' . esc_html( mro_set( 'panou-client', 'suport' ) ) : '' ); add_filter( 'login_headerurl', fn() => home_url( '/' ) ); add_filter( 'login_headertext', fn() => get_bloginfo( 'name' ) );

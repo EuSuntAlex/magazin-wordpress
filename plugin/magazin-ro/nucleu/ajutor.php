@@ -25,6 +25,14 @@ function mro_firma( string $camp ): string {
 	return $v;
 }
 
+/** Cine e autentificat poate deschide un link din administrare? Un angajat vede doar comenzile, deci in listele lui nu are ce cauta altceva. */
+function mro_link_permis( string $l ): bool {
+	foreach ( array( 'page=wc-orders' => 'edit_shop_orders', 'page=mro-ghid' => 'edit_shop_orders', 'page=product-reviews' => 'moderate_comments', 'post_type=product' => 'edit_products', 'update-core.php' => 'update_plugins' ) as $x => $d ) {
+		if ( str_contains( $l, $x ) ) { return current_user_can( $d ); }
+	}
+	return current_user_can( 'manage_woocommerce' );
+}
+
 /** Produsul paginii curente sau al blocului curent. */
 function mro_produs( $p = null ): ?WC_Product {
 	if ( $p instanceof WC_Product ) {

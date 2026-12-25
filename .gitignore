@@ -2,6 +2,7 @@
 site/
 unelte/vendor/
 gata/
+chei/
 clienti/*
 !clienti/.gitkeep
 .DS_Store

@@ -1,6 +1,6 @@
 # Magazin WordPress, șablon
 
-WordPress + WooCommerce, cu 73 de funcții care se opresc dintr-un comutator. Pentru un client nou schimbi aspectul și scoți ce nu îi trebuie.
+WordPress + WooCommerce, cu 77 de funcții care se opresc dintr-un comutator. Pentru un client nou schimbi aspectul și scoți ce nu îi trebuie.
 
 ## Pornire
 
@@ -15,30 +15,33 @@ Admin: http://localhost:8090/wp-admin, utilizator `admin`, parola `admin` (doar 
 ## Client nou
 
 1. `cp client.exemplu.json clienti/firma.json` și completează-l: firmă, culori, TVA, livrare, plăți, funcții.
-2. `bin/instaleaza.sh clienti/firma.json --de-la-zero` (cu `--demo` dacă vrei produsele de probă). Înlocuiește magazinul local; baza veche se salvează în `.local/copii/`, dar pozele încărcate se șterg.
-3. Lucrezi la aspect și la produse.
+2. `bin/instaleaza.sh clienti/firma.json --de-la-zero` (cu `--demo` dacă vrei produsele de probă). Înlocuiește magazinul local; baza veche se salvează în `.local/copii/`, dar pozele încărcate se șterg. Tot atunci apare folderul `clienti/firma/`, tema lui.
+3. Lucrezi la aspect, în `clienti/firma/`, și la produse. Folderul `clienti/` nu intră în git, deci ține-i o copie separat.
 4. `bin/exporta.sh https://www.client.ro` verifică magazinul, apoi face arhiva și baza de date pentru găzduire, în `gata/`. Se oprește dacă găsește adrese de probă (`.test`), date de exemplu, produse demo, TVA sau plăți greșite, și spune unde. Pentru un magazin de încercare adaugi `--proba`: îl exportă oricum și îl lasă ascuns de Google.
+
+La primul export se face cheia cu care semnezi versiunile viitoare. Pune-i imediat o copie în managerul de parole; de ce contează scrie la „Versiuni noi pentru magazinele lansate”.
 
 Adresa din `magazin.email` ajunge peste tot: site, contul de administrator, comenzi, retrageri, stoc, întrebări, raport. O schimbi în fișier și îl aplici din nou; un destinatar adăugat de client din panou rămâne.
 
-Vrei mai mulți clienți în paralel? Pune înaintea comenzilor `MAGAZIN_SITE=~/cale/client MAGAZIN_LOCAL=~/cale/client-local MAGAZIN_PORT=8091`. Tema și pluginul rămân legate de șablon; pentru un proiect separat, copiază tot folderul.
+Vrei mai mulți clienți în paralel? Pune înaintea comenzilor `MAGAZIN_SITE=~/cale/client MAGAZIN_LOCAL=~/cale/client-local MAGAZIN_PORT=8091`. Pluginul și tema comună rămân ale șablonului, deci ce repari o dată ajunge la toți.
 
 Fișierul de client se poate aplica din nou oricând: `bin/wp.sh magazin aplica clienti/firma.json`. Suprascrie setările din el și zonele de livrare făcute din el, nu și produsele, comenzile, paginile editate sau zonele adăugate de mână în panou. Dacă ai schimbat doar livrarea: `bin/wp.sh magazin livrare clienti/firma.json`. O pagină pe care nu a atins-o nimeni primește textul nou din șablon.
 
-Când urci o versiune nouă a pluginului peste una veche, tabelele și adresele noi se fac singure la prima vizită (de la versiunea 1.1.0). La un catalog mare, căutarea se completează apoi în fundal, în câteva minute.
-
 ## Aspectul
+
+Aspectul unui client stă în tema lui, `clienti/firma/`. Ce nu scrii acolo vine din tema comună, `tema/magazin-baza/`, iar la o versiune nouă tema lui rămâne neatinsă. În `tema/` și `plugin/` schimbi doar ce vrei la toți clienții.
 
 | Vrei să schimbi | Unde |
 |---|---|
-| Culori, colțuri, forma pozelor, logo | `aspect` în fișierul clientului |
+| Culori, colțuri, forma pozelor, logo | `aspect` în fișierul clientului. Logoul poate sta în folderul lui: `"logo": "firma/sigla.svg"` |
 | Tot stilul dintr-o dată | `"stil"`: `cobalt`, `padure`, `editorial`, `nocturn` |
-| Fonturi, mărimi, spații | `tema/magazin-baza/theme.json` |
-| Detalii de CSS | `tema/magazin-baza/style.css` |
-| Lățimea de la care apare meniul întreg | `style.css`, cele două reguli cu `1240px`; la un meniu scurt o poți micșora |
-| Prima pagină | `patterns/acasa.php`, apoi `wp magazin acasa`; sau din Pagini > Acasă |
-| Așezarea în pagina de produs, în catalog | `templates/*.html`, sau Aspect > Editor |
-| Cum arată o funcție | `tema/magazin-baza/magazin-ro/<funcție>/stil.css` înlocuiește stilul ei |
+| Fonturi, mărimi, spații | `clienti/firma/theme.json`, doar ce diferă de cel din `tema/magazin-baza/` |
+| Detalii de CSS | `clienti/firma/style.css` |
+| Prima pagină | `patterns/acasa.php`, copiat din tema comună în `clienti/firma/patterns/`, apoi `bin/wp.sh magazin acasa`; sau din Pagini > Acasă |
+| Așezarea în pagina de produs, în catalog | `templates/*.html`, copiat la fel în `clienti/firma/templates/`; sau Aspect > Editor |
+| Cum arată o funcție | `clienti/firma/magazin-ro/<funcție>/stil.css` înlocuiește stilul ei |
+| Cod PHP doar pentru el | `clienti/firma/functions.php` |
+| Lățimea de la care apare meniul întreg | Doar la toți odată: `tema/magazin-baza/style.css`, cele două reguli cu `1240px` |
 
 Culorile din `theme.json` au nume fixe (`primar`, `accent`, `banda`, `subsol`...). Schimbă valorile, nu numele: funcțiile le folosesc.
 
@@ -140,12 +143,16 @@ Pagina Magazin > Funcții e împărțită pe grupurile de mai jos și are căuta
 
 | Folder | Funcție | Ce face |
 |---|---|---|
+| `actualizari` | Actualizări din panou | Versiunile noi ale pluginului și ale temei apar în Panou control > Actualizări și se instalează de acolo. Setările, comenzile și paginile rămân. Se instalează doar ce e semnat cu cheia ta. Vezi „Versiuni noi pentru magazinele lansate”. |
+| `angajati` | Angajați | Rolul „Angajat”, pentru cine pregătește comenzile: vede comenzile, lista „De făcut azi” și ghidul, dar nu rapoartele, setările sau celelalte conturi. Vezi „Angajații și jurnalul”. |
 | `contact` | Formular de contact | Formular [contact], cu protecție anti-spam. Mesajele ajung pe email și rămân salvate în administrare. |
 | `copii-siguranta` | Copii de siguranță | În fiecare noapte, o copie completă a magazinului, cu pluginul UpdraftPlus. Dacă trec două zile fără o copie bună, apare în „De făcut azi”. |
 | `curatenie` | Pagini mai ușoare | Scoate din pagini scripturile de emoji, versiunea WordPress și linkurile care nu se folosesc. |
 | `doi-pasi` | Autentificare în doi pași | După parolă, administratorii scriu și un cod primit pe email sau luat din aplicația de pe telefon, prin pluginul oficial Two Factor. Pornește singură după ce confirmi emailul de probă. |
 | `erori` | Alertă la erori | Când o pagină se oprește cu eroare, apare în WooCommerce > Stare > Jurnale și primești un email, cel mult unul pe oră pentru aceeași eroare. Când un email nu pleacă, vezi în administrare care și către cine. |
+| `ghid` | Ghid în panou | Magazin > Ghid: cum pregătești o comandă, faci un AWB, dai banii înapoi, adaugi un produs. Pașii se potrivesc cu funcțiile pornite și cu drepturile celui care citește. Angajații îl au direct în meniu. |
 | `imagini-webp` | Imagini WebP | Pozele JPG și PNG încărcate se transformă în WebP la toate mărimile. Originalul rămâne pe server. |
+| `jurnal` | Jurnal | Cine a schimbat un preț, un stoc, o comandă sau o setare, când și din cât în cât: Magazin > Jurnal. Ultimele schimbări ale unui produs apar și pe pagina lui. |
 | `lista-comenzi` | Plata și livrarea în lista de comenzi | În lista de comenzi vezi dacă s-a plătit, AWB-ul, ultima veste despre colet și cererile de retragere. |
 | `lista-pregatire` | Liste pentru depozit | Din comenzile selectate: o listă de cules, cu totalul pe produse, și câte o pagină de pregătire pe comandă, cu adresa, mesajul de cadou și observațiile. |
 | `panou-client` | Administrare simplificată | Pentru rolul „Administrator magazin”: meniu scurt, fără reclame și notificări de la pluginuri, cu lista „De făcut azi” pe prima pagină. Pagina de autentificare poartă sigla magazinului. |
@@ -222,6 +229,17 @@ Legătura cu Sameday e testată doar cu răspunsuri simulate, după documentați
 WooCommerce > Comenzi > Adaugă comandă. Adaugi produsele, scrii adresa, apoi alegi livrarea și plata în caseta „Livrare și plată”. Dacă lipsește easybox-ul sau telefonul clientului, comanda rămâne în așteptare și nu pleacă niciun email. Un preț de transport scris de tine în rândul lui rămâne cel scris.
 
 Regulile care țin de coș nu se aplică aici: reducerea la cantitate, comanda minimă, punctele. Un cupon se pune din butonul „Aplică cuponul”.
+
+### Angajații și jurnalul
+
+Contul se face din Utilizatori > Adaugă utilizator, cu rolul „Angajat”. Omul vede comenzile, returul până la pasul banilor, listele pentru depozit, AWB-urile și ghidul. Din Magazin > Funcții > Angajați îi mai poți da două drepturi:
+
+- **Produse**: prețuri, stoc, descrieri și poze. De șters, șterge doar cine administrează magazinul.
+- **Banii înapoi**: rambursările și pasul „Am trimis banii” din retur.
+
+Cât timp funcția e oprită, angajații nu mai intră în administrare.
+
+Jurnalul ține minte cine a schimbat prețuri, stocuri, produse, cupoane, comenzi, setări, zone de livrare și drepturi. Parolele și cheile apar doar ca „schimbate”, iar la o adresă scrie ce câmp s-a schimbat, nu și ce era în el. Se păstrează 30 de zile. Un asemenea jurnal poate fi socotit monitorizare la locul de muncă, iar [Legea 190/2018, art. 5](https://www.dataprotection.ro/servlet/ViewDocument?id=1520), cere să îi anunți pe angajați dinainte. Dacă se aplică și aici nu am găsit scris negru pe alb, deci întreabă un jurist înainte să mărești termenul.
 
 ### Producătorul, avertismentele și eticheta GARAN
 
@@ -327,6 +345,7 @@ Pe găzduire, în ordinea asta:
 - [ ] Parola de admin din `gata/<site>/parola-admin.txt` (exportul pune singur una nouă, nu „admin”)
 - [ ] Facturile: cheia scrisă în Magazin > Funcții > Facturi, apoi „Probează legătura” din Magazin > Verificare
 - [ ] Plata cu cardul: cheile reale în WooCommerce > Setări > Plăți, modul de test oprit, apoi o comandă mică plătită cu un card adevărat și rambursată
+- [ ] Adresa versiunilor: rândul „Versiunea magazinului” din Magazin > Verificare trebuie să fie în regulă
 - [ ] Google Drive sau Dropbox legat în Setări > UpdraftPlus, o copie făcută și una restaurată de probă
 - [ ] La urmă, Google: `"indexare": true` sau Setări > Citire
 
@@ -354,10 +373,46 @@ Le face UpdraftPlus în fiecare noapte, la ora din fișierul clientului: `"setar
 
 **Pe găzduire**: un WordPress gol cu UpdraftPlus, Setări > UpdraftPlus, legi același Google Drive sau urci fișierele, apoi Restore, cu toate părțile bifate. Drumul ăsta l-am probat până la alegerea părților, nu și ultimul pas; încearcă-l o dată pe un subdomeniu înainte de primul client.
 
+## Versiuni noi pentru magazinele lansate
+
+Repari ceva o dată, în șablon, iar magazinele lansate îl instalează din panoul lor. Magazinul întreabă de două ori pe zi un folder de pe găzduirea ta și primește doar ce e semnat cu cheia ta.
+
+Butonul îl vede doar contul de administrator, deci de obicei îl apeși tu; rolul „Administrator magazin” nu poate instala nimic. Dacă vrei să se instaleze singure, noaptea, apeși „Activează actualizările automate” la Module și la Teme.
+
+**O singură dată:**
+
+1. Faci pe găzduirea ta un folder cu https, de exemplu `https://versiuni.firma-ta.ro/magazin`.
+2. `bin/impacheteaza.sh --adresa=https://versiuni.firma-ta.ro/magazin`. Un magazin exportat după asta știe singur adresa. În unul exportat înainte o scrii în Magazin > Funcții > Actualizări din panou.
+3. Cheia, `chei/versiuni.cheie`, stă doar la tine: copie în managerul de parole, niciodată pe găzduire. Cine o are poate trimite cod în toate magazinele. Dacă o pierzi, versiunea următoare se urcă de mână în fiecare magazin.
+
+**La fiecare versiune:**
+
+1. Ridici numărul în trei locuri: antetul din `plugin/magazin-ro/magazin-ro.php`, `MRO_VERSIUNE` din același fișier și `tema/magazin-baza/style.css`.
+2. Scrii în `NOUTATI.md` ce aduce. Textul apare la client în panou.
+3. `teste/ruleaza.sh`, apoi `bin/impacheteaza.sh`.
+4. Din `gata/versiuni/` urci întâi cele două arhive `.zip`, apoi `versiuni.json`. Din clipa aceea magazinele văd versiunea în „De făcut azi” și în Panou control > Actualizări, cel târziu a doua zi.
+
+Ce se întâmplă în magazinul clientului:
+
+- **Setările, comenzile, paginile și tema lui** rămân neatinse. Tabelele noi se fac singure la prima vizită; la un catalog mare, căutarea se completează apoi în fundal.
+- **O funcție nouă vine oprită**, cu eticheta „Nouă” în Magazin > Funcții. Cele cerute de lege pornesc singure. O setare nouă la o funcție veche trebuie deci să aibă implicit valoarea care nu schimbă nimic.
+- **Un modul pus doar în magazinul lui** rămâne, iar unul șters rămâne șters.
+- **Un fișier al șablonului schimbat direct pe găzduire** oprește actualizarea și panoul spune care e. Muți schimbarea în tema clientului sau urci arhiva de mână, dacă nu mai e nevoie de ea.
+- **O instalare care pică** nu lasă magazinul fără plugin, nici dacă cea dinainte a fost întreruptă la jumătate.
+- **Cu pluginul sau WooCommerce oprit**, actualizarea nu pornește: fără ele nu ar avea cine să păstreze ce e al magazinului. WordPress spune doar „Nu a fost furnizat un URL valid”. Le pornești și încerci din nou.
+
+De la prima plecare, un număr de versiune înseamnă mereu aceleași fișiere: lista lor e în `amprenta.json`, în plugin și în temă. Dacă schimbi ceva fără să ridici versiunea, `exporta.sh` și `impacheteaza.sh` se opresc și spun ce diferă.
+
+Dacă muți folderul, ridici versiunea, rulezi `impacheteaza.sh` cu adresa nouă și urci rezultatul în ambele locuri: magazinele lansate o caută încă la cea veche.
+
+Dacă totuși faci o copie a întregului șablon pentru un client și schimbi pluginul în ea, oprește „Actualizări din panou” în magazinul lui: o versiune nouă i-ar șterge schimbările.
+
+Drumul întreg e încercat pe calculator, cu un magazin vechi care se actualizează din panou. Nu e încercat de pe o găzduire adevărată: la prima versiune, probează pe un subdomeniu.
+
 ## Teste
 
-`teste/ruleaza.sh` face un magazin nou, separat, plasează comenzi reale în el, verifică emailurile, exportă, îl reface dintr-o copie de siguranță și îl compară cu originalul, oprește pe rând fiecare funcție, șterge foldere de funcții și apoi curăță totul. Durează cam cinci minute. Rulează-l după orice modificare în plugin și după actualizări WooCommerce.
+`teste/ruleaza.sh` lucrează pe o copie a șablonului. Face un magazin nou, plasează comenzi reale în el, verifică emailurile, exportă, îl reface dintr-o copie de siguranță și îl compară cu originalul, îl actualizează din panou de la o versiune veche, oprește pe rând fiecare funcție, șterge foldere de funcții și apoi curăță totul. Durează cam zece minute. Rulează-l după orice modificare în plugin și după actualizări WooCommerce.
 
 ## Foldere
 
-`plugin/magazin-ro` funcțiile · `tema/magazin-baza` aspectul · `continut/demo` produse și poze de probă (randate, fără drepturi de autor ale altcuiva) · `clienti/` fișierele clienților · `site/` WordPress-ul local, se poate reface oricând · `.local/` baza de date, parole, emailuri; nu se urcă nicăieri
+`plugin/magazin-ro` funcțiile · `tema/magazin-baza` aspectul · `continut/demo` produse și poze de probă (randate, fără drepturi de autor ale altcuiva) · `clienti/` fișierele și temele clienților · `chei/` cheia cu care semnezi versiunile; nu pleacă nicăieri · `gata/` ce urci pe găzduire · `NOUTATI.md` ce scrie în panou la fiecare versiune · `site/` WordPress-ul local, se poate reface oricând · `.local/` baza de date, parole, emailuri; nu se urcă nicăieri

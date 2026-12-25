@@ -22,7 +22,8 @@ function campuri_formular( string $h, string $xpath, array $x = array() ): array
 	$d = new DOMDocument(); @$d->loadHTML( '<?xml encoding="utf-8"?>' . preg_replace( '#<script\b.*?</script>#is', '', $h ) ); $q = new DOMXPath( $d ); $f = $q->query( $xpath )->item( 0 ); $v = array(); if ( ! $f ) { return array(); }
 	foreach ( $q->query( './/input[@name]|.//select[@name]|.//textarea[@name]', $f ) as $e ) {
 		$n = $e->getAttribute( 'name' ); $t = $e->getAttribute( 'type' ); if ( $e->hasAttribute( 'disabled' ) || in_array( $t, array( 'submit', 'button', 'file' ), true ) || ( in_array( $t, array( 'checkbox', 'radio' ), true ) && ! $e->hasAttribute( 'checked' ) ) ) { continue; }
-		if ( 'select' === $e->nodeName ) { $o = $q->query( './/option[@selected]', $e )->item( 0 ) ?: $q->query( './/option', $e )->item( 0 ); $v[ $n ] = $o ? $o->getAttribute( 'value' ) : ''; } else { $v[ $n ] = 'textarea' === $e->nodeName ? $e->textContent : ( $e->hasAttribute( 'value' ) ? $e->getAttribute( 'value' ) : ( in_array( $t, array( 'checkbox', 'radio' ), true ) ? 'on' : '' ) ); }
+		if ( 'select' === $e->nodeName && $e->hasAttribute( 'multiple' ) ) { $l = array(); foreach ( $q->query( './/option[@selected]', $e ) as $o ) { $l[] = $o->getAttribute( 'value' ); } if ( $l ) { $v[ preg_replace( '/\[\]$/', '', $n ) ] = $l; } continue; } // ca in browser: nimic ales, nimic trimis
+		if ( 'select' === $e->nodeName ) { $o = $q->query( './/option[@selected]', $e )->item( 0 ) ?: $q->query( './/option', $e )->item( 0 ); $v[ $n ] = $o ? ( $o->hasAttribute( 'value' ) ? $o->getAttribute( 'value' ) : trim( $o->textContent ) ) : ''; } else { $v[ $n ] = 'textarea' === $e->nodeName ? $e->textContent : ( $e->hasAttribute( 'value' ) ? $e->getAttribute( 'value' ) : ( in_array( $t, array( 'checkbox', 'radio' ), true ) ? 'on' : '' ) ); }
 	}
 	return array_filter( $x + $v, fn( $y ) => null !== $y );
 }

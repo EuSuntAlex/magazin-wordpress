@@ -13,6 +13,8 @@ function mro_retur_pana( array $r ): int { return ( new DateTimeImmutable( '@' .
 /** „8 ianuarie”, cu anul doar cand nu e cel de acum. */
 function mro_retur_zi( int $t ): string { return wp_date( wp_date( 'Y', $t ) === wp_date( 'Y' ) ? 'j F' : 'j F Y', $t ); }
 
+/** Cine e autentificat are voie sa dea banii inapoi? Un angajat are doar daca i-ai dat dreptul, din functia „Angajați”. */
+function mro_retur_ai_voie(): bool { return ! function_exists( 'mro_angajat_fara_bani' ) || ! mro_activ( 'angajati' ) || ! mro_angajat_fara_bani(); }
 function mro_retur_bani( $lei ): int { return (int) round( (float) $lei * 100 ); }
 /** Functia lucreaza acum: rambursarea si starea pe care le schimba ea nu mai inchid o data returul. */
 function mro_retur_lucreaza( ?bool $da = null ): bool { static $x = false; if ( null !== $da ) { $x = $da; } return $x; }

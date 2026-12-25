@@ -8,11 +8,12 @@ add_action( 'after_setup_theme', function () {
 	add_theme_support( 'wc-product-gallery-slider' );
 	add_theme_support( 'woocommerce', array( 'thumbnail_image_width' => 640, 'single_image_width' => 1100, 'product_grid' => array( 'default_columns' => 4 ) ) );
 	add_theme_support( 'editor-styles' );
-	add_editor_style( 'style.css' );
+	add_editor_style( is_child_theme() ? array( '../magazin-baza/style.css', 'style.css' ) : 'style.css' );
 } );
 
 add_action( 'wp_enqueue_scripts', function () {
-	wp_enqueue_style( 'magazin-baza', get_stylesheet_uri(), array(), (string) filemtime( get_stylesheet_directory() . '/style.css' ) );
+	wp_enqueue_style( 'magazin-baza', get_template_directory_uri() . '/style.css', array(), (string) filemtime( get_template_directory() . '/style.css' ) );
+	if ( is_child_theme() ) { wp_enqueue_style( 'magazin-client', get_stylesheet_uri(), array( 'magazin-baza' ), (string) filemtime( get_stylesheet_directory() . '/style.css' ) ); } // tema clientului
 }, 20 );
 
 // Fonturile se incarca primele, ca textul sa nu sara.

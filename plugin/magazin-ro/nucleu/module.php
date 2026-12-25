@@ -34,7 +34,22 @@ function mro_activ( string $slug ): bool {
 	return (bool) ( $o[ $slug ] ?? $m[ $slug ]['implicit'] );
 }
 
+/**
+ * O functie venita cu o versiune noua ramane oprita pana o porneste cineva: un magazin in care se comanda nu isi schimba singur paginile. Cele cerute de lege
+ * pornesc. Un folder adaugat de mana, fara versiune noua, porneste dupa „implicit”, ca pana acum.
+ */
+function mro_module_noi_opreste(): void {
+	$are = array_keys( mro_module() ); $stiute = get_option( 'mro_module_stiute' ); $noi = is_array( $stiute ) ? array_diff( $are, $stiute ) : $are; if ( ! $noi ) { return; }
+	if ( is_array( $stiute ) && MRO_VERSIUNE !== get_option( 'mro_versiune' ) && ! mro_local() ) {
+		$o = (array) get_option( 'mro_module', array() ); foreach ( $noi as $s ) { if ( 'legal' !== mro_module()[ $s ]['grup'] && ! isset( $o[ $s ] ) ) { $o[ $s ] = 0; } }
+		update_option( 'mro_module', $o ); update_option( 'mro_module_noi', array_values( array_unique( array_merge( (array) get_option( 'mro_module_noi', array() ), $noi ) ) ), false );
+	}
+	update_option( 'mro_module_stiute', array_values( array_unique( array_merge( is_array( $stiute ) ? $stiute : array(), $are ) ) ) );
+	if ( is_array( $stiute ) ) { set_transient( 'mro_reactiveaza', 1, HOUR_IN_SECONDS ); } // un folder pus de mana, fara versiune noua, isi face si el tabelele si paginile
+}
+
 function mro_porneste_modulele(): void {
+	mro_module_noi_opreste();
 	foreach ( mro_module() as $slug => $d ) {
 		if ( is_callable( $d['porneste'] ) && mro_activ( $slug ) ) {
 			( $d['porneste'] )();

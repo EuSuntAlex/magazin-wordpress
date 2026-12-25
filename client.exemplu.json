@@ -21,6 +21,8 @@
     "whatsapp": { "numar": "40700000000" },
     "siguranta-produs": { "producator": "Firma Exemplu SRL", "producator_adresa": "Str. Exemplu nr. 1, Cluj-Napoca, jud. Cluj", "producator_contact": "comenzi@huma.test" },
     "copii-siguranta": { "ora": 3, "pastreaza": 14 },
+    "angajati": { "produse": 0, "bani": 0 },
+    "jurnal": { "zile": 30 },
     "masurare": {}, "seo": { "descriere": "Căni, farfurii, vaze și lămpi de ceramică." }
   },
   "integrari": ["samedaycourier-shipping", "updraftplus", "two-factor"]

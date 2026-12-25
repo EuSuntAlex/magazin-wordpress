@@ -52,6 +52,7 @@ function mro_retur_camp_iban( WC_Order $o, callable $camp ): string { return $ca
 function mro_retur_caseta_bani( WC_Order $o, array $r, callable $camp, callable $but, callable $refuza, callable $nume ): void {
 	$e = 'esc_html'; $s = mro_retur_socoteala( $o, $r['pri'] ); $cu = $s['tot'] || mro_set( 'retururi', 'livrare' ); $cadou = mro_retur_card_cadou( $o, $r['pri'] ); $auto = mro_retur_automat( $o ); $cale = mro_retur_cale( $o ); $fara = mro_retur_suma( $s, false ); $tot = mro_retur_suma( $s, true );
 	foreach ( $r['pri'] as $id => $n ) { echo '<div class="mro-r-rand"><span>' . $nume( $id ) . ' × ' . (int) $n . '</span><span>' . $e( mro_lei( ( $s['produse'][ $id ] ?? 0 ) / 100 ) ) . '</span></div>'; } // phpcs:ignore
+	if ( ! mro_retur_ai_voie() ) { echo '<p class="mro-r-nota">Banii îi dă înapoi cine are dreptul ăsta. Tu ai terminat aici: returul e deja în lista lui „De făcut azi”.</p>'; return; }
 	if ( $tot > $fara ) { echo '<div class="mro-r-rand"><span><label><input type="checkbox" name="mro_retur[livrare]" value="1"' . checked( $cu, true, false ) . '> Dă înapoi și livrarea, cu taxele ei</label></span><span>' . $e( mro_lei( ( $tot - $fara ) / 100 ) ) . '</span></div>'; } // phpcs:ignore
 	echo '<div class="mro-r-rand"><span><label for="mro-r-minus">Scade din sumă, dacă produsul arată folosit</label></span><input type="text" inputmode="decimal" id="mro-r-minus" name="mro_retur[minus]" size="7" placeholder="0"> lei</div><div data-daca-minus hidden>', $camp( 'motiv_minus', 'De ce scazi (clientul vede motivul)', '<input type="text" name="mro_retur[motiv_minus]">' ), '</div>'; // phpcs:ignore
 	echo '<p class="mro-r-total"><strong>De dat înapoi: <span data-suma data-fara="' . (int) $fara . '" data-tot="' . (int) $tot . '">' . $e( mro_lei( ( $cu ? $tot : $fara ) / 100 ) ) . '</span></strong>' . ( $cadou ? ' și ' . $e( mro_lei( $cadou / 100 ) ) . ', care se întorc singuri pe cardul cadou' : '' ) . '</p>'; // phpcs:ignore
@@ -79,7 +80,8 @@ c.addEventListener("click",e=>{const b=e.target.closest("[data-intreaba]"),k=e.t
 function mro_retur_din_caseta( int $id ): void {
 	$x = isset( $_POST['mro_retur'] ) && is_array( $_POST['mro_retur'] ) ? wp_unslash( $_POST['mro_retur'] ) : array(); $fa = sanitize_key( $x['fa'] ?? '' ); $o = $fa ? wc_get_order( $id ) : null; if ( ! $o ) { return; } // phpcs:ignore
 	$r = mro_retur_deschis( $o );
-	if ( 'inregistreaza' === $fa ) { $e = mro_retur_inregistreaza( $o, $x ); }
+	if ( 'primit' === ( $r['pas'] ?? '' ) && 'inregistreaza' !== $fa && ! mro_retur_ai_voie() ) { $e = new WP_Error( 'retur', 'Nu ai dreptul să dai bani înapoi. Îi dă cine administrează magazinul.' ); }
+	elseif ( 'inregistreaza' === $fa ) { $e = mro_retur_inregistreaza( $o, $x ); }
 	elseif ( ! $r || (int) ( $x['nr'] ?? 0 ) !== $r['nr'] || ( $x['pas'] ?? '' ) !== $r['pas'] ) { $e = new WP_Error( 'retur', 'Returul s-a schimbat între timp. Uită-te la starea lui și încearcă din nou.' ); }
 	else {
 		$e = match ( "$fa|{$r['pas']}" ) {

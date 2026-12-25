@@ -7,7 +7,7 @@ defined( 'ABSPATH' ) || exit;
 if ( ! function_exists( 'mro_doi_pasi_pornit' ) ) {
 	function mro_doi_pasi_oprit_de_tine(): bool { return defined( 'MRO_FARA_DOI_PASI' ) && MRO_FARA_DOI_PASI; }
 	function mro_doi_pasi_pornit(): bool { return class_exists( 'Two_Factor_Core' ) && ! mro_doi_pasi_oprit_de_tine() && mro_email_confirmat() && ( ! mro_local() || ( defined( 'MRO_DOI_PASI_LOCAL' ) && MRO_DOI_PASI_LOCAL ) ); }
-	function mro_doi_pasi_vizat( int $id ): bool { return user_can( $id, 'manage_options' ) || ( 'toti' === mro_set( 'doi-pasi', 'cui' ) && user_can( $id, 'manage_woocommerce' ) ); }
+	function mro_doi_pasi_vizat( int $id ): bool { return user_can( $id, 'manage_options' ) || ( 'toti' === mro_set( 'doi-pasi', 'cui' ) && user_can( $id, 'edit_shop_orders' ) ); }
 }
 return array(
 	'titlu' => 'Autentificare în doi pași', 'grup' => 'tehnic', 'descriere' => 'După parolă, administratorii scriu și un cod primit pe email sau luat din aplicația de pe telefon (o aleg în Profil). Folosește pluginul oficial Two Factor. Se pornește singură după ce confirmi emailul de probă din Magazin > Verificare.',
