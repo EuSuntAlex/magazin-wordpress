@@ -1,0 +1,2 @@
+.mro-facturi ul{list-style:none;margin:0;padding:0}
+.mro-facturi li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.25rem 1.5rem;margin:0;padding:.75rem 0;border-top:1px solid var(--mro-linie,#e3e3e3)}

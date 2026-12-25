@@ -33,6 +33,7 @@ function mro_camp_curat( array $c, $v ) {
 		'pagina' => absint( $v ),
 		'alege'  => isset( $c['optiuni'][ $v ] ) ? $v : $c['implicit'],
 		'data'   => preg_match( '/^\d{4}-\d\d-\d\d$/', $v ) ? $v : '',
+		'parola' => mro_ascunde( trim( (string) preg_replace( '/[\x00-\x1F\x7F]/', '', $v ) ) ),
 		default  => sanitize_text_field( $v ),
 	};
 }
@@ -42,13 +43,15 @@ add_action( 'admin_post_mro_salveaza', function () {
 	if ( ! current_user_can( 'manage_woocommerce' ) ) {
 		wp_die( 'Nu ai acces.' );
 	}
-	$activ = array(); $s = get_option( 'mro_setari', array() );
+	$activ = array(); $s = $vechi = get_option( 'mro_setari', array() );
 	foreach ( mro_module() as $slug => $d ) {
 		$activ[ $slug ] = empty( $_POST['activ'][ $slug ] ) && ! mro_blocat( $slug ) ? 0 : 1;
 		foreach ( $d['setari'] as $k => $c ) {
-			if ( isset( $_POST['set'][ $slug ][ $k ] ) ) {
-				$s[ $slug ][ $k ] = mro_camp_curat( $c, $_POST['set'][ $slug ][ $k ] ); // phpcs:ignore
-			}
+			if ( ! isset( $_POST['set'][ $slug ][ $k ] ) ) { continue; }
+			$v = mro_camp_curat( $c, $_POST['set'][ $slug ][ $k ] ); // phpcs:ignore
+			// O parola nu se arata niciodata in panou, deci campul gol inseamna „neschimbata”. Cand se schimba serviciul de care tine, cea veche nu mai e buna la nimic.
+			if ( 'parola' === ( $c['tip'] ?? '' ) && '' === $v ) { $de = $c['tine_de'] ?? ''; if ( $de && ( $vechi[ $slug ][ $de ] ?? '' ) !== ( $s[ $slug ][ $de ] ?? '' ) ) { unset( $s[ $slug ][ $k ] ); } continue; }
+			$s[ $slug ][ $k ] = $v;
 		}
 	}
 	update_option( 'mro_module', $activ );
@@ -76,6 +79,9 @@ function mro_admin_camp( string $slug, string $k, array $c ): void {
 			break;
 		case 'pagina':
 			echo wp_dropdown_pages( array( 'name' => $n, 'id' => $id, 'echo' => 0, 'selected' => (int) $v, 'show_option_none' => 'Niciuna', 'option_none_value' => 0 ) ); // phpcs:ignore
+			break;
+		case 'parola':
+			echo '<input type="password" id="' . esc_attr( $id ) . '" name="' . esc_attr( $n ) . '" value="" autocomplete="new-password" spellcheck="false" placeholder="' . esc_attr( '' === (string) $v ? '' : ( mro_dezvaluie( (string) $v ) ? 'Salvată. Scrie alta doar ca s-o schimbi.' : 'Cea salvată nu se mai poate citi. Scrie-o din nou.' ) ) . '">';
 			break;
 		default:
 			$t = array( 'numar' => 'number', 'url' => 'url', 'email' => 'email', 'data' => 'date' )[ $c['tip'] ?? '' ] ?? 'text';
@@ -136,6 +142,7 @@ function mro_admin_verificare(): void {
 	<?php endforeach; ?>
 	<h2>Email de probă</h2><p>Trimite-ți unul și apasă butonul din el. Așa aflăm că emailurile ajung, iar autentificarea în doi pași se poate porni fără să rămâi pe dinafară.</p>
 	<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>"><input type="hidden" name="action" value="mro_email_proba"><?php wp_nonce_field( 'mro_email_proba' ); ?><label for="mro-ep" class="screen-reader-text">Adresa ta de email</label><input type="email" id="mro-ep" name="catre" class="regular-text" required value="<?php echo esc_attr( wp_get_current_user()->user_email ); ?>"><button class="button button-primary">Trimite emailul de probă</button></form>
+	<?php do_action( 'mro_verificare_jos' ); // alte probe, de la functii ?>
 </div>
 	<?php
 }

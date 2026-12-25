@@ -103,7 +103,12 @@ class MRO_CLI {
 		foreach ( array_diff( array_keys( $j['module'] ?? array() ), array_keys( $o ) ) as $x ) { WP_CLI::warning( "Modul necunoscut in fisier: $x" ); }
 		update_option( 'mro_module', $o );
 		$s = get_option( 'mro_setari', array() ); $noi = $j['setari'] ?? array(); $noi['date-firma'] = ( $j['firma'] ?? array() ) + ( $noi['date-firma'] ?? array() );
-		foreach ( $noi as $m => $l ) { foreach ( $l as $k => $v ) { if ( isset( mro_module()[ $m ]['setari'][ $k ] ) ) { $s[ $m ][ $k ] = $v; } else { WP_CLI::warning( "Setare necunoscuta: $m.$k" ); } } }
+		foreach ( $noi as $m => $l ) { foreach ( $l as $k => $v ) {
+			$c = mro_module()[ $m ]['setari'][ $k ] ?? null; if ( ! $c ) { WP_CLI::warning( "Setare necunoscuta: $m.$k" ); continue; }
+			// Fisierul clientului se trimite si se copiaza: o parola nu are ce cauta in el.
+			if ( 'parola' === ( $c['tip'] ?? '' ) ) { WP_CLI::warning( "$m.$k e o parola si nu se ia din fisier. Sterge-o de acolo si scrie-o in panou, la Magazin > Functii." ); continue; }
+			$s[ $m ][ $k ] = $v;
+		} }
 		update_option( 'mro_setari', $s ); mro_activari();
 	}
 	private function magazin( $j ) {

@@ -15,6 +15,7 @@
     "livrare-estimata": { "ora": 14, "min": 1, "max": 2 },
     "stari-comanda": { "awb_auto": 0 },
     "transfer-termen": { "termen": 5, "memento": 2 },
+    "facturi": { "serviciu": "", "serie": "WEB", "stare": "expediata" },
     "anunt": { "text": "Transport gratuit la comenzi peste 300 lei" },
     "newsletter": { "reducere": 10, "minim": 100 },
     "whatsapp": { "numar": "40700000000" },

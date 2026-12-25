@@ -1,6 +1,6 @@
 # Magazin WordPress, șablon
 
-WordPress + WooCommerce, cu 66 de funcții care se opresc dintr-un comutator. Pentru un client nou schimbi aspectul și scoți ce nu îi trebuie.
+WordPress + WooCommerce, cu 67 de funcții care se opresc dintr-un comutator. Pentru un client nou schimbi aspectul și scoți ce nu îi trebuie.
 
 ## Pornire
 
@@ -78,7 +78,8 @@ Pagina Magazin > Funcții e împărțită pe grupurile de mai jos și are căuta
 | `comanda-minima` | Comandă minimă și cantități | Valoare minimă a comenzii, plus cantitate minimă, maximă și multiplu pe produs (fila Inventar). |
 | `comenzi-false` | Protecție la comenzi false | Oprește comenzile trimise de roboți și prea multe comenzi la rând: 5 pe oră cu același telefon sau email, 15 pe oră de la aceeași adresă de internet. Comanda prin API e închisă; o pornești doar pentru butoanele Apple Pay sau Google Pay. |
 | `cos-lateral` | Coș lateral | Coșul se deschide în lateral când adaugi un produs. Cantitățile se schimbă pe loc. |
-| `firma-checkout` | Facturare pe firmă | Persoană fizică sau firmă la comandă. Verifică CUI-ul și completează datele firmei din ANAF. Dacă clientul se răzgândește și comandă ca persoană fizică, datele firmei nu ajung nici în comandă, nici în cont. Compatibil cu SmartBill. |
+| `firma-checkout` | Facturare pe firmă | Persoană fizică sau firmă la comandă. Verifică CUI-ul și completează datele firmei din ANAF. Dacă clientul se răzgândește și comandă ca persoană fizică, datele firmei nu ajung nici în comandă, nici în cont. |
+| `facturi` | Facturi prin SmartBill sau Oblio | Factura pleacă singură la starea aleasă, iar clientul o primește pe email și în cont. Rambursarea sau comanda anulată face stornoul. Ce nu poate pleca apare în „De făcut azi”, cu motivul. Vezi „Facturile”. |
 | `livrare-estimata` | Livrare estimată | Arată ziua în care ajunge comanda. Sare peste weekend și sărbătorile legale din România, inclusiv Paștele. Nu apare la produsele și variantele epuizate. |
 | `taxa-ramburs` | Taxă de ramburs | Adaugă o taxă când clientul plătește la livrare, cu TVA-ul ei în comandă. Suma se vede lângă metoda de plată. Se poate anula peste o valoare a coșului. |
 | `transfer-termen` | Termen la transferul bancar | Clientul vede până când poate plăti și primește un memento. Dacă banii nu ajung, comanda se anulează și produsele revin în stoc. Implicit: termen de 5 zile lucrătoare, memento după 2. |
@@ -154,10 +155,10 @@ Pagina Magazin > Funcții e împărțită pe grupurile de mai jos și are căuta
 |---|---|---|
 | În așteptare | Transfer bancar, până ajung banii | Memento, apoi anulare la termen. Când banii au ajuns, o treci tu în „În procesare”. |
 | În procesare | Ramburs sau plătită | O pregătești și faci AWB-ul. |
-| Expediată | Curierul a ridicat coletul | Emailul „a plecat”, cu linkul de urmărire. |
+| Expediată | Curierul a ridicat coletul | Emailul „a plecat”, cu linkul de urmărire. Pleacă și factura. |
 | Finalizată | Coletul a ajuns | Emailul „a ajuns”, punctele, cererea de recenzie. |
 | Refuzată | Clientul nu l-a primit | Nu mai contează ca vânzare, iar cuponul se poate folosi din nou. Produsele nu sunt încă în stoc. |
-| Returnată | Coletul e înapoi la tine | Produsele revin în stoc. Dacă era plătită, apare în „De făcut azi” până dai banii înapoi. |
+| Returnată | Coletul e înapoi la tine | Produsele revin în stoc. Dacă era plătită, apare în „De făcut azi” până dai banii înapoi. Factura unui ramburs neîncasat se stornează singură. |
 
 - **Cu Sameday**, de la „Expediată” încolo stările se schimbă singure, cam la o oră după ce se mișcă coletul. Un colet pierdut sau deteriorat apare în „De făcut azi”; starea o hotărăști tu.
 - **Cu alt curier** sau fără contul Sameday, le schimbi tu, din listă sau din comandă. „Expediată” se pune singură când scrii AWB-ul.
@@ -183,8 +184,7 @@ Se trec în `integrari` în fișierul clientului și se instalează singure. Ce 
 |---|---|---|
 | Card, Netopia | `netopia-payments-payment-gateway` | semnătura și cheile contului |
 | Card, Stripe | `woocommerce-gateway-stripe` | cont Stripe |
-| Facturi, SmartBill | `smartbill-facturare-si-gestiune` | email, token API, serie de facturi |
-| Facturi, Oblio | `fgsync-oblio` (făcut de altcineva, nu de Oblio) | email, cheie API |
+| Facturi, SmartBill sau Oblio | nimic: e funcția `facturi`, vezi „Facturile” | emailul contului, cheia API, seria de facturi |
 | Curier Sameday și easybox | `samedaycourier-shipping` (deja în exemplu) | utilizator și parolă API |
 | Curier Cargus | `cargus` | cheie API, utilizator |
 | Copii de siguranță | `updraftplus` (deja în exemplu) | cont Google Drive sau Dropbox |
@@ -205,9 +205,32 @@ Când ai contul clientului:
 
 Prețurile se schimbă din Magazin > Funcții > Sameday, nu din pluginul Sameday: ce scrii acolo se suprascrie. Dacă magazinul livrează doar cu alt curier, scoți `sameday` din `livrare` și pui `"curier": { "nume": "Curier la adresă", "pret": 19.99 }`.
 
+### Facturile
+
+În fișierul clientului alegi programul, seria și starea la care pleacă factura: `"setari": { "facturi": { "serviciu": "smartbill", "serie": "WEB", "stare": "expediata" } }`. Celălalt program e `oblio`; starea poate fi și `processing` (la plasare sau după plată) ori `completed` (la livrare).
+
+Pe găzduire, după mutare:
+
+1. Magazin > Funcții > Facturi: scrii emailul contului și cheia. La salvare vezi pe loc dacă legătura merge. Cheia se păstrează criptată și nu se mai afișează. Nu merge pe alt domeniu, deci o copie a magazinului nu poate face facturi în contul clientului; după o mutare o scrii din nou.
+2. În contul de facturare: o serie doar pentru magazin și trimiterea automată în e-Factura pornită. Trimiterea facturilor pe email de acolo se oprește, altfel clientul le primește de două ori.
+3. Pluginurile SmartBill și Oblio de pe wordpress.org nu se instalează lângă funcția asta. Dacă unul e pornit, magazinul nu mai emite și spune de ce.
+
+Cum lucrează:
+
+- **Rambursare**: stornoul are exact suma dată înapoi și numește factura inițială. O comandă anulată se stornează toată. Ce ai rambursat înainte de factură nu mai apare pe ea.
+- **Datele s-au schimbat după factură** (alt client, alt CUI): din acțiunile comenzii, „Stornează factura și fă alta”.
+- **Factură făcută de mână**: îi scrii numărul în caseta „Factura” din comandă. De atunci magazinul știe de ea și o poate storna.
+- **București**: e-Factura cere sectorul, deci îl cere și pagina de comandă.
+- **Programul nu răspunde**: magazinul mai încearcă singur. Înainte să retrimită, caută factura în cont, ca să nu iasă două; dacă nu e sigur, te întreabă.
+- **e-Factura**: termenul e de 5 zile lucrătoare. La Oblio, o factură respinsă sau rămasă netrimisă apare în „De făcut azi”. SmartBill nu spune asta prin API, deci se urmărește în contul lor.
+
+Pe calculatorul tău nu pleacă nicio factură. Pentru probe cu un cont de test pui în `site/wp-config.php` `define( 'MRO_FACTURI_LOCAL', true );`, cu o serie de probă și cu trimiterea automată în e-Factura **oprită** în cont; altfel facturile de probă ajung la ANAF.
+
+Legătura cu ambele programe e testată doar cu răspunsuri simulate, după documentația lor. La primul client: o comandă pe firmă, una pe persoană fizică, o rambursare totală și una parțială, verificate de contabil.
+
 Pentru EuPlătesc, FGO și FAN Courier nu am găsit plugin oficial pe wordpress.org; se iau de la furnizor.
 
-Coșul și comanda folosesc varianta clasică WooCommerce, nu cea cu blocuri, pentru că pluginul Cargus se leagă doar de ea. Comenzile se scriu și în tabelele vechi, pentru că de acolo le citește SmartBill.
+Coșul și comanda folosesc varianta clasică WooCommerce, nu cea cu blocuri, pentru că pluginul Cargus se leagă doar de ea. Comenzile se scriu și în tabelele vechi, pentru pluginurile care încă le citesc de acolo.
 
 ## Înainte de lansare
 
@@ -216,9 +239,10 @@ Coșul și comanda folosesc varianta clasică WooCommerce, nu cea cu blocuri, pe
 Pe găzduire, în ordinea asta:
 
 - [ ] În `wp-config.php`: `define( 'MRO_SMTP_PAROLA', '…' );` și `define( 'DISABLE_WP_CRON', true );`. Parola de email se pune doar acolo, nu în panou
-- [ ] Cronul, la 5 minute: linia exactă e în Magazin > Verificare. De el depind stările după colet, termenul la transfer, copiile de siguranță, coșurile abandonate, alertele de stoc, cererile de recenzie și feedul
+- [ ] Cronul, la 5 minute: linia exactă e în Magazin > Verificare. De el depind facturile, stările după colet, termenul la transfer, copiile de siguranță, coșurile abandonate, alertele de stoc, cererile de recenzie și feedul
 - [ ] Emailul de probă din Magazin > Verificare: îl trimiți, apeși butonul din el. De atunci administratorii intră cu parolă și cod
 - [ ] Parola de admin din `gata/<site>/parola-admin.txt` (exportul pune singur una nouă, nu „admin”)
+- [ ] Facturile: cheia scrisă în Magazin > Funcții > Facturi, apoi „Probează legătura” din Magazin > Verificare
 - [ ] Google Drive sau Dropbox legat în Setări > UpdraftPlus, o copie făcută și una restaurată de probă
 - [ ] La urmă, Google: `"indexare": true` sau Setări > Citire
 
@@ -232,6 +256,7 @@ Ce nu poate vedea verificarea:
 - [ ] Garanție a producătorului mai lungă de 2 ani, dacă există: anii și marca pe produs, ca să apară eticheta GARAN
 - [ ] Comandă de probă cu fiecare metodă de plată, inclusiv rambursare și factură
 - [ ] Întreabă contabilul cum se facturează cardurile cadou: aici se aplică la comandă ca reducere, nu ca metodă de plată
+- [ ] Tot el confirmă: la ce stare pleacă factura, dacă se trece ca încasată, stornoul parțial din SmartBill (o factură cu cantități negative) și numele cotei, dacă ai produse cu TVA 0%
 
 **Ai rămas pe dinafară, fiindcă nu mai vin emailurile cu codul?** Scrie în `wp-config.php` `define( 'MRO_FARA_DOI_PASI', true );`, intri doar cu parola, repari emailul, apoi ștergi rândul.
 
@@ -239,7 +264,7 @@ Ce nu poate vedea verificarea:
 
 Le face UpdraftPlus în fiecare noapte, la ora din fișierul clientului: `"setari": { "copii-siguranta": { "ora": 3, "pastreaza": 14 } }`. Ce schimbi apoi în pagina lui rămâne; se rescrie doar dacă schimbi ora sau numărul de aici. Fără Google Drive sau Dropbox, copiile stau pe aceeași găzduire cu magazinul. Pe calculatorul tău nu pornesc singure, ca să nu îți umple discul; una la cerere: `bin/wp.sh cron event run updraft_backup`.
 
-**Pe calculatorul tău**, din fișierele descărcate: `bin/restaureaza.sh ~/Downloads/copie-client` reface magazinul întreg, într-un loc gol; cu `--de-la-zero` îl înlocuiește pe cel local. Magazinul refăcut nu trimite emailuri și nu mai e legat la Google Drive-ul clientului. Are însă conturile lui de curier, facturare și plăți: nu face comenzi de probă cu ele.
+**Pe calculatorul tău**, din fișierele descărcate: `bin/restaureaza.sh ~/Downloads/copie-client` reface magazinul întreg, într-un loc gol; cu `--de-la-zero` îl înlocuiește pe cel local. Magazinul refăcut nu trimite emailuri și nu mai e legat la Google Drive-ul clientului. Nici facturi nu face. Are însă conturile lui de curier și de plăți: nu face comenzi de probă cu ele.
 
 **Pe găzduire**: un WordPress gol cu UpdraftPlus, Setări > UpdraftPlus, legi același Google Drive sau urci fișierele, apoi Restore, cu toate părțile bifate. Drumul ăsta l-am probat până la alegerea părților, nu și ultimul pas; încearcă-l o dată pe un subdomeniu înainte de primul client.
 

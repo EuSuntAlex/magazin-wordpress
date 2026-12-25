@@ -197,8 +197,28 @@ function mro_semneaza( string $ce ): string {
 	return substr( hash_hmac( 'sha256', $ce, wp_salt( 'auth' ) ), 0, 24 );
 }
 
+/**
+ * Un secret scris in panou (cheia unui program de facturare). Se tine criptat cu sarurile din wp-config.php si cu domeniul magazinului: o copie a
+ * bazei de date, restaurata in alta parte sau pusa pe un site de probe, nu il poate citi, deci nu poate trimite nimic in numele firmei.
+ */
+function mro_secret_cheie(): string {
+	return hash( 'sha256', wp_salt( 'secure_auth' ) . '|' . preg_replace( '/^www\./', '', strtolower( (string) wp_parse_url( (string) get_option( 'home' ), PHP_URL_HOST ) ) ), true );
+}
+function mro_ascunde( string $t ): string {
+	if ( '' === $t ) { return ''; } $n = random_bytes( SODIUM_CRYPTO_SECRETBOX_NONCEBYTES );
+	return 'c1:' . base64_encode( $n . sodium_crypto_secretbox( $t, $n, mro_secret_cheie() ) ); // phpcs:ignore
+}
+/** Textul initial sau '' daca nu se poate citi: alt domeniu, alte saruri, text stricat. */
+function mro_dezvaluie( string $t ): string {
+	$b = str_starts_with( $t, 'c1:' ) ? (string) base64_decode( substr( $t, 3 ), true ) : ''; $n = SODIUM_CRYPTO_SECRETBOX_NONCEBYTES; // phpcs:ignore
+	return strlen( $b ) > $n + SODIUM_CRYPTO_SECRETBOX_MACBYTES ? (string) sodium_crypto_secretbox_open( substr( $b, $n ), substr( $b, 0, $n ), mro_secret_cheie() ) : '';
+}
+
 // Traduceri din WooCommerce care suna nefiresc. Textul butonului final e cerut de OUG 34/2014, art. 8.
 add_filter( 'gettext_woocommerce', fn( $t, $o ) => array( 'Product' => 'Produs', 'Cart totals' => 'Total coș', 'Billing details' => 'Datele tale', 'Returning customer?' => 'Ai deja cont?', 'Click here to login' => 'Autentifică-te', 'Have a coupon?' => 'Ai un cupon?', 'Click here to enter your code' => 'Scrie codul', 'Place order' => 'Comandă cu obligație de plată', 'Additional information' => 'Alte informații', 'Ship to a different address?' => 'Livrăm la altă adresă?', 'Create an account?' => 'Vreau și cont', 'privacy policy' => 'politica de confidențialitate', 'terms and conditions' => 'termenii și condițiile', 'Change status to on-hold' => 'Schimbă starea în așteptare', 'Change status to processing' => 'Schimbă starea în procesare' )[ $o ] ?? $t, 9, 2 );
+
+// „Refund” e tradus ca butonul din panou („Rambursează”), dar clientul il vede in totalurile comenzii, pentru bani deja primiti inapoi.
+add_filter( 'woocommerce_get_order_item_totals', function ( $r ) { foreach ( $r as $k => $x ) { if ( str_starts_with( (string) $k, 'refund_' ) && 'Rambursează:' === ( $x['label'] ?? '' ) ) { $r[ $k ]['label'] = 'Rambursat:'; } } return $r; } );
 
 // „Plătești la livrare” nu are ce cauta in emailul unei comenzi anulate, rambursate sau deja platite curierului.
 add_action( 'woocommerce_email_before_order_table', function ( $o ) {

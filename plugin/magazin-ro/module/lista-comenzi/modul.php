@@ -7,7 +7,7 @@ if ( ! function_exists( 'mro_col_plata' ) ) {
 		$m = array( 'cod' => 'Ramburs', 'bacs' => 'Transfer' )[ $o->get_payment_method() ] ?? ( $o->get_payment_method_title() ?: 'Fără metodă' ); $d = $o->get_date_paid(); $dat = (float) $o->get_total_refunded();
 		$s = $dat > 0 ? 'dați înapoi ' . wp_strip_all_tags( wc_price( $dat, array( 'currency' => $o->get_currency() ) ) ) : ( $d ? ( 'cod' === $o->get_payment_method() ? 'încasat ' : 'plătit ' ) . wp_date( 'j M', $d->getTimestamp() ) : ( $o->has_status( array( 'pending', 'on-hold', 'failed' ) ) ? 'neplătit' : ( 'cod' === $o->get_payment_method() && $o->has_status( array( 'processing', 'expediata' ) ) ? 'de încasat' : '' ) ) );
 		$t = (string) $o->get_meta( '_mro_plata_pana' ); if ( 'neplătit' === $s && $o->has_status( 'on-hold' ) && $t ) { $s .= ', până ' . wp_date( 'j M', ( new DateTimeImmutable( "$t 12:00", wp_timezone() ) )->getTimestamp() ); }
-		return esc_html( $m ) . ( $s ? '<br><small>' . esc_html( html_entity_decode( $s, ENT_QUOTES, 'UTF-8' ) ) . '</small>' : '' );
+		return esc_html( $m ) . ( $s ? '<br><small>' . esc_html( html_entity_decode( $s, ENT_QUOTES, 'UTF-8' ) ) . '</small>' : '' ) . ( function_exists( 'mro_factura_coloana' ) && mro_activ( 'facturi' ) ? mro_factura_coloana( $o ) : '' );
 	}
 	function mro_col_livrare( WC_Order $o ): string {
 		$h = esc_html( $o->get_shipping_method() ?: 'Fără livrare' ); $a = function_exists( 'mro_awb_link' ) && mro_activ( 'awb' ) ? mro_awb_link( $o ) : '';
@@ -17,7 +17,7 @@ if ( ! function_exists( 'mro_col_plata' ) ) {
 	}
 }
 return array(
-	'titlu' => 'Plata și livrarea în lista de comenzi', 'grup' => 'tehnic', 'descriere' => 'Două coloane noi în lista de comenzi: cum și dacă s-a plătit, respectiv livrarea, cu AWB-ul și ultima veste despre colet. Sub stare apare cererea de retragere. Coloanele se ascund din „Opțiuni ecran”.',
+	'titlu' => 'Plata și livrarea în lista de comenzi', 'grup' => 'tehnic', 'descriere' => 'Două coloane noi în lista de comenzi: cum și dacă s-a plătit, cu factura, respectiv livrarea, cu AWB-ul și ultima veste despre colet. Sub stare apare cererea de retragere. Coloanele se ascund din „Opțiuni ecran”.',
 	'porneste' => function () {
 		$col = function ( $c ) { $r = array(); foreach ( $c as $k => $v ) { $r[ $k ] = $v; if ( 'order_status' === $k ) { $r += array( 'mro_plata' => 'Plată', 'mro_livrare' => 'Livrare' ); } } return $r; };
 		$scrie = function ( $c, $o ) {

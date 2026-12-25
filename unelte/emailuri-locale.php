@@ -5,7 +5,8 @@ if ( 'local' === wp_get_environment_type() ) {
 		$d = defined( 'MAGAZIN_EMAILURI' ) ? MAGAZIN_EMAILURI : WP_CONTENT_DIR . '/emailuri';
 		if ( ! is_dir( $d ) ) { mkdir( $d, 0700, true ); }
 		$catre = implode( ', ', (array) $a['to'] );
-		file_put_contents( $d . '/' . gmdate( 'Ymd-His' ) . '-' . substr( md5( uniqid( '', true ) ), 0, 5 ) . '-' . sanitize_file_name( $a['subject'] ) . '.html', "<!-- catre: $catre | subiect: {$a['subject']} -->\n" . $a['message'] );
+		// Cu microsecunde in nume: fisierele se aseaza in ordinea trimiterii, chiar daca doua pleaca in aceeasi secunda.
+		file_put_contents( $d . '/' . ( new DateTimeImmutable( 'now', new DateTimeZone( 'UTC' ) ) )->format( 'Ymd-His-u' ) . '-' . substr( md5( uniqid( '', true ) ), 0, 3 ) . '-' . sanitize_file_name( $a['subject'] ) . '.html', "<!-- catre: $catre | subiect: {$a['subject']} -->\n" . $a['message'] );
 		return true;
 	}, 10, 2 );
 }
