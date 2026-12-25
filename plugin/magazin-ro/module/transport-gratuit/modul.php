@@ -33,7 +33,10 @@ return array(
 		$b = function () { echo mro_bara_transport(); }; // phpcs:ignore
 		add_action( 'woocommerce_before_cart_totals', $b );
 		add_action( 'mro_cos_lateral_sus', $b );
-		add_action( 'woocommerce_review_order_before_payment', $b );
+		// La comanda, pragul e al zonei in care se livreaza: se schimba odata cu judetul, ca preturile.
+		$c = fn() => '<div id="mro-transport-comanda">' . mro_bara_transport() . '</div>';
+		add_action( 'woocommerce_review_order_before_payment', function () use ( $c ) { echo $c(); } ); // phpcs:ignore
+		add_filter( 'woocommerce_update_order_review_fragments', fn( $f ) => $f + array( '#mro-transport-comanda' => $c() ) );
 		// Cand transportul e gratuit, nu mai arata si varianta platita de acelasi fel.
 		add_filter( 'woocommerce_package_rates', function ( $r ) {
 			$g = array_filter( $r, fn( $x ) => 'free_shipping' === $x->get_method_id() );

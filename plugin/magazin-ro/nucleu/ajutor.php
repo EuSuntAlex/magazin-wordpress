@@ -132,6 +132,9 @@ function mro_icon( string $n ): string {
 		'whatsapp' => '<path d="M4 20l1.300-4.200A8 8 0 1 1 8.500 19z"/><path d="M9 8.500c-.500 2.500 3 6.500 6 6.500l.800-1.800-2.200-1.100-.900.900c-1-.400-1.900-1.300-2.300-2.300l.900-.900L10.300 7.800z"/>',
 		'stea'     => '<path d="M12 3.500l2.600 5.400 5.900.800-4.300 4.100 1 5.900L12 16.900 6.800 19.700l1-5.900L3.500 9.700l5.900-.800z"/>',
 		'ceas'     => '<circle cx="12" cy="12" r="8.500"/><path d="M12 7v5l3.500 2"/>',
+		'retur'    => '<path d="M8.500 5L4 9.500l4.500 4.500"/><path d="M4 9.500h10.500a5 5 0 0 1 0 10H9"/>',
+		'card'     => '<rect x="2.500" y="5" width="19" height="14" rx="1.500"/><path d="M2.500 9.500h19M6 15h4"/>',
+		'loc'      => '<path d="M12 21s-7-6.300-7-11.500a7 7 0 0 1 14 0C19 14.700 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/>',
 	);
 	return '<svg class="mro-ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' . ( $p[ $n ] ?? '' ) . '</svg>';
 }
@@ -169,14 +172,44 @@ function mro_sarbatori( int $an ): array {
 	return apply_filters( 'mro_sarbatori', $z, $an );
 }
 
-function mro_adauga_zile_lucratoare( DateTimeImmutable $d, int $n ): DateTimeImmutable {
-	while ( $n > 0 ) {
+/** Zi lucratoare pentru curier si banca: nici weekend, nici sarbatoare legala. */
+function mro_zi_lucratoare( DateTimeImmutable $d ): bool {
+	return (int) $d->format( 'N' ) < 6 && ! in_array( $d->format( 'Y-m-d' ), mro_sarbatori( (int) $d->format( 'Y' ) ), true );
+}
+/** Zi in care magazinul pregateste comenzi: functia „Vacanță” scoate zilele ei cu filtrul mro_lucram. Curierul si banca nu tin cont de vacanta ta. */
+function mro_lucram( DateTimeImmutable $d ): bool {
+	return mro_zi_lucratoare( $d ) && apply_filters( 'mro_lucram', true, $d );
+}
+/** $noi = true numara doar zilele in care lucreaza si magazinul. */
+function mro_adauga_zile_lucratoare( DateTimeImmutable $d, int $n, bool $noi = false ): DateTimeImmutable {
+	for ( $i = 0; $n > 0 && $i < 1500; $i++ ) { // o vacanta scrisa gresit, pana in 2099, nu blocheaza pagina
 		$d = $d->modify( '+1 day' );
-		if ( (int) $d->format( 'N' ) < 6 && ! in_array( $d->format( 'Y-m-d' ), mro_sarbatori( (int) $d->format( 'Y' ) ), true ) ) {
+		if ( $noi ? mro_lucram( $d ) : mro_zi_lucratoare( $d ) ) {
 			--$n;
 		}
 	}
 	return $d;
+}
+/** Magazinul nu primeste comenzi acum (functia „Vacanță”). In panou se poate scrie oricand o comanda. */
+function mro_comenzi_oprite(): bool {
+	return ! is_admin() && apply_filters( 'mro_comenzi_oprite', false );
+}
+
+/** Sectorul din Bucuresti, „1”–„6”: din localitate, din adresa sau din codul postal (01…06). „S3” se intelege doar la localitate; in adresa poate fi un bloc. */
+function mro_sector( string $oras, string $cod = '', string $adresa = '' ): string {
+	$s = '/\bsect(?:or(?:ul)?)?\.?\s*([1-6])\b/iu';
+	return preg_match( $s, $oras, $m ) || preg_match( '/(?:^|\s)S\.?\s?([1-6])$/i', trim( $oras ), $m ) || preg_match( $s, $adresa, $m ) || preg_match( '/^0([1-6])\d{4}$/', trim( $cod ), $m ) ? $m[1] : '';
+}
+
+/** Livrarea aleasa acum in cos, ca id de metoda: „local_pickup:4”. */
+function mro_livrare_aleasa(): string {
+	$m = WC()->session ? (array) WC()->session->get( 'chosen_shipping_methods', array() ) : array();
+	return (string) reset( $m );
+}
+/** Comanda pe care clientul vine s-o ia, nu i-o aduce un curier. */
+function mro_e_ridicare( WC_Order $o ): bool {
+	$l = $o->get_shipping_methods();
+	return $l && ! array_filter( $l, fn( $x ) => 'local_pickup' !== $x->get_method_id() );
 }
 
 /** Curata si verifica un CUI romanesc (cifra de control). Intoarce cifrele sau '' daca e gresit. */

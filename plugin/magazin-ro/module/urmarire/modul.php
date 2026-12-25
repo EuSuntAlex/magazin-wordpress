@@ -24,14 +24,15 @@ if ( ! function_exists( 'mro_urmarire_url' ) ) {
 	function mro_pasi_comanda( WC_Order $o ): array {
 		$s = $o->get_status(); $z = fn( $d ) => $d ? wp_date( 'j F', $d instanceof WC_DateTime ? $d->getTimestamp() : (int) $d ) : ''; $plata = in_array( $s, array( 'pending', 'on-hold' ), true );
 		if ( ! $plata && ! in_array( $s, array( 'processing', 'expediata', 'completed' ), true ) ) { return array(); }
-		$curier = (bool) array_filter( $o->get_shipping_methods(), fn( $x ) => 'local_pickup' !== $x->get_method_id() ); $n = $plata ? 1 : ( 'processing' === $s ? 2 : ( 'expediata' === $s ? 3 : 9 ) );
+		$ridica = mro_e_ridicare( $o ); $curier = ! $ridica && $o->get_shipping_methods(); $gata = $ridica && $o->get_meta( '_mro_de_ridicat' ); $n = $plata ? 1 : ( 'processing' === $s && ! $gata ? 2 : ( 'completed' === $s ? 9 : 3 ) );
 		$pana = function_exists( 'mro_plata_pana' ) && mro_activ( 'transfer-termen' ) ? mro_plata_pana( $o ) : ''; $est = (string) $o->get_meta( '_mro_livrare_estimata' );
 		$colet = function_exists( 'mro_colet_text' ) ? mro_colet_text( $o ) : '';
 		$l = array( array( 'Am primit comanda', $z( $o->get_date_created() ) ) );
 		$l[] = $plata ? array( 'Așteptăm plata', $pana ? "până $pana" : '' ) : ( 'cod' === $o->get_payment_method() || ! (float) $o->get_total() ? null : array( 'Am primit plata', $z( $o->get_date_paid() ) ) );
 		$l[] = array( 'Pregătim comanda', '' );
 		if ( $curier ) { $l[] = array( 'E la curier', 3 === $n ? $colet : $z( $o->get_meta( '_mro_plecata' ) ) ); }
-		$l[] = array( $curier ? 'A ajuns la tine' : 'Finalizată', $n > 3 ? $z( $o->get_date_completed() ) : ( $curier && $est && ! $plata ? "estimat $est" : '' ) );
+		if ( $ridica ) { $l[] = array( 'Te așteaptă la noi', $n < 3 && $est && ! $plata ? "de $est" : '' ); }
+		$l[] = array( $curier ? 'A ajuns la tine' : ( $ridica ? 'Ai ridicat-o' : 'Finalizată' ), $n > 3 ? $z( $o->get_date_completed() ) : ( $curier && $est && ! $plata ? "estimat $est" : '' ) );
 		$r = array(); foreach ( $l as $i => $x ) { if ( $x ) { $r[] = array( $x[0], $i < $n || $n > 3 ? 'facut' : ( $i === $n ? 'acum' : 'urmeaza' ), $x[1] ); } }
 		return $r;
 	}

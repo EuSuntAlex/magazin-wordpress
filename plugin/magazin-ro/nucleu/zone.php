@@ -26,6 +26,13 @@ function mro_zona( string $nume, ?WC_Product $p = null ): string {
 	return trim( ob_get_clean() );
 }
 
+/** Bara de deasupra antetului, folosita de „Bară de anunț” si de „Vacanță”. Cine o ascunde nu mai vede acelasi text. */
+function mro_bara( string $text, string $link = '' ): string {
+	$k = substr( md5( $text ), 0, 8 );
+	return '<div class="mro-anunt" data-cheie="' . esc_attr( $k ) . '"><p>' . ( $link ? '<a href="' . esc_url( $link ) . '">' . esc_html( $text ) . '</a>' : esc_html( $text ) ) . '</p><button type="button" aria-label="Ascunde anunțul">' . mro_icon( 'x' ) . '</button></div>'
+		. '<script>try{if(localStorage.getItem("mro_anunt")===\'"' . esc_js( $k ) . '"\')document.currentScript.previousElementSibling.hidden=true}catch(e){}</script>';
+}
+
 add_action( 'init', function () {
 	register_block_type( 'magazin-ro/zona', array(
 		'api_version'     => 3,

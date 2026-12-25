@@ -7,7 +7,7 @@
   },
   "aspect": { "stil": "cobalt", "culori": {}, "raza": "0px", "raza_buton": "0px", "poza": "5/6", "logo": "", "iconita": "" },
   "tva": { "platitor": true, "cota": 21, "cota_redusa": 11 },
-  "livrare": { "sameday": { "acasa": 19.99, "easybox": 12.99 }, "gratuit_de_la": 300, "ridicare": "", "tari": ["RO"] },
+  "livrare": { "sameday": { "acasa": 19.99, "easybox": 12.99 }, "gratuit_de_la": 300, "ridicare": "", "tari": ["RO"], "zone": [] },
   "plati": ["ramburs", "transfer"],
   "module": { "cerere-oferta": 0, "pret-euro": 0 },
   "setari": {

@@ -7,6 +7,20 @@ defined( 'ABSPATH' ) || exit;
 if ( ! function_exists( 'mro_retragere_url' ) ) {
 	/** Cu o comanda, functia „Retururi” pune in loc linkul care deschide cererea completata din ea. */
 	function mro_retragere_url( ?WC_Order $o = null ): string { $u = wc_get_endpoint_url( get_option( 'woocommerce_myaccount_order_withdrawal_endpoint', 'retragere' ), '', wc_get_page_permalink( 'myaccount' ) ); return $o ? (string) apply_filters( 'mro_retragere_comanda', $u, $o ) : $u; }
+	/** Produsele care nu se pot returna, art. 16 din ordonanta: [ce scrie in panou, ce vede clientul]. Restul se pot returna. */
+	function mro_fara_retur_feluri(): array {
+		return array(
+			'comanda'   => array( 'Nu: e făcut la comandă sau personalizat', 'Nu se poate returna: îl facem la comandă, pentru tine' ),
+			'igiena'    => array( 'Doar sigilat, din motive de igienă', 'Se poate returna doar cu sigiliul întreg, din motive de igienă' ),
+			'perisabil' => array( 'Nu: se strică repede', 'Nu se poate returna: se strică repede' ),
+		);
+	}
+	function mro_fara_retur( ?WC_Product $p ): string { $p = $p && $p->is_type( 'variation' ) ? wc_get_product( $p->get_parent_id() ) : $p; return $p ? ( mro_fara_retur_feluri()[ (string) $p->get_meta( '_mro_fara_retur' ) ][1] ?? '' ) : ''; }
+	/** Randul de pe pagina produsului. */
+	function mro_retur_produs( WC_Product $p ): string {
+		$x = mro_fara_retur( $p ); $u = mro_pagina_url( 'retur-si-rambursare' ); $z = '<strong>Retur</strong> în ' . mro_cate( (int) mro_set( 'retragere', 'zile' ), 'zi', 'zile' ) . ' de la primire';
+		return ( $x ? esc_html( $x ) : $z ) . ( $u ? '. <a href="' . esc_url( $u ) . '">' . ( $x ? 'Detalii' : 'Cum returnezi' ) . '</a>' : '' );
+	}
 }
 return array(
 	'titlu' => 'Buton de retragere din contract', 'grup' => 'legal',
@@ -17,6 +31,8 @@ return array(
 	),
 	'porneste' => function () {
 		add_filter( 'pre_option_woocommerce_feature_order_withdrawal_enabled', fn() => 'yes' );
+		add_action( 'woocommerce_product_options_general_product_data', fn() => woocommerce_wp_select( array( 'id' => '_mro_fara_retur', 'label' => 'Se poate returna?', 'options' => array( '' => 'Da, în ' . mro_cate( (int) mro_set( 'retragere', 'zile' ), 'zi', 'zile' ) ) + array_map( fn( $x ) => $x[0], mro_fara_retur_feluri() ), 'desc_tip' => true, 'description' => 'Legea nu dă drept de retur la produsele făcute la comandă, la cele perisabile și la cele sigilate din motive de igienă, după desfacere. Clientul o vede pe pagina produsului și în emailul comenzii.' ) ) );
+		add_action( 'woocommerce_admin_process_product_object', fn( $p ) => isset( $_POST['_mro_fara_retur'] ) ? $p->update_meta_data( '_mro_fara_retur', isset( mro_fara_retur_feluri()[ mro_cere( '_mro_fara_retur' ) ] ) ? mro_cere( '_mro_fara_retur' ) : '' ) : null ); // phpcs:ignore
 		add_filter( 'default_option_woocommerce_myaccount_order_withdrawal_endpoint', fn() => 'retragere' );
 		// Traducerea oficiala vorbeste despre „elemente”; legea cere si textul exact de pe butonul final.
 		$texte = array(

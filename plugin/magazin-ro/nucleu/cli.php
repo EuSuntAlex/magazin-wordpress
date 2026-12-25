@@ -1,6 +1,6 @@
 <?php
 /**
- * Comenzi: wp magazin aplica client.json | wp magazin module | wp magazin porneste <modul> | wp magazin opreste <modul> | wp magazin demo <folder> | wp magazin demo_sterge | wp magazin meniu_din_categorii | wp magazin acasa | wp magazin verifica [--email=adresa] | wp magazin integrari client.json
+ * Comenzi: wp magazin aplica client.json | wp magazin livrare client.json | wp magazin module | wp magazin porneste <modul> | wp magazin opreste <modul> | wp magazin demo <folder> | wp magazin demo_sterge | wp magazin meniu_din_categorii | wp magazin acasa | wp magazin verifica [--email=adresa] | wp magazin integrari client.json
  */
 defined( 'ABSPATH' ) || exit;
 
@@ -41,6 +41,16 @@ class MRO_CLI {
 		if ( ! get_posts( array( 'post_type' => 'wp_navigation', 'numberposts' => 1 ) ) ) { $this->meniu( array() ); }
 		$this->prima_pagina();
 		mro_activari(); wc_delete_product_transients(); WP_CLI::success( 'Am aplicat ' . basename( $a[0] ) );
+	}
+	/**
+	 * Aplica din fisierul clientului doar livrarea si platile: zonele, preturile, pragurile, ridicarea. Restul magazinului ramane cum e.
+	 *
+	 * ## OPTIONS
+	 * <fisier>
+	 */
+	public function livrare( $a ) {
+		$this->ca_admin(); $j = json_decode( (string) file_get_contents( $a[0] ), true ); if ( ! is_array( $j ) ) { WP_CLI::error( 'Fisierul nu este JSON corect: ' . json_last_error_msg() ); }
+		$this->livrarea( $j ); $this->platile( $j ); mro_activari(); WP_CLI::success( 'Am aplicat livrarea din ' . basename( $a[0] ) );
 	}
 	/** Pluginurile cerute de fisierul clientului, unul pe rand: integrarile si, daca se plateste cu cardul, cel al procesatorului. Le instaleaza bin/instaleaza.sh. */
 	public function integrari( $a ) {
@@ -131,10 +141,10 @@ class MRO_CLI {
 		update_option( 'mro_setari', $s ); mro_activari();
 	}
 	private function magazin( $j ) {
-		$f = $j['firma'] ?? array(); $t = $j['tva'] ?? array(); $l = $j['livrare'] ?? array(); $p = $j['plati'] ?? array();
+		$f = $j['firma'] ?? array(); $t = $j['tva'] ?? array();
 		$this->pune( array(
 			'woocommerce_store_address' => $f['sediu'] ?? '', 'woocommerce_default_country' => 'RO:' . ( $j['magazin']['judet'] ?? 'B' ), 'woocommerce_currency' => 'RON', 'woocommerce_currency_pos' => 'right_space', 'woocommerce_price_thousand_sep' => '.', 'woocommerce_price_decimal_sep' => ',', 'woocommerce_price_num_decimals' => 2,
-			'woocommerce_weight_unit' => 'kg', 'woocommerce_dimension_unit' => 'cm', 'woocommerce_allowed_countries' => 'specific', 'woocommerce_specific_allowed_countries' => $l['tari'] ?? array( 'RO' ), 'woocommerce_ship_to_countries' => '', 'woocommerce_default_customer_address' => 'base',
+			'woocommerce_weight_unit' => 'kg', 'woocommerce_dimension_unit' => 'cm', 'woocommerce_allowed_countries' => 'specific', 'woocommerce_ship_to_countries' => '', 'woocommerce_default_customer_address' => 'base',
 			'woocommerce_enable_guest_checkout' => 'yes', 'woocommerce_enable_signup_and_login_from_checkout' => 'yes', 'woocommerce_enable_myaccount_registration' => 'yes', 'woocommerce_registration_generate_password' => 'no', 'woocommerce_registration_generate_username' => 'yes', 'woocommerce_enable_checkout_login_reminder' => 'yes',
 			'woocommerce_enable_coupons' => 'yes', 'woocommerce_manage_stock' => 'yes', 'woocommerce_hold_stock_minutes' => 120, 'woocommerce_notify_low_stock_amount' => 3, 'woocommerce_enable_reviews' => 'yes', 'woocommerce_enable_review_rating' => 'yes', 'woocommerce_review_rating_required' => 'yes',
 			'woocommerce_cart_redirect_after_add' => 'no', 'woocommerce_enable_ajax_add_to_cart' => 'yes', 'woocommerce_checkout_phone_field' => 'required', 'woocommerce_checkout_company_field' => 'optional', 'woocommerce_checkout_address_2_field' => 'hidden',
@@ -149,27 +159,74 @@ class MRO_CLI {
 			global $wpdb; $clase = array( '' => (float) ( $t['cota'] ?? 21 ) ); if ( ! empty( $t['cota_redusa'] ) ) { if ( ! in_array( 'Cotă redusă', WC_Tax::get_tax_classes(), true ) ) { WC_Tax::create_tax_class( 'Cotă redusă', 'cota-redusa' ); } $clase['cota-redusa'] = (float) $t['cota_redusa']; }
 			foreach ( $clase as $c => $v ) { foreach ( WC_Tax::get_rates_for_tax_class( $c ) as $r ) { if ( 'RO' === $r->tax_rate_country ) { WC_Tax::_delete_tax_rate( $r->tax_rate_id ); } } WC_Tax::_insert_tax_rate( array( 'tax_rate_country' => 'RO', 'tax_rate_state' => '', 'tax_rate' => $v, 'tax_rate_name' => 'TVA', 'tax_rate_priority' => 1, 'tax_rate_compound' => 0, 'tax_rate_shipping' => 1, 'tax_rate_order' => 0, 'tax_rate_class' => $c ) ); }
 		}
-		// Livrare: o zona „Romania”, refacuta la fiecare aplicare.
-		foreach ( WC_Shipping_Zones::get_zones() as $z ) { if ( 'România' === $z['zone_name'] ) { WC_Shipping_Zones::delete_zone( $z['zone_id'] ); } }
-		$z = new WC_Shipping_Zone(); $z->set_zone_name( 'România' ); $z->set_zone_order( 0 ); $z->add_location( 'RO', 'country' ); $z->save();
+		$this->livrarea( $j ); $this->platile( $j );
+	}
+
+	/** Judetele scrise in fisier cu codul sau cu numele lor, ca zone WooCommerce: „CJ”, „Cluj” => „RO:CJ”. */
+	private function judete( array $l, string $zona ): array {
+		$c = fn( $x ) => preg_replace( '/[^a-z]+/', '', strtolower( remove_accents( html_entity_decode( (string) $x, ENT_QUOTES, 'UTF-8' ) ) ) ); $t = array();
+		foreach ( WC()->countries->get_states( 'RO' ) as $k => $n ) { $t[ $c( $n ) ] = $t[ strtolower( $k ) ] = "RO:$k"; } $r = array();
+		foreach ( $l as $x ) { if ( isset( $t[ $c( $x ) ] ) ) { $r[] = $t[ $c( $x ) ]; } else { WP_CLI::warning( "Judet necunoscut la zona „{$zona}”: $x. Scrie codul („CJ”) sau numele („Cluj”)." ); } } return array_values( array_unique( $r ) );
+	}
+	/**
+	 * Livrarea din fisierul clientului: zonele de la „zone”, apoi „România”, cu ce scrie direct sub „livrare”. WooCommerce o foloseste pe prima care se potriveste,
+	 * deci cele cu judete si coduri postale stau inaintea tarii. Cele facute de noi se refac la fiecare aplicare; cele facute de mana, din panou, raman.
+	 */
+	private function livrarea( array $j ): void {
+		$l = $j['livrare'] ?? array(); $t = $j['tva'] ?? array(); $tari = array_values( array_filter( (array) ( $l['tari'] ?? array( 'RO' ) ) ) );
 		// In fisier scriem pretul final; WooCommerce il vrea fara TVA.
 		$net = fn( $x ) => (string) round( (float) $x / ( empty( $t['platitor'] ) ? 1 : 1 + (float) ( $t['cota'] ?? 21 ) / 100 ), 4 );
-		$met = array(); $sd = $l['sameday'] ?? null;
-		if ( $sd && function_exists( 'mro_sameday_e' ) && mro_sameday_e() ) {
-			$s = get_option( 'mro_setari', array() ); $s['sameday'] = array( 'pret_acasa' => $sd['acasa'] ?? 0, 'pret_easybox' => $sd['easybox'] ?? 0 ) + ( $s['sameday'] ?? array() ); update_option( 'mro_setari', $s ); mro_comuta( 'sameday', true );
-			// Contul si parola se pun in WooCommerce > Livrare > SamedayCourier, nu in fisierul clientului; aici nu se ating.
-			update_option( 'woocommerce_samedaycourier_settings', get_option( 'woocommerce_samedaycourier_settings', array() ) + array( 'enabled' => 'yes', 'title' => 'Sameday', 'lockers_map' => 'yes', 'locker_max_items' => 5, 'estimated_cost' => 'no', 'host_country' => 'RO', 'is_testing' => 0, 'user' => '', 'password' => '' ) );
-			mro_sameday_potriveste(); $met[] = array( 'samedaycourier', array() );
-		} elseif ( $sd ) { WP_CLI::warning( 'livrare.sameday cere pluginul: adauga samedaycourier-shipping la integrari.' ); if ( ! isset( $l['curier'] ) ) { $l['curier'] = array( 'pret' => $sd['acasa'] ?? 0 ); } }
-		if ( isset( $l['curier'] ) ) { $met[] = array( 'flat_rate', array( 'title' => $l['curier']['nume'] ?? 'Curier la adresă', 'cost' => $net( $l['curier']['pret'] ), 'tax_status' => 'taxable' ) ); }
-		if ( ! empty( $l['gratuit_de_la'] ) ) { $met[] = array( 'free_shipping', array( 'title' => 'Transport gratuit', 'requires' => 'min_amount', 'min_amount' => (string) $l['gratuit_de_la'], 'ignore_discounts' => 'no' ) ); }
-		if ( ! empty( $l['ridicare'] ) ) { $met[] = array( 'local_pickup', array( 'title' => $l['ridicare'], 'cost' => '', 'tax_status' => 'none' ) ); }
-		foreach ( $met as $x ) { $id = $z->add_shipping_method( $x[0] ); if ( $x[1] ) { update_option( "woocommerce_{$x[0]}_{$id}_settings", $x[1] ); } }
+		$ale = array_map( 'intval', (array) get_option( 'mro_zone', array() ) ); foreach ( WC_Shipping_Zones::get_zones() as $z ) { if ( 'România' === $z['zone_name'] || in_array( (int) $z['zone_id'], $ale, true ) ) { WC_Shipping_Zones::delete_zone( $z['zone_id'] ); } }
+		$zone = array(); $nume = array( 'România' );
+		foreach ( (array) ( $l['zone'] ?? array() ) as $z ) {
+			$n = trim( (string) ( $z['nume'] ?? '' ) ); if ( '' === $n || in_array( $n, $nume, true ) ) { WP_CLI::warning( 'Fiecare zona de livrare are nevoie de un nume al ei: ' . ( $n ?: 'lipseste „nume”' ) . '. Am sarit-o.' ); continue; } $nume[] = $n;
+			$jud = $this->judete( (array) ( $z['judete'] ?? array() ), $n ); $alte = array_values( array_diff( array_map( 'strtoupper', (array) ( $z['tari'] ?? array() ) ), array( 'RO' ) ) ); $cod = array_map( 'strval', (array) ( $z['coduri'] ?? array() ) );
+			foreach ( array_diff( $alte, array_keys( WC()->countries->get_countries() ) ) as $x ) { WP_CLI::warning( "Tara necunoscuta la zona „{$n}”: $x. Se scrie codul din doua litere." ); } $alte = array_values( array_intersect( $alte, array_keys( WC()->countries->get_countries() ) ) );
+			// O zona fara niciun loc s-ar potrivi oricui, deci ar schimba pretul pentru toata lumea.
+			if ( ! $jud && ! $alte && ( ! $cod || ! empty( $z['judete'] ) || ! empty( $z['tari'] ) ) ) { WP_CLI::warning( "Zona „{$n}” nu are niciun judet, nicio tara si niciun cod postal bun. Am sarit-o." ); continue; }
+			$locuri = array_merge( array_map( fn( $x ) => array( $x, 'state' ), $jud ), array_map( fn( $x ) => array( $x, 'country' ), $alte ), ! $jud && ! $alte ? array( array( 'RO', 'country' ) ) : array(), array_map( fn( $x ) => array( str_replace( array( '–', '-' ), '...', $x ), 'postcode' ), $cod ) );
+			// O zona din tara ia de sus ce nu scrii la ea: pragul, ridicarea si, daca nu scrii nici „sameday”, nici „curier”, livrarile. Una din alta tara are doar ce scrii.
+			$iau = $alte && ! $jud ? array() : array_merge( array( 'gratuit_de_la', 'ridicare' ), isset( $z['sameday'] ) || isset( $z['curier'] ) ? array() : array( 'sameday', 'curier' ) );
+			$zone[] = array( $n, $locuri, $z + array_intersect_key( $l, array_flip( $iau ) ) ); $tari = array_merge( $tari, $alte );
+		}
+		$zone[] = array( 'România', array( array( 'RO', 'country' ) ), $l );
+		if ( ! empty( $l['sameday'] ) && function_exists( 'mro_sameday_e' ) && mro_sameday_e() ) {
+			$s = get_option( 'mro_setari', array() ); $s['sameday'] = array( 'pret_acasa' => $l['sameday']['acasa'] ?? 0, 'pret_easybox' => $l['sameday']['easybox'] ?? 0 ) + ( $s['sameday'] ?? array() ); update_option( 'mro_setari', $s );
+		}
+		if ( array_filter( $zone, fn( $z ) => ! empty( $z[2]['sameday'] ) ) ) {
+			if ( function_exists( 'mro_sameday_e' ) && mro_sameday_e() ) {
+				// Contul si parola se pun in WooCommerce > Livrare > SamedayCourier, nu in fisierul clientului; aici nu se ating.
+				mro_comuta( 'sameday', true ); update_option( 'woocommerce_samedaycourier_settings', get_option( 'woocommerce_samedaycourier_settings', array() ) + array( 'enabled' => 'yes', 'title' => 'Sameday', 'lockers_map' => 'yes', 'locker_max_items' => 5, 'estimated_cost' => 'no', 'host_country' => 'RO', 'is_testing' => 0, 'user' => '', 'password' => '' ) );
+			} else { WP_CLI::warning( 'livrare.sameday cere pluginul: adauga samedaycourier-shipping la integrari.' ); foreach ( $zone as $i => $z ) { if ( ! empty( $z[2]['sameday'] ) && ! isset( $z[2]['curier'] ) ) { $zone[ $i ][2]['curier'] = array( 'pret' => $z[2]['sameday']['acasa'] ?? 0 ); } unset( $zone[ $i ][2]['sameday'] ); } }
+		}
+		// Ridicarea: un nume sau { nume, adresa, program, pastrare, plata }.
+		$rid = $l['ridicare'] ?? ''; if ( is_array( $rid ) ) { $s = get_option( 'mro_setari', array() ); $s['ridicare'] = array_intersect_key( $rid, array_flip( array( 'adresa', 'program', 'pastrare', 'plata' ) ) ) + ( $s['ridicare'] ?? array() ); update_option( 'mro_setari', $s ); }
+		$general = ( is_array( $rid ) ? (string) ( $rid['nume'] ?? '' ) : ( is_string( $rid ) ? $rid : '' ) ) ?: 'Ridicare personală'; $numele = fn( $r ) => is_array( $r ) && ! empty( $r['nume'] ) ? $r['nume'] : ( is_string( $r ) && '' !== $r ? $r : $general );
+		$mici = array(); $mari = array(); foreach ( WC_Shipping_Zones::get_zones() as $z ) { if ( array_filter( $z['zone_locations'], fn( $x ) => in_array( $x->type, array( 'state', 'postcode' ), true ) ) ) { $mici[] = $z['zone_id']; } else { $mari[] = $z['zone_id']; } }
+		$ids = array(); $toate = count( $zone );
+		foreach ( $zone as $i => list( $n, $locuri, $x ) ) {
+			$z = new WC_Shipping_Zone(); $z->set_zone_name( $n ); $z->set_zone_order( $i + ( $i === $toate - 1 ? count( $mici ) : 0 ) ); foreach ( $locuri as $o ) { $z->add_location( $o[0], $o[1] ); } $z->save(); $ids[] = $z->get_id(); $met = array(); $sd = $x['sameday'] ?? null;
+			if ( $sd ) { $met[] = array( 'samedaycourier', $i === $toate - 1 ? array() : array_combine( array( 'pret_acasa', 'pret_easybox' ), array_map( fn( $c ) => (string) ( $sd[ $c ] ?? ( empty( $l['sameday'] ) ? 0 : '' ) ), array( 'acasa', 'easybox' ) ) ) ); } // gol = pretul general
+			if ( ! empty( $x['curier'] ) ) { $met[] = array( 'flat_rate', array( 'title' => $x['curier']['nume'] ?? 'Curier la adresă', 'cost' => $net( $x['curier']['pret'] ?? 0 ), 'tax_status' => 'taxable' ) ); }
+			if ( ! empty( $x['gratuit_de_la'] ) ) { $met[] = array( 'free_shipping', array( 'title' => 'Transport gratuit', 'requires' => 'min_amount', 'min_amount' => (string) $x['gratuit_de_la'], 'ignore_discounts' => 'no' ) ); }
+			if ( ! empty( $x['ridicare'] ) ) { $met[] = array( 'local_pickup', array( 'title' => $numele( $x['ridicare'] ), 'cost' => '', 'tax_status' => 'none' ) ); }
+			foreach ( $met as $m ) { $id = $z->add_shipping_method( $m[0] ); if ( $m[1] ) { update_option( "woocommerce_{$m[0]}_{$id}_settings", $m[1] ); } }
+			if ( ! array_diff( array_column( $met, 0 ), array( 'free_shipping' ) ) ) { WP_CLI::warning( "Zona „{$n}” nu are nicio livrare cu pret: de acolo nu se poate comanda sub pragul de transport gratuit." ); }
+		}
+		foreach ( $mici as $i => $id ) { $z = new WC_Shipping_Zone( $id ); $z->set_zone_order( $toate - 1 + $i ); $z->save(); } foreach ( $mari as $i => $id ) { $z = new WC_Shipping_Zone( $id ); $z->set_zone_order( $toate + count( $mici ) + $i ); $z->save(); }
+		update_option( 'mro_zone', $ids, false ); $tari = array_values( array_unique( $tari ) ); $this->pune( array( 'woocommerce_specific_allowed_countries' => $tari ) );
+		WC_Cache_Helper::get_transient_version( 'shipping', true ); if ( function_exists( 'mro_sameday_potriveste' ) ) { mro_sameday_potriveste(); }
+		// O tara din care se poate comanda, dar in care nu livreaza nicio zona, il lasa pe client la jumatatea comenzii.
+		foreach ( $tari as $x ) { if ( ! WC_Shipping_Zones::get_zone_matching_package( array( 'destination' => array( 'country' => $x, 'state' => '', 'postcode' => '' ) ) )->get_shipping_methods( true ) ) { WP_CLI::warning( "Tara $x e la livrare.tari, dar nicio zona nu livreaza acolo. Fa-i o zona, cu „tari”: [\"$x\"]." ); } }
+		if ( array_diff( $tari, array( 'RO' ) ) && ! empty( $t['platitor'] ) ) { WP_CLI::warning( 'Vinzi si in afara tarii, iar cotele de TVA sunt puse doar pentru România. Cota pentru ' . implode( ', ', array_diff( $tari, array( 'RO' ) ) ) . ' o hotaraste contabilul; se scrie in WooCommerce > Setari > Taxe.' ); }
+	}
+	private function platile( array $j ): void {
+		$p = $j['plati'] ?? array(); $f = $j['firma'] ?? array();
 		update_option( 'woocommerce_cod_settings', array( 'enabled' => in_array( 'ramburs', $p, true ) ? 'yes' : 'no', 'title' => 'Ramburs, plată la livrare', 'description' => 'Plătești curierului, numerar sau cu cardul.', 'instructions' => 'Plătești la livrare.', 'enable_for_virtual' => 'no', 'enable_for_methods' => array() ) );
 		update_option( 'woocommerce_bacs_settings', array( 'enabled' => in_array( 'transfer', $p, true ) ? 'yes' : 'no', 'title' => 'Transfer bancar', 'description' => 'Îți trimitem datele contului pe email. Pregătim comanda după ce ajung banii.', 'instructions' => 'Scrie numărul comenzii la detaliile plății.' ) );
 		$this->card( $p );
 		if ( ! empty( $f['iban'] ) ) { update_option( 'woocommerce_bacs_accounts', array( array( 'account_name' => $f['denumire'] ?? '', 'account_number' => '', 'sort_code' => '', 'bank_name' => $f['banca'] ?? '', 'iban' => $f['iban'], 'bic' => '' ) ) ); }
-		WC_Cache_Helper::get_transient_version( 'shipping', true );
+		if ( ! empty( $j['livrare']['ridicare'] ) && ! array_diff( $p, array( 'ramburs' ) ) && ! mro_set( 'ridicare', 'plata' ) ) { WP_CLI::warning( 'La ridicare nu se poate plati nimic: rambursul e doar pentru curier. Pune „transfer” sau un procesator de card la plati ori porneste plata pe loc, cu „plata”: 1 la livrare.ridicare (cere bon fiscal).' ); }
 	}
 	private function pagini( $j ) {
 		$sc = fn( $s ) => "<!-- wp:shortcode -->[$s]<!-- /wp:shortcode -->";

@@ -6,8 +6,6 @@ if ( ! function_exists( 'mro_ramburs_taxa' ) ) {
 		$t = (float) mro_set( 'taxa-ramburs', 'suma' ); $g = (float) mro_set( 'taxa-ramburs', 'gratuit' );
 		return ! str_starts_with( $livrare, 'local_pickup' ) && $c->needs_shipping() && ( ! $g || $c->get_displayed_subtotal() < $g ) ? max( 0, $t ) : 0;
 	}
-	/** Livrarea aleasa in cos. */
-	function mro_ramburs_livrare(): string { $m = WC()->session ? (array) WC()->session->get( 'chosen_shipping_methods', array() ) : array(); return (string) reset( $m ); }
 	function mro_ramburs_se_poate( float $total ): bool { $max = (float) mro_set( 'taxa-ramburs', 'maxim' ); return ! $max || $total <= $max; }
 }
 return array(
@@ -19,7 +17,7 @@ return array(
 		'maxim'     => array( 'eticheta' => 'Ramburs disponibil până la (lei, 0 = fără limită)', 'tip' => 'numar', 'implicit' => 5000, 'ajutor' => 'Verifică plafonul legal de încasare în numerar și limita curierului.' ),
 	),
 	'porneste' => function () {
-		$taxa = fn( WC_Cart $c ): float => mro_ramburs_taxa( $c, mro_ramburs_livrare() );
+		$taxa = fn( WC_Cart $c ): float => mro_ramburs_taxa( $c, mro_livrare_aleasa() );
 		add_action( 'woocommerce_cart_calculate_fees', function ( $c ) use ( $taxa ) {
 			if ( is_admin() && ! wp_doing_ajax() || 'cod' !== ( WC()->session ? WC()->session->get( 'chosen_payment_method' ) : '' ) || ! is_checkout() && ! wp_doing_ajax() && ! defined( 'WC_DOING_AJAX' ) || ! $taxa( $c ) ) {
 				return;

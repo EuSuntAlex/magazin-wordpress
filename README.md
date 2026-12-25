@@ -1,6 +1,6 @@
 # Magazin WordPress, șablon
 
-WordPress + WooCommerce, cu 70 de funcții care se opresc dintr-un comutator. Pentru un client nou schimbi aspectul și scoți ce nu îi trebuie.
+WordPress + WooCommerce, cu 73 de funcții care se opresc dintr-un comutator. Pentru un client nou schimbi aspectul și scoți ce nu îi trebuie.
 
 ## Pornire
 
@@ -23,7 +23,7 @@ Adresa din `magazin.email` ajunge peste tot: site, contul de administrator, come
 
 Vrei mai mulți clienți în paralel? Pune înaintea comenzilor `MAGAZIN_SITE=~/cale/client MAGAZIN_LOCAL=~/cale/client-local MAGAZIN_PORT=8091`. Tema și pluginul rămân legate de șablon; pentru un proiect separat, copiază tot folderul.
 
-Fișierul de client se poate aplica din nou oricând: `bin/wp.sh magazin aplica clienti/firma.json`. Suprascrie setările din el și zona de livrare „România”, nu și produsele, comenzile sau paginile editate. O pagină pe care nu a atins-o nimeni primește textul nou din șablon.
+Fișierul de client se poate aplica din nou oricând: `bin/wp.sh magazin aplica clienti/firma.json`. Suprascrie setările din el și zonele de livrare făcute din el, nu și produsele, comenzile, paginile editate sau zonele adăugate de mână în panou. Dacă ai schimbat doar livrarea: `bin/wp.sh magazin livrare clienti/firma.json`. O pagină pe care nu a atins-o nimeni primește textul nou din șablon.
 
 Când urci o versiune nouă a pluginului peste una veche, tabelele și adresele noi se fac singure la prima vizită (de la versiunea 1.1.0). La un catalog mare, căutarea se completează apoi în fundal, în câteva minute.
 
@@ -60,9 +60,9 @@ Pagina Magazin > Funcții e împărțită pe grupurile de mai jos și are căuta
 | `date-firma` | Datele firmei | Denumire, CUI, sediu și contact, scrise o singură dată. Apar în subsol, în paginile legale și în emailuri. |
 | `gdpr` | Cereri GDPR din cont | Clientul cere din contul lui o copie a datelor sau ștergerea contului și confirmă pe email. Cererile apar în Magazin > Cereri GDPR și în „De făcut azi”, cu termenul de o lună. La ștergere dispar contul, abonarea, mesajele, coșurile și punctele; comenzile rămân. |
 | `garantie` | Garanția legală și eticheta GARAN | Notificarea europeană despre garanția legală, obligatorie din 27 septembrie 2026, pe pagina „Garanția legală” și pe fiecare produs. La o garanție a producătorului mai lungă de 2 ani, eticheta oficială GARAN. |
-| `plata-livrare` | Cum plătești și unde livrăm | Metodele de plată, țările și prețurile de livrare în subsol, pe produs, în coș și la începutul comenzii. Se iau singure din setările WooCommerce. Oriunde altundeva: `[plata_livrare]`. |
+| `plata-livrare` | Cum plătești și unde livrăm | Metodele de plată, țările și prețurile de livrare în subsol, în coș și la începutul comenzii. Pe produs: cât costă livrarea, de la cât e gratuită, câte zile de retur, cum plătești. Se iau singure din setările de livrare, cu zonele lor, deci sunt aceleași și pe pagina Livrare. Oriunde altundeva: `[preturi_livrare]`, `[plata_livrare]`. |
 | `pret-30-zile` | Cel mai mic preț din 30 de zile | Ține istoricul prețurilor. Prețul tăiat și procentul pornesc de la cel mai mic preț din cele 30 de zile dinaintea reducerii, cum cere legea. Dacă prețul nou nu e mai mic decât acela, produsul nu apare ca redus. |
-| `retragere` | Buton de retragere din contract | Obligatoriu din 19 iunie 2026. Pune „Retrageți-vă din contract aici” în subsol, în cont și în emailul de comandă; clientul primește confirmarea cu data și ora. Formularul-tip din lege apare pe pagina „Retur și rambursare”. Ce urmează după cerere ține de `retururi`. |
+| `retragere` | Buton de retragere din contract | Obligatoriu din 19 iunie 2026. Pune „Retrageți-vă din contract aici” în subsol, în cont și în emailul de comandă; clientul primește confirmarea cu data și ora. Formularul-tip din lege apare pe pagina „Retur și rambursare”. Un produs care nu se poate returna (făcut la comandă, igienă, perisabil) se bifează pe produs, iar clientul vede asta înainte să comande. Ce urmează după cerere ține de `retururi`. |
 | `siguranta-produs` | Producător și siguranță | Cerute de Regulamentul (UE) 2023/988 la orice produs vândut online: producătorul cu adresă și contact, responsabilul din UE, codurile și avertismentele. |
 | `termeni` | Dovada acceptării termenilor | Salvează în comandă data și ora la care clientul a acceptat termenii, plus versiunea lor. |
 
@@ -81,12 +81,15 @@ Pagina Magazin > Funcții e împărțită pe grupurile de mai jos și are căuta
 | `cos-lateral` | Coș lateral | Coșul se deschide în lateral când adaugi un produs. Cantitățile se schimbă pe loc. |
 | `firma-checkout` | Facturare pe firmă | Persoană fizică sau firmă la comandă. Verifică CUI-ul și completează datele firmei din ANAF. Dacă clientul se răzgândește și comandă ca persoană fizică, datele firmei nu ajung nici în comandă, nici în cont. CUI-ul și datele firmei se corectează direct în comandă, lângă adresa de facturare. |
 | `facturi` | Facturi prin SmartBill sau Oblio | Factura pleacă singură la starea aleasă, iar clientul o primește pe email și în cont. Rambursarea sau comanda anulată face stornoul. Ce nu poate pleca apare în „De făcut azi”, cu motivul. Vezi „Facturile”. |
-| `livrare-estimata` | Livrare estimată | Arată ziua în care ajunge comanda. Sare peste weekend și sărbătorile legale din România, inclusiv Paștele. Nu apare la produsele și variantele epuizate. |
+| `livrare-estimata` | Livrare estimată | Arată ziua în care ajunge comanda sau, la ridicarea personală, ziua în care e gata. Sare peste weekend, sărbătorile legale din România, inclusiv Paștele, și vacanța ta. Dacă numele livrării spune cât durează („Curier, în 3–5 zile”), socotește după el. Nu apare la produsele și variantele epuizate. |
+| `localitati` | Localitatea din listă | Clientul alege județul, scrie două litere și alege localitatea; codul poștal se completează singur. Lista e cea care vine cu pluginul Sameday și merge și fără cont. Un nume care nu e în listă se poate păstra. |
 | `plata-card` | Plata cu cardul | Stripe, PayU sau Netopia. O plată refuzată nu pierde comanda: clientul o reia pe loc sau din email, cu alt card ori în alt fel. Cât timp banca nu a răspuns, vede că așteptăm confirmarea. Vezi „Plata cu cardul”. |
+| `ridicare` | Ridicare personală | Clientul vede de unde și din ce zi poate lua comanda. Când e gata, îl anunți dintr-un clic și primește emailul „Comanda te așteaptă”, cu adresa, programul și ziua până la care o păstrezi. Cele nepreluate apar în „De făcut azi”. |
 | `retururi` | Retururi, de la cerere la bani | Clientul bifează produsele din comanda lui și, dacă a plătit la livrare, lasă IBAN-ul. Tu accepți, primești produsele și dai banii din caseta „Retur”; clientul primește email la fiecare pas. Vezi „Retururile”. |
 | `taxa-ramburs` | Taxă de ramburs | Adaugă o taxă când clientul plătește la livrare, cu TVA-ul ei în comandă. Suma se vede lângă metoda de plată. Se poate anula peste o valoare a coșului. La ridicarea personală nu se pune. |
 | `transfer-termen` | Termen la transferul bancar | Clientul vede până când poate plăti și primește un memento. Dacă banii nu ajung, comanda se anulează și produsele revin în stoc. Implicit: termen de 5 zile lucrătoare, memento după 2. |
 | `transport-gratuit` | Bară transport gratuit | „Mai adaugă X lei pentru transport gratuit”, în coș, în coșul lateral și la comandă. Pragul vine din metoda de livrare gratuită. |
+| `vacanta` | Vacanță | Scrii prima și ultima zi în care nu lucrezi. Ziua de livrare se mută singură, iar clientul vede anunțul pe site, la comandă și în email. Dacă vrei, magazinul nu primește comenzi cât lipsești. |
 | `urmarire` | Unde e comanda mea | Pagină în care clientul scrie numărul comenzii și emailul și vede ce s-a făcut, unde e coletul și cum plătește, fără cont. Emailurile de comandă duc direct la ea. Nu arată adresa și telefonul. |
 
 ### Pagina de produs și catalog
@@ -127,7 +130,7 @@ Pagina Magazin > Funcții e împărțită pe grupurile de mai jos și are căuta
 
 | Folder | Funcție | Ce face |
 |---|---|---|
-| `anunt` | Bară de anunț | Un rând deasupra antetului, pentru transport gratuit, promoții sau program de sărbători. Se poate programa. |
+| `anunt` | Bară de anunț | Un rând deasupra antetului, pentru transport gratuit sau promoții. Se poate programa. Cât ține anunțul de vacanță, îi lasă locul. |
 | `feed-produse` | Feed Google, Meta și TikTok | Fișier XML cu toate produsele și variantele, la /feed-produse.xml. Se pune în Merchant Center, Meta Commerce Manager sau TikTok. |
 | `masurare` | Evenimente GA4 pentru Tag Manager | Vizualizare produs și listă, adăugare în coș, început de comandă și achiziție, cu valoarea reală. Achiziția se trimite o singură dată și are event_id; trimiterea de pe server nu e inclusă. |
 | `seo` | SEO | Titlu și descriere pentru fiecare pagină, produs și categorie, imagine pentru rețele sociale, date structurate despre firmă. Se oprește singur dacă instalezi Yoast sau Rank Math. |
@@ -172,6 +175,34 @@ Pagina Magazin > Funcții e împărțită pe grupurile de mai jos și are căuta
 - Analizele WooCommerce numără o comandă la data plății. La ramburs, asta e ziua livrării.
 
 Legătura cu Sameday e testată doar cu răspunsuri simulate, după documentația și pluginul lor. La primul client cu cont, urmărește câteva colete până la capăt.
+
+### Livrarea: zone, ridicare, vacanță
+
+**Mai multe zone.** Ce scrii direct sub `livrare` e pentru toată țara. La `zone` pui locurile cu alt preț:
+
+```json
+"livrare": {
+  "sameday": { "acasa": 19.99, "easybox": 12.99 }, "gratuit_de_la": 300, "tari": ["RO"],
+  "ridicare": { "nume": "Ridicare din atelier", "adresa": "Str. Olarilor 8, Cluj-Napoca", "program": "luni–vineri, 10–18", "pastrare": 7 },
+  "zone": [
+    { "nume": "București și Ilfov", "judete": ["B", "IF"], "sameday": { "acasa": 14.99, "easybox": 9.99 }, "gratuit_de_la": 200 },
+    { "nume": "Delta Dunării", "judete": ["TL"], "curier": { "nume": "Curier, în 3–5 zile", "pret": 39 }, "gratuit_de_la": 0 },
+    { "nume": "Bulgaria", "tari": ["BG"], "curier": { "nume": "Curier, în 4–6 zile", "pret": 60 } }
+  ]
+}
+```
+
+- Toate prețurile sunt finale, cu TVA. Județele se scriu cu codul sau cu numele. `coduri` primește coduri poștale: `"400001"`, `"40*"` sau `"400000-400999"`.
+- O zonă din țară ia de sus ce nu scrii la ea: pragul, ridicarea și, dacă nu scrii nici `sameday`, nici `curier`, livrările. `"gratuit_de_la": 0` oprește transportul gratuit acolo, iar `"ridicare": false` ridicarea.
+- O zonă din altă țară are doar ce scrii la ea. Cotele de TVA rămân cele din România: întreabă contabilul ce pui pentru țara aceea.
+- Fișierul se aplică din nou oricând, cu `wp magazin livrare`. Un județ greșit sau o zonă fără niciun preț se vede ca avertisment. Prețurile Sameday pe zone se schimbă și din WooCommerce > Setări > Livrare, la zonă.
+- Dacă bara de anunț promite transport gratuit de la o sumă, iar o zonă are alt prag, apare în Magazin > Verificare.
+
+**Ridicarea personală.** Comanda rămâne „În procesare”. Când e pregătită, apeși „E gata, anunță clientul” în comandă sau alegi mai multe din listă și „Gata de ridicat, anunță clienții”. După ce o ia, o treci în „Finalizată”. Dacă n-a venit până în ziua promisă, apare în „De făcut azi”. Plata pe loc e oprită, fiindcă cere bon fiscal; o pornești cu `"plata": 1` sau din Magazin > Funcții.
+
+**Vacanța.** Se scrie în Magazin > Funcții > Vacanță, cu prima și ultima zi. Anunțul apare cu 7 zile înainte. Se mută ziua de livrare, termenul de plată la transfer și AWB-urile făcute singure; coletele deja plecate se urmăresc mai departe. Dacă oprești și comenzile, produsele rămân la vedere, fără butonul de coș, iar din panou poți scrie comenzi în continuare. Totul revine singur în prima zi de după.
+
+**Localitățile.** Lista vine cu șablonul: catalogul pe care Sameday îl livrează odată cu pluginul lui, plus orașele și sectoarele. În orașele unde fiecare stradă are codul ei poștal, câmpul rămâne gol și îl scrie clientul. Sulina nu e în catalogul lor, dar se poate scrie de mână.
 
 ### Retururile
 
@@ -303,6 +334,8 @@ Ce nu poate vedea verificarea:
 
 - [ ] Taxa de ramburs nu trece de cât te costă pe tine rambursul la curier (OUG 34/2014, art. 19¹)
 - [ ] Dimensiuni și greutate la toate produsele, dacă livrezi la easybox
+- [ ] Câte o comandă de probă din fiecare zonă de livrare și una cu ridicare personală, dacă le ai
+- [ ] Produsele care nu se pot returna (făcute la comandă, igienă, perisabile): alese pe produs, la „Se poate returna?”
 - [ ] Magazin mutat de pe alt site: istoricul prețurilor pornește de la zero. În primele 30 de zile, prețul obișnuit trebuie să fie cel mai mic preț practicat înainte de reducere
 - [ ] Textele legale citite de un avocat: sunt un punct de plecare, nu consultanță
 - [ ] Avertismentele de pe ambalaj, la produsele care le au

@@ -212,7 +212,7 @@ require __DIR__ . '/siguranta.php';
 require __DIR__ . '/comanda.php';
 require __DIR__ . '/facturi.php';
 require __DIR__ . '/plata.php';
-require __DIR__ . '/retur.php'; require __DIR__ . '/telefon.php';
+require __DIR__ . '/retur.php'; require __DIR__ . '/telefon.php'; require __DIR__ . '/livrare.php';
 
 echo "Legaturile dintre foldere\n"; $def = array(); $cod = array(); $fise = fn( $x ) => glob( $x, GLOB_BRACE ) ?: array();
 foreach ( $fise( MRO_DIR . 'module/*/*.php' ) as $f ) { $m = basename( dirname( $f ) ); $cod[ $f ] = array( $m, (string) file_get_contents( $f ) ); preg_match_all( '/function\s+(mro_\w+)\s*\(/', $cod[ $f ][1], $y ); $def += array_fill_keys( $y[1], $m ); }

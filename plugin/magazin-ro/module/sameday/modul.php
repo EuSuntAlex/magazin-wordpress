@@ -20,20 +20,30 @@ if ( ! function_exists( 'mro_sameday_e' ) ) {
 			foreach ( mro_sameday_servicii() as $cod => $s ) { $wpdb->insert( $t, array( 'sameday_id' => $s[1], 'sameday_name' => $s[2], 'sameday_code' => $cod, 'is_testing' => 0, 'status' => 0 ) ); }
 		}
 		foreach ( mro_sameday_servicii() as $cod => $s ) {
-			$p = (float) mro_set( 'sameday', 'pret_' . $s[0] );
+			$p = mro_sameday_pret( $s[0] ) ?: max( array_merge( array( 0 ), array_map( fn( $i ) => mro_sameday_pret( $s[0], $i ), mro_sameday_metode() ) ) ); // oprita in general, dar pornita intr-o zona
 			$v = $p > 0 ? array( 'name' => mro_set( 'sameday', 'nume_' . $s[0] ), 'price' => number_format( mro_imparte_tva( $p, WC_Tax::get_base_tax_rates() )[0], 2, '.', '' ), 'status' => 1 ) : array( 'status' => 0 );
 			foreach ( $wpdb->get_results( $wpdb->prepare( "SELECT * FROM $t WHERE sameday_code=%s", (string) $cod ), ARRAY_A ) as $r ) {
 				if ( array_filter( $v, fn( $x, $k ) => is_numeric( $x ) && is_numeric( $r[ $k ] ) ? abs( $x - $r[ $k ] ) > 0.001 : (string) $x !== (string) $r[ $k ], ARRAY_FILTER_USE_BOTH ) ) { $wpdb->update( $t, $v, array( 'id' => $r['id'] ) ); WC_Cache_Helper::get_transient_version( 'shipping', true ); }
 			}
 		}
 	}
-	function mro_sameday_ales(): string { $m = WC()->session ? (array) WC()->session->get( 'chosen_shipping_methods', array() ) : array(); return preg_match( '/^samedaycourier:\d+:(\w+)/', (string) reset( $m ), $x ) ? $x[1] : ''; }
+	function mro_sameday_ales(): string { return preg_match( '/^samedaycourier:\d+:(\w+)/', mro_livrare_aleasa(), $x ) ? $x[1] : ''; }
+	/** Pretul final al livrarii „acasa” sau „easybox”. $inst = metoda dintr-o zona, care poate avea pretul ei; fara el, cel general. 0 = oprita. */
+	function mro_sameday_pret( string $ce, int $inst = 0 ): float {
+		$v = $inst ? (string) ( ( (array) get_option( "woocommerce_samedaycourier_{$inst}_settings", array() ) )[ "pret_$ce" ] ?? '' ) : ''; return (float) ( '' === $v ? mro_set( 'sameday', "pret_$ce" ) : $v );
+	}
+	/** Metodele Sameday din toate zonele. */
+	function mro_sameday_metode(): array { global $wpdb; return array_map( 'intval', $wpdb->get_col( "SELECT instance_id FROM {$wpdb->prefix}woocommerce_shipping_zone_methods WHERE method_id='samedaycourier' AND is_enabled=1" ) ); }
+	/** Metoda Sameday din zona unui colet; 0 daca acolo nu livreaza Sameday. */
+	function mro_sameday_metoda( array $colet ): int { foreach ( WC_Shipping_Zones::get_zone_matching_package( $colet )->get_shipping_methods( true ) as $m ) { if ( 'samedaycourier' === $m->id ) { return (int) $m->instance_id; } } return 0; }
+	/** De ce lipseste easybox-ul la cosul de acum; gol daca nu lipseste sau daca nu se livreaza asa in zona clientului. */
+	function mro_sameday_fara_easybox( WC_Cart $c ): string { $p = $c->get_shipping_packages()[0] ?? null; $i = $p ? mro_sameday_metoda( $p ) : 0; return $i && mro_sameday_pret( 'easybox', $i ) > 0 ? mro_sameday_nu_incape( $c->get_cart() ) : ''; }
 }
 return array(
 	'titlu' => 'Sameday și easybox', 'grup' => 'comanda',
 	'descriere' => 'Livrare la adresă sau la easybox ales pe hartă, prin pluginul oficial Sameday. Aici pui prețurile finale; transportul gratuit se aplică și la easybox. Easybox apare doar când coletul încape într-un sertar; altfel, clientul vede de ce. Fără pluginul Sameday nu face nimic.',
 	'setari' => array(
-		'pret_acasa'   => array( 'eticheta' => 'Livrare la adresă (lei, cu TVA; 0 = oprită)', 'tip' => 'numar', 'implicit' => 19.99, 'pas' => '0.01' ),
+		'pret_acasa'   => array( 'eticheta' => 'Livrare la adresă (lei, cu TVA; 0 = oprită)', 'tip' => 'numar', 'implicit' => 19.99, 'pas' => '0.01', 'ajutor' => 'O zonă poate avea prețurile ei: WooCommerce > Setări > Livrare, la zona respectivă, Sameday.' ),
 		'pret_easybox' => array( 'eticheta' => 'Livrare la easybox (lei, cu TVA; 0 = oprită)', 'tip' => 'numar', 'implicit' => 12.99, 'pas' => '0.01' ),
 		'nume_acasa'   => array( 'eticheta' => 'Numele livrării la adresă', 'tip' => 'text', 'implicit' => 'Curier la adresă' ),
 		'nume_easybox' => array( 'eticheta' => 'Numele livrării la easybox', 'tip' => 'text', 'implicit' => 'Easybox Sameday' ),
@@ -57,7 +67,7 @@ return array(
 		add_action( 'woocommerce_after_get_rates_for_package', fn() => remove_filter( 'option_woocommerce_samedaycourier_settings', $fara_limita ) );
 		foreach ( array( 'cart_totals', 'review_order' ) as $unde ) {
 			add_action( "woocommerce_{$unde}_after_shipping", function () {
-				$m = (float) mro_set( 'sameday', 'pret_easybox' ) > 0 ? mro_sameday_nu_incape( WC()->cart->get_cart() ) : '';
+				$m = mro_sameday_fara_easybox( WC()->cart );
 				echo $m ? '<tr class="mro-easybox-nu"><td colspan="2">' . esc_html( "Easybox nu e disponibil: $m" ) . '</td></tr>' : '';
 			}, 5 );
 		}
@@ -68,13 +78,24 @@ return array(
 			$ale = array_filter( $r, fn( $x ) => 'samedaycourier' === $x->get_method_id() ); if ( ! $ale ) { return $r; }
 			$gratis = array_filter( $r, fn( $x ) => 'free_shipping' === $x->get_method_id() );
 			$fix = 'no' === ( get_option( 'woocommerce_samedaycourier_settings', array() )['estimated_cost'] ?? 'no' ); $cote = WC_Tax::get_shipping_tax_rates();
-			foreach ( $ale as $x ) {
-				$p = (float) mro_set( 'sameday', 'pret_' . ( mro_sameday_servicii()[ $x->get_meta_data()['service_code'] ?? '' ][0] ?? '' ), 0 );
-				if ( $gratis ) { $x->set_cost( 0 ); $x->set_taxes( array() ); }
+			foreach ( $ale as $id => $x ) {
+				$ce = mro_sameday_servicii()[ $x->get_meta_data()['service_code'] ?? '' ][0] ?? ''; $p = $ce ? mro_sameday_pret( $ce, (int) $x->get_instance_id() ) : 0;
+				if ( $ce && $fix && $p <= 0 ) { unset( $r[ $id ] ); } // oprita in zona asta
+				elseif ( $gratis ) { $x->set_cost( 0 ); $x->set_taxes( array() ); }
 				elseif ( $fix && $p > 0 ) { list( $n, $tva ) = mro_imparte_tva( $p, $cote ); $x->set_cost( $n ); $x->set_taxes( $tva ); }
 			}
+			if ( ! array_filter( $r, fn( $x ) => 'samedaycourier' === $x->get_method_id() ) ) { return $r; }
 			return array_diff_key( $r, $gratis );
 		}, 40, 2 );
+		// O zona poate avea preturile ei: WooCommerce > Setari > Livrare > zona > Sameday. Pluginul nu are campuri acolo si, la salvare, ar cere parola contului.
+		add_filter( 'woocommerce_shipping_instance_form_fields_samedaycourier', function ( $f ) {
+			foreach ( mro_sameday_servicii() as $s ) { $g = (float) mro_set( 'sameday', "pret_{$s[0]}" ); $f[ "pret_{$s[0]}" ] = array( 'title' => mro_set( 'sameday', "nume_{$s[0]}" ), 'type' => 'price', 'default' => '', 'placeholder' => $g > 0 ? wc_format_localized_price( $g ) : '0', 'description' => 'Prețul final în zona asta, cu TVA. Gol înseamnă prețul general, ' . ( $g > 0 ? 'acum ' . mro_lei( $g ) : 'acum oprit' ) . ' (Magazin > Funcții > Sameday și easybox). 0 înseamnă că aici nu se livrează așa.' ); } return $f;
+		} );
+		add_action( 'woocommerce_settings_save_shipping', function () {
+			$m = empty( $_POST['save'] ) || empty( $_REQUEST['instance_id'] ) ? null : WC_Shipping_Zones::get_shipping_method( absint( $_REQUEST['instance_id'] ) ); if ( ! $m || 'samedaycourier' !== $m->id ) { return; } // phpcs:ignore
+			$v = array(); foreach ( $m->get_instance_form_fields() as $k => $f ) { $v[ $k ] = $m->get_field_value( $k, $f ); } // phpcs:ignore
+			update_option( $m->get_instance_option_key(), $v ); unset( $_POST['save'] ); WC_Cache_Helper::get_transient_version( 'shipping', true ); mro_sameday_potriveste();
+		}, 1 );
 		// Se vede din prima ca exista o harta, chiar daca e bifat curierul la adresa.
 		add_action( 'woocommerce_after_shipping_rate', function ( $m ) use ( $easybox ) {
 			if ( $easybox( $m ) ) { echo '<span class="mro-easybox-nota">' . ( is_cart() ? 'Alegi lockerul de pe hartă, la comandă' : 'Alegi lockerul de pe hartă' ) . '</span>'; }

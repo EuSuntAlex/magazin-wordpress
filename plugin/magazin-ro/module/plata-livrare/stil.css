@@ -1,1 +1,3 @@
 .mro-pl{font-size:.95em;line-height:1.5}.mro-pl p{margin:0 0 .3rem!important}.mro-pl--subsol{flex:1 0 100%;margin-bottom:.8rem}.mro-pl--cos{margin-top:1rem}.mro-pl--comanda{margin:0 0 1.6rem;padding:0 0 1.1rem;border-bottom:1px solid var(--mro-linie)}
+.mro-pl--produs{list-style:none;margin:0 0 .5rem;padding:0;display:grid;gap:.55rem}.mro-pl--produs li{display:flex;gap:.6rem;align-items:flex-start;margin:0}.mro-pl--produs .mro-ic{margin-top:.05em}
+.mro-preturi{margin:1rem 0;padding-left:1.2rem;display:grid;gap:.4rem}

@@ -38,7 +38,7 @@ function mro_tel_oferta( WC_Order $o, array $adresa, string $livrare, string $pl
 		$t = function_exists( 'mro_ramburs_taxa' ) && mro_activ( 'taxa-ramburs' ) ? mro_ramburs_taxa( $c, $livrare ) : 0; if ( $t && 'cod' === $plata ) { mro_taxa( $c, 'Taxă ramburs', $t ); }
 		return array(
 			'livrari' => $r, 'ramburs' => $t, 'taxa' => current( $c->fees_api()->get_fees() ) ?: null, 'produse' => (float) $c->get_total( 'edit' ), 'livrat' => $c->needs_shipping(),
-			'nu' => function_exists( 'mro_sameday_nu_incape' ) && mro_activ( 'sameday' ) && $r && (float) mro_set( 'sameday', 'pret_easybox' ) > 0 ? mro_sameday_nu_incape( $c->get_cart() ) : '',
+			'nu' => function_exists( 'mro_sameday_fara_easybox' ) && mro_activ( 'sameday' ) && $r ? mro_sameday_fara_easybox( $c ) : '',
 		);
 	} );
 }

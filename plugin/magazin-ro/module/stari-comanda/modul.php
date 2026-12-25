@@ -51,7 +51,7 @@ return array(
 
 		// Butoane: in lista, in fereastra de previzualizare si in actiunile pentru mai multe comenzi odata.
 		$pasi = function ( WC_Order $o ): array {
-			$r = array(); $n = mro_stari() + array( 'completed' => 'Finalizată' );
+			$r = array(); $n = mro_stari() + array( 'completed' => 'Finalizată' ); if ( mro_e_ridicare( $o ) && $o->has_status( 'processing' ) ) { return $r; } // nu pleaca nicaieri: se finalizeaza cand o ia clientul
 			foreach ( array( 'processing' => array( 'expediata' ), 'expediata' => array( 'completed', 'refuzata' ), 'refuzata' => array( 'returnata' ) )[ $o->get_status() ] ?? array() as $s ) {
 				$r[ 'completed' === $s ? 'complete' : $s ] = array( 'url' => wp_nonce_url( admin_url( "admin-ajax.php?action=woocommerce_mark_order_status&status=$s&order_id=" . $o->get_id() ), 'woocommerce-mark-order-status' ), 'name' => $n[ $s ], 'title' => "Schimbă starea comenzii în „{$n[ $s ]}”", 'action' => 'completed' === $s ? 'complete' : $s );
 			}

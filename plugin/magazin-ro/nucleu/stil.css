@@ -44,4 +44,6 @@ dialog.mro-fereastra::backdrop{background:rgb(15 16 20/.62)}
 .mro-pasi .facut::before{background:var(--mro-primar);border-color:var(--mro-primar)}.mro-pasi .facut::after{background:var(--mro-primar)!important}
 .mro-pasi .acum::before{border-color:var(--mro-primar);box-shadow:inset 0 0 0 3px var(--mro-fundal);background:var(--mro-primar)}.mro-pasi .acum>strong{font-weight:700}
 .mro-pasi .acum>span:not(.mro-ascuns){flex-basis:100%}
+/* bara de deasupra antetului: anuntul si vacanta */
+.mro-anunt{background:var(--mro-accent);color:var(--mro-pe-accent);display:flex;align-items:center;justify-content:center;position:relative;padding:.55rem 3rem;font-weight:600;font-size:.96rem;text-align:center;text-wrap:balance}.mro-anunt[hidden]{display:none}.mro-anunt p{margin:0}.mro-anunt a{color:inherit}.mro-anunt button{position:absolute;right:0;top:0;bottom:0;width:44px;display:grid;place-items:center;border:0;background:none;color:inherit;padding:0;cursor:pointer}.mro-anunt button:focus-visible{outline-offset:-4px}.mro-anunt svg{width:16px;height:16px}@media(max-width:640px){.mro-anunt{padding:.35rem 44px .35rem 1rem;font-size:.84rem;line-height:1.35}}
 @media(prefers-reduced-motion:reduce){.mro-ic,*{scroll-behavior:auto}}

@@ -25,10 +25,10 @@ function mro_expediata( ?WC_Order $o ): bool { return $o && function_exists( 'mr
 
 /**
  * Ce spune emailul. „Finalizată” nu inseamna mereu „pe drum”: poate fi un card cadou, o ridicare personala sau un colet deja livrat.
- * O comanda care a trecut prin „Expediată” a ajuns; una finalizata direct, cu AWB, abia pleaca; in rest, doar s-a incheiat.
+ * O comanda care a trecut prin „Expediată” a ajuns; una finalizata direct, cu AWB, abia pleaca; cea gata de ridicat isi asteapta clientul; in rest, doar s-a incheiat.
  */
 function mro_fel_email( ?WC_Order $o ): string {
-	if ( $o && $o->has_status( 'expediata' ) ) { return 'plecat'; }
+	if ( $o && $o->has_status( 'expediata' ) ) { return 'plecat'; } if ( $o && $o->has_status( 'processing' ) && $o->get_meta( '_mro_de_ridicat' ) ) { return 'asteapta'; }
 	return $o && $o->get_meta( '_mro_plecata' ) ? 'ajuns' : ( mro_expediata( $o ) ? 'plecat' : 'gata' );
 }
 
@@ -37,7 +37,9 @@ foreach ( array( 'subject' => array( 'plecat' => 'Comanda %s a plecat', 'ajuns' 
 	add_filter( "woocommerce_email_{$k}_customer_completed_order", fn( $t, $o, $e = null ) => $o instanceof WC_Order && $e instanceof WC_Email && in_array( (string) $e->get_option( $k ), array( '', $e->{"get_default_$k"}() ), true ) ? sprintf( $x[ mro_fel_email( $o ) ], $o->get_order_number() ) : $t, 10, 3 );
 }
 add_filter( 'gettext_woocommerce', function ( $t, $o ) {
+	if ( 'Here’s a reminder of what you’ve ordered:' === $o && 'asteapta' === mro_fel_email( mro_comanda_din_email() ) ) { return 'Ce îți trebuie ca s-o iei:'; } // urmeaza adresa si programul
 	if ( 'We have finished processing your order.' !== $o ) { return $t; }
 	$c = mro_comanda_din_email(); $f = mro_fel_email( $c );
+	if ( 'asteapta' === $f ) { return 'Comanda ta e gata și te așteaptă.'; }
 	return 'ajuns' === $f ? 'Coletul a fost livrat. Îți mulțumim că ai cumpărat de la noi!' : ( 'gata' === $f ? 'Comanda ta e finalizată. Îți mulțumim!' : 'Am predat coletul curierului.' . ( mro_expediata( $c ) ? ' Îl urmărești cu linkul de mai jos.' : '' ) );
 }, 9, 2 );

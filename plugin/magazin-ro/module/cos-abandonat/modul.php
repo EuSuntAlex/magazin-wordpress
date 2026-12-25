@@ -52,6 +52,7 @@ return array(
 		add_action( 'mro_cosuri', function () use ( $sters ) {
 			global $wpdb; $t = $wpdb->prefix . 'mro_cosuri';
 			$wpdb->query( $wpdb->prepare( "DELETE FROM $t WHERE actualizat < %s", gmdate( 'Y-m-d H:i:s', time() - 60 * DAY_IN_SECONDS ) ) );
+			if ( mro_comenzi_oprite() ) { return; } // nu chema pe nimeni intr-un magazin care nu primeste comenzi
 			foreach ( array( 1 => (float) mro_set( 'cos-abandonat', 'ore1' ), 2 => (float) mro_set( 'cos-abandonat', 'ore2' ) ) as $pas => $ore ) {
 				if ( $ore <= 0 ) { continue; }
 				$l = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM $t WHERE recuperat=0 AND trimise=%d AND actualizat < %s ORDER BY id LIMIT 30", $pas - 1, gmdate( 'Y-m-d H:i:s', time() - (int) ( $ore * HOUR_IN_SECONDS ) ) ) );

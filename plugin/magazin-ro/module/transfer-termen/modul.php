@@ -29,9 +29,9 @@ if ( ! function_exists( 'mro_transferuri' ) ) {
 	}
 	/**
 	 * Ziua in care se anuleaza: urmatoarea zi lucratoare de dupa termen, seara. Un transfer trimis in ultima zi ajunge abia atunci, iar magazinul
-	 * are toata ziua sa il vada in cont si sa treaca comanda in „In procesare”.
+	 * are toata ziua sa il vada in cont si sa treaca comanda in „In procesare”. Cat magazinul e in vacanta nu are cine sa se uite, deci se asteapta.
 	 */
-	function mro_transfer_anulare( string $termen ): string { return mro_adauga_zile_lucratoare( new DateTimeImmutable( $termen, wp_timezone() ), 1 )->format( 'Y-m-d' ); }
+	function mro_transfer_anulare( string $termen ): string { return mro_adauga_zile_lucratoare( new DateTimeImmutable( $termen, wp_timezone() ), 1, true )->format( 'Y-m-d' ); }
 	function mro_transferuri_neplatite(): array { return wc_get_orders( array( 'type' => 'shop_order', 'status' => 'on-hold', 'payment_method' => 'bacs', 'limit' => -1 ) ); }
 	/** In fiecare ora: mementourile, ziua, si anularile, seara. */
 	function mro_transferuri(): void {

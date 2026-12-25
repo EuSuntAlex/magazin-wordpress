@@ -19,6 +19,8 @@ return array(
 			}
 			return $f;
 		}, 20 );
+		// In adresele din cont, „Persoană fizică” vine alesa, ca la comanda: altfel salvarea se oprea la un camp pe care clientul nu-l observa.
+		add_filter( 'woocommerce_address_to_edit', function ( $a ) { if ( isset( $a['billing_tip'] ) && empty( $a['billing_tip']['value'] ) ) { $a['billing_tip']['value'] = 'pf'; } return $a; } );
 		// Cu asterisc in pagina; verificarea se face mai jos, doar pentru firme.
 		add_filter( 'woocommerce_form_field_args', fn( $a, $k ) => in_array( $k, array( 'billing_cui', 'billing_company' ), true ) ? array( 'required' => true ) + $a : $a, 10, 2 );
 		// Campurile de firma raman completate, dar ascunse, cand clientul trece pe „Persoana fizica”. Golite aici, nu mai ajung la livrare si in cont.
@@ -92,6 +94,8 @@ return array(
 				);
 				set_transient( "mro_anaf2_$cui", $r, DAY_IN_SECONDS );
 			}
+			// Localitatea, scrisa ca in lista curierului, si codul ei postal cand ANAF nu il are.
+			if ( function_exists( 'mro_loc_cauta' ) && mro_activ( 'localitati' ) ) { $x = mro_loc_cauta( (string) $r['judet'], (string) $r['oras'], '', (string) $r['cod'] ); if ( isset( $x['nume'] ) ) { $r['oras'] = $x['nume']; $r['cod'] = $r['cod'] ?: $x['cod']; } }
 			return $r;
 		} );
 	},

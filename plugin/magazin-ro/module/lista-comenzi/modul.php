@@ -13,6 +13,7 @@ if ( ! function_exists( 'mro_col_plata' ) ) {
 		$h = esc_html( $o->get_shipping_method() ?: 'Fără livrare' ); $a = function_exists( 'mro_awb_link' ) && mro_activ( 'awb' ) ? mro_awb_link( $o ) : '';
 		if ( $a ) { $h .= "<br><small>AWB $a</small>"; }
 		$p = (string) $o->get_meta( '_mro_colet_problema' ); $t = $p ?: ( function_exists( 'mro_colet_text' ) && mro_activ( 'stari-comanda' ) ? mro_colet_text( $o ) : '' );
+		if ( ! $t && function_exists( 'mro_ridicare_pana' ) && mro_activ( 'ridicare' ) && $o->has_status( 'processing' ) && $d = mro_ridicare_pana( $o ) ) { $t = 'Clientul e anunțat, ' . ( $d < current_datetime() ? 'termenul a trecut ' : 'o păstrezi până ' ) . wp_date( 'j M', $d->getTimestamp() ); }
 		return $h . ( $t ? '<br><small' . ( $p ? ' class="mro-atentie"' : '' ) . '>' . esc_html( $t ) . '</small>' : '' );
 	}
 }

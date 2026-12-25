@@ -37,6 +37,7 @@ return array(
 			// Un singur loc pentru AWB: cat timp contul Sameday nu e conectat, butonul lor nu poate face nimic si e ascuns.
 			$sameday = function_exists( 'mro_sameday_e' ) && mro_activ( 'sameday' ) && mro_sameday_e() && mro_sameday_cont();
 			echo '<style>.mro-awb{clear:both;padding-top:12px}.mro-awb summary{cursor:pointer;color:#2271b1}.mro-awb h3{margin-top:0!important}' . ( $sameday ? '' : '[data-sameday-add-awb-order-id]{display:none!important}' ) . '</style>'; // phpcs:ignore
+			if ( mro_e_ridicare( $o ) && ! $o->get_meta( '_mro_awb' ) ) { echo '<style>[data-sameday-add-awb-order-id]{display:none!important}</style>'; return; } // clientul vine s-o ia
 			echo $sameday ? '<details class="mro-awb"' . ( $o->get_meta( '_mro_awb' ) ? ' open' : '' ) . '><summary>Trimiți cu alt curier? Scrie AWB-ul aici</summary>' : '<div class="mro-awb"><h3>Expediere</h3>';
 			woocommerce_wp_select( array( 'id' => '_mro_curier', 'label' => 'Curier', 'value' => $o->get_meta( '_mro_curier' ), 'options' => array( '' => 'Alege' ) + array_map( fn( $c ) => $c[0], mro_curieri() ), 'wrapper_class' => 'form-field-wide' ) );
 			woocommerce_wp_text_input( array( 'id' => '_mro_awb', 'label' => 'AWB (se trimite clientului la salvare)', 'value' => $o->get_meta( '_mro_awb' ), 'wrapper_class' => 'form-field-wide' ) );

@@ -126,6 +126,8 @@ if ( ! function_exists( 'mro_sameday_etape' ) ) {
 	function mro_awb_singur( int $id ): void {
 		$o = wc_get_order( $id ); $n = '\SamedayCourier\Shipping\\';
 		if ( ! $o instanceof WC_Order || mro_local() || ! $o->has_status( 'processing' ) || 'yes' === $o->get_meta( '_order_withdrawal_requested' ) || $o->get_meta( '_mro_awb' ) || mro_sameday_awb( $id ) ) { return; }
+		// In vacanta nu e cine sa dea coletul curierului: AWB-ul se face in dimineata in care te intorci.
+		if ( function_exists( 'mro_in_vacanta' ) && mro_activ( 'vacanta' ) && mro_in_vacanta() ) { as_schedule_single_action( mro_vacanta_din()->getTimestamp(), 'mro_awb_singur', array( $id ), 'magazin-ro' ); return; }
 		$err = 'Lipsește pluginul Sameday sau versiunea lui nu e cunoscută.';
 		if ( class_exists( $n . 'Infrastructure\Wordpress\Http\Factories\GenerateAwbRequestFromOrderFactory' ) ) {
 			try {

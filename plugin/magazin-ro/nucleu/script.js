@@ -29,6 +29,9 @@ M.varianta=function(f){M.gata(function(){if(window.jQuery)jQuery(document.body).
 /* Ce se afla pe aceeasi pagina de produs (sau in aceeasi fereastra) cu elementul dat. */
 M.langa=function(el,sel){return[...(el.closest('dialog,main')||document).querySelectorAll(sel)]};
 M.cosSchimbat=function(){if(M.deschideCos)M.deschideCos();else M.cere('cos_nr').then(M.numar)};
+M.pe('click','.mro-anunt button',(e,b)=>{const a=b.closest('.mro-anunt');a.hidden=true;M.pastreaza('anunt',a.dataset.cheie)});
+// Anuntul pleaca in sus odata cu pagina, iar antetul lipit ramane doar cu meniul. Tema scade din pozitia antetului inaltimea scrisa aici.
+M.gata(()=>{const a=document.querySelector('.mro-anunt');if(a&&window.ResizeObserver)new ResizeObserver(()=>document.documentElement.style.setProperty('--mro-anunt',a.offsetHeight+'px')).observe(a)});
 /* Formular simplu: <form data-mro-trimite="nume_actiune"> cu un <p class="mro-mesaj"> */
 M.pe('submit','form[data-mro-trimite]',async function(e,f){
 	e.preventDefault();const b=f.querySelector('[type=submit]'),m=f.querySelector('.mro-mesaj');b.disabled=true;M.mesaj(m,'');

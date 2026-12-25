@@ -76,7 +76,7 @@ function mro_factura_randuri_storno( WC_Order $o, WC_Order_Refund $r, array $res
 
 /** Sectorul din Bucuresti, cum il cere e-Factura la localitate („Sector 1”–„Sector 6”): din localitate, din adresa sau din codul postal (01…06). „S3” se intelege doar la localitate; in adresa poate fi un bloc. */
 function mro_factura_sector( string $oras, string $cod = '', string $adresa = '' ): string {
-	$s = '/\bsect(?:or(?:ul)?)?\.?\s*([1-6])\b/iu'; return preg_match( $s, $oras, $m ) || preg_match( '/(?:^|\s)S\.?\s?([1-6])$/i', trim( $oras ), $m ) || preg_match( $s, $adresa, $m ) || preg_match( '/^0([1-6])\d{4}$/', trim( $cod ), $m ) ? "Sector $m[1]" : '';
+	$s = mro_sector( $oras, $cod, $adresa ); return $s ? "Sector $s" : '';
 }
 
 /** Pe cine e factura. WP_Error daca datele nu ajung pentru o factura buna. */
