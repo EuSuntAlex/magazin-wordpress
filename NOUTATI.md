@@ -2,6 +2,16 @@
 
 Ce scrii aici apare în panoul magazinelor lansate, la „Vezi detaliile versiunii”. Scrie pentru cel care are magazinul: ce poate face acum, nu ce s-a schimbat în cod. O funcție nouă vine oprită în magazinele lansate, deci spune și unde se pornește.
 
+## 1.11.0
+
+- Banii de la curier: încarci borderoul de ramburs și vezi ce comenzi livrate nu au fost plătite. După ce pornești funcția din Magazin > Funcții, o găsești în Magazin > Banii de la curier.
+- Raport contabil: comenzile și retururile unei luni, cu CUI, TVA pe cote și felul plății, într-un fișier Excel pentru contabil. După ce îl pornești din Magazin > Funcții, îl găsești în Magazin > Raport contabil.
+- Preț de achiziție și profit: scrii la fiecare produs cât te costă și vezi, pe luni, cât ți-a rămas. După ce pornești funcția din Magazin > Funcții, găsești cifrele în Magazin > Profit.
+- Meta și TikTok, prin pluginurile lor oficiale: măsoară doar cu acordul clientului și numără o vânzare o singură dată. Se pornește din Magazin > Funcții.
+- Feedul de produse spune și până când ține o reducere. Din setările lui poți adăuga costul livrării și poți porni un feed pentru Compari.
+- Google Analytics primește și livrarea și plata alese de client. Dacă scrii codul GA4 și cheia lui, în Magazin > Funcții, comenzile anulate, refuzate sau rambursate se scad din rapoarte.
+- Când un client își retrage acordul pentru cookies, cele de statistică și de marketing se șterg pe loc. „Origine”, din pagina comenzii, se completează doar la clienții care au acceptat marketingul.
+
 ## 1.10.0
 
 - Import din Excel: Produse > Importă primește direct fișierul .xlsx, iar același fișier încărcat de două ori nu dublează produsele. Se pornește din Magazin > Funcții.

@@ -3,11 +3,8 @@
 defined( 'ABSPATH' ) || exit;
 if ( function_exists( 'mro_furnizor_cale' ) ) { return; }
 
-/** Fisierul furnizorului (dat) sau lista de schimbari (json). Dosarul are nume de neghicit: preturile de cumparare nu sunt pentru oricine. */
-function mro_furnizor_cale( int $id, string $ce = 'dat' ): string {
-	$d = (string) get_option( 'mro_furnizori_dosar' ); if ( ! $d ) { $d = strtolower( wp_generate_password( 20, false ) ); update_option( 'mro_furnizori_dosar', $d, false ); }
-	$c = wp_upload_dir( null, false )['basedir'] . "/magazin-ro/furnizori-$d"; if ( ! is_dir( $c ) && wp_mkdir_p( $c ) ) { file_put_contents( "$c/index.html", '' ); file_put_contents( "$c/.htaccess", "Require all denied\n" ); } return "$c/$id.$ce"; // phpcs:ignore
-}
+/** Fisierul furnizorului (dat) sau lista de schimbari (json). */
+function mro_furnizor_cale( int $id, string $ce = 'dat' ): string { return mro_dosar( 'furnizori' ) . "/$id.$ce"; }
 
 /** Pune fisierul nou in locul celui vechi, daca e un tabel. Intoarce motivul pentru care nu se poate sau ''. */
 function mro_furnizor_pune( int $id, string $t ): string {

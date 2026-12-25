@@ -26,10 +26,13 @@ if ( ! function_exists( 'mro_excel_in_csv' ) ) {
 		$l = $wpdb->get_col( $wpdb->prepare( "SELECT ID FROM {$wpdb->posts} WHERE post_type='product' AND post_status IN ('publish','draft','private','pending','future') AND post_title IN (%s,%s) AND ( post_date<=%s OR post_status='future' ) ORDER BY ID LIMIT 2", $n, wp_filter_kses( $n ), wp_date( 'Y-m-d H:i:s', $t ) ) );
 		return $l && ( 1 === count( $l ) || ! wc_string_to_bool( mro_cere( 'update_existing' ) ) ) ? (int) $l[0] : 0;
 	}
+	/** Pretul de achizitie intra doar cand magazinul are pornite costurile. */
+	function mro_excel_cu_cost(): bool { return \Automattic\WooCommerce\Utilities\FeaturesUtil::feature_is_enabled( 'cost_of_goods_sold' ); }
 	/** Numele de coloane pe care le scrie lumea, pe langa cele din WooCommerce. Un pret fara TVA nu devine singur pret de vanzare. */
 	function mro_excel_potriveste( array $l, array $antet ): array {
 		$ce = array( 'cod' => 'sku', 'ean' => 'global_unique_id', 'nume' => 'name', 'stoc' => 'stock_quantity', 'categorie' => 'category_ids', 'poze' => 'images', 'descriere' => 'description', 'descriere_scurta' => 'short_description', 'redus' => 'sale_price', 'redus_tva' => 'sale_price', 'vanzare' => 'regular_price', 'vanzare_tva' => 'regular_price', 'pret' => 'regular_price', 'pret_tva' => 'regular_price' );
-		$cunoscute = array( 'sku', 'name', 'regular_price', 'sale_price', 'stock_quantity', 'category_ids', 'images', 'description', 'short_description', 'global_unique_id' ); $u = get_option( 'woocommerce_weight_unit' ); $are = array_flip( array_intersect( $l, $cunoscute ) );
+		if ( mro_excel_cu_cost() ) { $ce += array( 'achizitie' => 'cogs_value', wc_tax_enabled() ? 'achizitie_fara' : 'achizitie_tva' => 'cogs_value' ); }
+		$cunoscute = array( 'cogs_value', 'sku', 'name', 'regular_price', 'sale_price', 'stock_quantity', 'category_ids', 'images', 'description', 'short_description', 'global_unique_id' ); $u = get_option( 'woocommerce_weight_unit' ); $are = array_flip( array_intersect( $l, $cunoscute ) );
 		foreach ( $l as $i => $c ) {
 			$a = (string) ( is_int( $i ) ? $antet[ $i ] ?? '' : $i ); if ( strtolower( $a ) !== $c ) { continue; } $k = mro_foaie_ce( $a ); $n = $ce[ $k ] ?? '';
 			if ( 'greutate' === $k && preg_match( '/\b(kg|g|gr|grame)\b/i', $a, $m ) && ( 'kg' === strtolower( $m[1] ) ? 'kg' : 'g' ) === $u ) { $n = 'weight'; } if ( $n && ! isset( $are[ $n ] ) ) { $l[ $i ] = $n; $are[ $n ] = 1; }
@@ -61,7 +64,8 @@ return array(
 		} );
 		add_action( 'admin_post_mro_excel_model', function () {
 			check_admin_referer( 'mro_excel_model' ); if ( ! current_user_can( 'import' ) && ! current_user_can( 'manage_woocommerce' ) ) { wp_die( 'Nu ai acces.' ); }
-			mro_panou_excel( 'model-produse.xlsx', array( 'Produse' => array( array( 'Cod', 'Denumire', 'Preț', 'Preț redus', 'Stoc', 'Categorie', 'Descriere', 'Poze', 'Cod de bare' ), array( 'EX-001', 'Produs de exemplu', 120.0, 99.9, 10, 'Categorie > Subcategorie', 'Textul de pe pagina produsului.', '', '' ), array( 'EX-002', 'Al doilea produs de exemplu', 45.5, '', 3, 'Categorie', '', '', '' ) ) ) );
+			$l = array( array( 'Cod', 'Denumire', 'Preț', 'Preț redus', 'Preț de achiziție', 'Stoc', 'Categorie', 'Descriere', 'Poze', 'Cod de bare' ), array( 'EX-001', 'Produs de exemplu', 120.0, 99.9, 55.0, 10, 'Categorie > Subcategorie', 'Textul de pe pagina produsului.', '', '' ), array( 'EX-002', 'Al doilea produs de exemplu', 45.5, '', '', 3, 'Categorie', '', '', '' ) );
+			mro_panou_excel( 'model-produse.xlsx', array( 'Produse' => mro_excel_cu_cost() ? $l : array_map( fn( $r ) => array_values( array_diff_key( $r, array( 4 => 1 ) ) ), $l ) ) );
 		} );
 	},
 );

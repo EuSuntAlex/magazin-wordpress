@@ -1,6 +1,6 @@
 # Magazin WordPress, șablon
 
-WordPress + WooCommerce, cu 80 de funcții care se opresc dintr-un comutator. Pentru un client nou schimbi aspectul și scoți ce nu îi trebuie.
+WordPress + WooCommerce, cu 84 de funcții care se opresc dintr-un comutator. Pentru un client nou schimbi aspectul și scoți ce nu îi trebuie.
 
 ## Pornire
 
@@ -59,7 +59,7 @@ Pagina Magazin > Funcții e împărțită pe grupurile de mai jos și are căuta
 |---|---|---|
 | `anpc` | ANPC și SAL | Linkul către ANPC și pictograma oficială pentru soluționarea alternativă a litigiilor (SAL), în subsol. Pictograma vine cu șablonul. |
 | `confirmare-legala` | Confirmarea comenzii, cu textele legale | Primul email despre comandă cuprinde tot ce cere OUG 34/2014: vânzătorul, plata, livrarea, dreptul de retragere cu formularul-tip, garanția, reclamațiile și textul întreg din Termeni, Retur și Livrare. Textele se iau din paginile magazinului. |
-| `cookies` | Cookies, consimțământ și Tag Manager | Banner cu „Accept” și „Refuz” la fel de vizibile, alegere pe categorii, Consent Mode v2. Încarcă GTM doar după acord. |
+| `cookies` | Cookies, consimțământ și Tag Manager | Banner cu „Accept” și „Refuz” la fel de vizibile, alegere pe categorii, Consent Mode v2. Încarcă GTM doar după acord. Când clientul se răzgândește, cookie-urile de statistică și de marketing se șterg. |
 | `date-firma` | Datele firmei | Denumire, CUI, sediu și contact, scrise o singură dată. Apar în subsol, în paginile legale și în emailuri. |
 | `gdpr` | Cereri GDPR din cont | Clientul cere din contul lui o copie a datelor sau ștergerea contului și confirmă pe email. Cererile apar în Magazin > Cereri GDPR și în „De făcut azi”, cu termenul de o lună. La ștergere dispar contul, abonarea, mesajele, coșurile și punctele; comenzile rămân. |
 | `garantie` | Garanția legală și eticheta GARAN | Notificarea europeană despre garanția legală, obligatorie din 27 septembrie 2026, pe pagina „Garanția legală” și pe fiecare produs. La o garanție a producătorului mai lungă de 2 ani, eticheta oficială GARAN. |
@@ -134,8 +134,9 @@ Pagina Magazin > Funcții e împărțită pe grupurile de mai jos și are căuta
 | Folder | Funcție | Ce face |
 |---|---|---|
 | `anunt` | Bară de anunț | Un rând deasupra antetului, pentru transport gratuit sau promoții. Se poate programa. Cât ține anunțul de vacanță, îi lasă locul. |
-| `feed-produse` | Feed Google, Meta și TikTok | Fișier XML cu toate produsele și variantele, la /feed-produse.xml. Se pune în Merchant Center, Meta Commerce Manager sau TikTok. |
-| `masurare` | Evenimente GA4 pentru Tag Manager | Vizualizare produs și listă, adăugare în coș, început de comandă și achiziție, cu valoarea reală. Achiziția se trimite o singură dată și are event_id; trimiterea de pe server nu e inclusă. |
+| `feed-produse` | Feed Google, Meta, TikTok și Compari | Fișier XML cu toate produsele și variantele, la /feed-produse.xml, cu perioada reducerii și, dacă vrei, costul livrării. Se pune în Merchant Center, Meta Commerce Manager sau TikTok. Cel pentru Compari se pornește separat. Vezi „Google, Meta, TikTok și Compari”. |
+| `masurare` | Evenimente GA4 pentru Tag Manager | Vizualizare produs și listă, adăugare în coș, început de comandă, livrarea și plata alese, achiziție cu valoarea reală. Achiziția se trimite o singură dată. Cu un cod GA4 și cheia lui, vânzările anulate, refuzate sau rambursate se scad singure din rapoarte. |
+| `meta-tiktok` | Meta și TikTok | Pentru pluginurile oficiale Meta și TikTok: pornesc doar cu acordul din banner și numără o vânzare o singură dată, după ce e confirmată. Magazin > Verificare spune dacă o rețea e numărată de două ori sau pornește fără acord. Vezi „Google, Meta, TikTok și Compari”. |
 | `redirectionari` | Redirecționări | Adresele magazinului vechi duc, cu 301, la produsele noi. Le lipești sau le încarci în Magazin > Redirecționări; acolo se strâng și adresele căutate care nu mai există. Vezi „Mutarea de pe alt site”. |
 | `seo` | SEO | Titlu și descriere pentru fiecare pagină, produs și categorie, imagine pentru rețele sociale, date structurate despre firmă. Se oprește singur dacă instalezi Yoast sau Rank Math. |
 | `whatsapp` | Buton WhatsApp | Buton fix pentru WhatsApp, care se dă la o parte când ar acoperi un buton sau un link. În coș e un rând sub total, iar la comandă lipsește. Pe pagina unui produs, mesajul începe cu numele și linkul lui. Apare doar dacă scrii numărul. |
@@ -146,6 +147,7 @@ Pagina Magazin > Funcții e împărțită pe grupurile de mai jos și are căuta
 |---|---|---|
 | `actualizari` | Actualizări din panou | Versiunile noi ale pluginului și ale temei apar în Panou control > Actualizări și se instalează de acolo. Setările, comenzile și paginile rămân. Se instalează doar ce e semnat cu cheia ta. Vezi „Versiuni noi pentru magazinele lansate”. |
 | `angajati` | Angajați | Rolul „Angajat”, pentru cine pregătește comenzile: vede comenzile, lista „De făcut azi” și ghidul, dar nu rapoartele, setările sau celelalte conturi. Vezi „Angajații și jurnalul”. |
+| `borderou-ramburs` | Banii de la curier | Încarci borderoul de ramburs și vezi ce comenzi livrate nu au fost plătite. La fiecare comandă rămâne scris când au venit banii. Vezi „Banii: curier, contabil, profit”. |
 | `contact` | Formular de contact | Formular [contact], cu protecție anti-spam. Mesajele ajung pe email și rămân salvate în administrare. |
 | `copii-siguranta` | Copii de siguranță | În fiecare noapte, o copie completă a magazinului, cu pluginul UpdraftPlus. Dacă trec două zile fără o copie bună, apare în „De făcut azi”. |
 | `curatenie` | Pagini mai ușoare | Scoate din pagini scripturile de emoji, versiunea WordPress și linkurile care nu se folosesc. |
@@ -159,6 +161,8 @@ Pagina Magazin > Funcții e împărțită pe grupurile de mai jos și are căuta
 | `lista-comenzi` | Plata și livrarea în lista de comenzi | În lista de comenzi vezi dacă s-a plătit, AWB-ul, ultima veste despre colet și cererile de retragere. |
 | `lista-pregatire` | Liste pentru depozit | Din comenzile selectate: o listă de cules, cu totalul pe produse, și câte o pagină de pregătire pe comandă, cu adresa, mesajul de cadou și observațiile. |
 | `panou-client` | Administrare simplificată | Pentru rolul „Administrator magazin”: meniu scurt, fără reclame și notificări de la pluginuri, cu lista „De făcut azi” pe prima pagină. Pagina de autentificare poartă sigla magazinului. |
+| `profit` | Preț de achiziție și profit | Câmp pentru prețul de achiziție la fiecare produs și, în Magazin > Profit, cât a rămas într-o lună după ce scazi marfa, pe produse și pe comenzi. Angajații și clienții nu văd prețurile de achiziție. |
+| `raport-contabil` | Raport contabil | Comenzile și retururile unei luni, cu CUI, TVA pe cote și felul plății, într-un fișier Excel pentru contabil: Magazin > Raport contabil. |
 | `raport-email` | Raport săptămânal pe email | Lunea dimineața: comenzi, vânzări față de săptămâna trecută, produsele cele mai vândute și stocul pe terminate. |
 | `securitate` | Securitate | Limitează încercările de autentificare, corect și în spatele Cloudflare, închide XML-RPC, ascunde numele utilizatorilor, adaugă antete de securitate și capcană anti-bot la înregistrare și recenzii. |
 | `smtp` | Email prin SMTP | Emailurile pleacă de pe adresa domeniului, ca să nu ajungă în spam. Fără server completat, WordPress trimite ca de obicei. |
@@ -233,6 +237,30 @@ WooCommerce > Comenzi > Adaugă comandă. Adaugi produsele, scrii adresa, apoi a
 
 Regulile care țin de coș nu se aplică aici: reducerea la cantitate, comanda minimă, punctele. Un cupon se pune din butonul „Aplică cuponul”.
 
+### Banii: curier, contabil, profit
+
+**Banii de la curier**, în Magazin > Banii de la curier:
+
+1. Descarci borderoul de ramburs din contul de curier, în Excel sau CSV, și îl încarci.
+2. Magazinul găsește singur coloanele și leagă fiecare rând de comanda lui, după AWB. Dacă nu le nimerește, le alegi tu.
+3. Vezi ce a găsit și confirmi. Abia atunci scrie în comenzi ziua și suma.
+
+- **Livrate, fără bani**: după 7 zile de la livrare, comanda apare în listă și în „De făcut azi”. Zilele se schimbă din Magazin > Funcții.
+- **De lămurit**: altă sumă decât trebuia, comandă plătită deja cu cardul sau trecută ca refuzată. Rămân acolo până le bifezi.
+- **Borderou greșit**: îl scoți din listă, iar comenzile lui așteaptă din nou banii.
+- Fișierul are nume și adrese de clienți, deci se șterge după ce confirmi.
+
+**Raportul contabil.** Alegi luna și descarci fișierul Excel. Totalul e exact suma comenzilor: pornește de la TVA-ul scris în ele, nu îl socotește din nou. Dacă magazinul face și facturile, luna e cea din data facturii; altfel, cea în care s-au încasat banii, iar un ramburs se socotește încasat la livrare. Comenzile fără factură și cele cu TVA-ul stricat de o modificare făcută de mână apar la „De verificat”.
+
+**Profitul.** Prețul de achiziție se scrie în pagina produsului, fără TVA dacă firma e plătitoare. Vine și singur, din lista furnizorului sau dintr-un Excel cu o coloană „Preț de achiziție”.
+
+- La vânzare, comanda ține minte prețul de achiziție din ziua aceea. Dacă îl schimbi mai târziu, lunile trecute rămân cum erau; dacă l-ai scris greșit, „Pune prețurile din produse” corectează luna.
+- Nu sunt scăzute transportul plătit curierului, reclamele, comisioanele și salariile.
+- Produsele fără preț de achiziție sunt arătate separat și nu intră în profit. La unul care nu te-a costat nimic scrii 0,01.
+- La o comandă rambursată toată, marfa se socotește întoarsă la tine.
+
+Borderoul e încercat cu tabele făcute de noi. Curierii nu își publică formatul, deci la primul client uită-te la ce a găsit înainte să confirmi. Raportul trebuie văzut o dată de contabil: întreabă-l după ce dată vrea luna și dacă îi ajung coloanele.
+
 ### Angajații și jurnalul
 
 Contul se face din Utilizatori > Adaugă utilizator, cu rolul „Angajat”. Omul vede comenzile, returul până la pasul banilor, listele pentru depozit, AWB-urile și ghidul. Din Magazin > Funcții > Angajați îi mai poți da două drepturi:
@@ -294,8 +322,16 @@ Se trec în `integrari` în fișierul clientului și se instalează singure. Ce 
 | Facturi, SmartBill sau Oblio | nimic: e funcția `facturi`, vezi „Facturile” | emailul contului, cheia API, seria de facturi |
 | Curier Sameday și easybox | `samedaycourier-shipping` (deja în exemplu) | utilizator și parolă API |
 | Curier Cargus | `cargus` | cheie API, utilizator |
+| Google: Analytics, Ads, Merchant Center | nimic: codul GTM se scrie la `cookies` | containerul Tag Manager, contul Merchant Center |
+| Meta (Facebook, Instagram) | `facebook-for-woocommerce` | contul de Business, cu pixelul lui |
+| TikTok | `tiktok-for-business` | contul de reclame |
+| Compari | nimic: e în funcția `feed-produse` | contul de magazin de la ei |
 | Copii de siguranță | `updraftplus` (deja în exemplu) | cont Google Drive sau Dropbox |
 | Autentificare în doi pași | `two-factor` (deja în exemplu) | nimic |
+
+Pentru EuPlătesc, FGO și FAN Courier nu am găsit plugin oficial pe wordpress.org; se iau de la furnizor.
+
+Coșul și comanda folosesc varianta clasică WooCommerce, nu cea cu blocuri, pentru că pluginul Cargus se leagă doar de ea. Comenzile se scriu și în tabelele vechi, pentru pluginurile care încă le citesc de acolo.
 
 ### Sameday și easybox
 
@@ -364,9 +400,35 @@ Pe calculatorul tău nu pleacă nicio factură. Pentru probe cu un cont de test 
 
 Legătura cu ambele programe e testată doar cu răspunsuri simulate, după documentația lor. La primul client: o comandă pe firmă, una pe persoană fizică, o rambursare totală și una parțială, verificate de contabil.
 
-Pentru EuPlătesc, FGO și FAN Courier nu am găsit plugin oficial pe wordpress.org; se iau de la furnizor.
+### Google, Meta, TikTok și Compari
 
-Coșul și comanda folosesc varianta clasică WooCommerce, nu cea cu blocuri, pentru că pluginul Cargus se leagă doar de ea. Comenzile se scriu și în tabelele vechi, pentru pluginurile care încă le citesc de acolo.
+Nimic nu măsoară înainte ca omul să accepte în bannerul de cookies. Dacă se răzgândește, cookie-urile lor se șterg.
+
+**Google.** Codul Tag Manager se scrie la „Cookies”, iar GA4 și Google Ads se adaugă în containerul lui. Magazinul îi dă evenimentele de comerț cu numele din GA4: `view_item_list`, `view_item`, `add_to_cart`, `begin_checkout`, `add_shipping_info`, `add_payment_info`, `purchase`.
+
+Un colet refuzat sau o comandă rambursată rămâne altfel vânzare în Analytics. Ca să se scadă singură, scrii în Magazin > Funcții > Evenimente GA4 codul `G-…` și o cheie făcută în contul lor, la Fluxuri de date > Measurement Protocol. Cheia se scrie pe găzduire: se păstrează criptată și nu merge pe alt domeniu.
+
+**Meta și TikTok.** Fiecare se măsoară dintr-un singur loc, ales în Magazin > Funcții > Meta și TikTok:
+
+| | Pluginul oficial | Tag Manager |
+|---|---|---|
+| Trimite | din browser și de pe server | doar din browser |
+| Ce faci | îl pui în `integrari` și îl legi de contul clientului, din pagina lui | adaugi etichetele în container |
+
+- Vânzarea se numără o singură dată, când clientul ajunge pe pagina de mulțumire și plata e confirmată. Comenzile scrise de tine în panou nu se numără, nici cele la care clientul a închis pagina înainte.
+- Dacă o rețea e și în plugin, și în Tag Manager, Magazin > Verificare îți spune. Tot acolo vezi un plugin nelegat de cont sau o pagină de cookies care nu pomenește rețeaua.
+- Magazin > Verificare deschide și prima pagină, ca un vizitator care nu a acceptat, și îți spune dacă un pixel pornește oricum: pus de cineva în temă, în alt plugin sau scăpat după o actualizare.
+- Dacă pluginul își trimite singur catalogul, nu mai pune și `/feed-produse.xml` în Commerce Manager: fiecare produs ar apărea de două ori.
+
+**Feedul** spune și până când ține o reducere, dacă are dată de sfârșit. Costul livrării intră în el cu `"feed-produse": { "transport": 1 }`, cum e în exemplu, și vine din setările de livrare. Dacă l-ai pus și în Merchant Center, contează cel din feed.
+
+**Compari** se pornește cu `"compari": 1`, iar în contul lor pui adresa `/feed-compari.xml`. Produsele fără stoc nu intră, fiindcă acolo plătești fiecare clic.
+
+**Găzduire cu cache de pagini** (LiteSpeed, Cloudflare): exclude vizitatorii care au cookie-ul `mro_acord`. Altfel, cine a acceptat primește pagina făcută pentru cine nu a ales încă, fără Meta și TikTok în ea.
+
+„Origine”, din pagina unei comenzi, se completează doar la clienții care au acceptat marketingul.
+
+Ce nu e probat: conturi adevărate de la Meta, TikTok și Google. Regulile de mai sus sunt încercate cu înlocuitori făcuți după codul public al pluginurilor (Meta for WooCommerce 3.7.10, TikTok 1.4.5). La primul client, urmărește o comandă în „Test Events” din contul fiecăruia. Numele câmpurilor pentru Compari sunt luate din ce se găsește public; la primul client, verifică fișierul în contul lor înainte să îl pornești.
 
 ## Înainte de lansare
 
@@ -380,6 +442,7 @@ Pe găzduire, în ordinea asta:
 - [ ] Parola de admin din `gata/<site>/parola-admin.txt` (exportul pune singur una nouă, nu „admin”)
 - [ ] Facturile: cheia scrisă în Magazin > Funcții > Facturi, apoi „Probează legătura” din Magazin > Verificare
 - [ ] Plata cu cardul: cheile reale în WooCommerce > Setări > Plăți, modul de test oprit, apoi o comandă mică plătită cu un card adevărat și rambursată
+- [ ] Google, Meta, TikTok: rândurile lor din Magazin > Verificare în regulă, apoi o comandă de probă cu bannerul acceptat, care apare o singură dată în fiecare cont
 - [ ] Adresa versiunilor: rândul „Versiunea magazinului” din Magazin > Verificare trebuie să fie în regulă
 - [ ] Google Drive sau Dropbox legat în Setări > UpdraftPlus, o copie făcută și una restaurată de probă
 - [ ] La urmă, Google: `"indexare": true` sau Setări > Citire
@@ -397,6 +460,7 @@ Ce nu poate vedea verificarea:
 - [ ] Garanție a producătorului mai lungă de 2 ani, dacă există: anii și marca pe produs, ca să apară eticheta GARAN
 - [ ] Comandă de probă cu fiecare metodă de plată, inclusiv rambursare și factură
 - [ ] Întreabă contabilul cum se facturează cardurile cadou: aici se aplică la comandă ca reducere, nu ca metodă de plată
+- [ ] Arată-i un raport din Magazin > Raport contabil: după ce dată vrea luna și ce coloane îi lipsesc
 - [ ] Tot el confirmă: la ce stare pleacă factura, dacă se trece ca încasată, stornoul parțial din SmartBill (o factură cu cantități negative) și numele cotei, dacă ai produse cu TVA 0%
 
 **Ai rămas pe dinafară, fiindcă nu mai vin emailurile cu codul?** Scrie în `wp-config.php` `define( 'MRO_FARA_DOI_PASI', true );`, intri doar cu parola, repari emailul, apoi ștergi rândul.
@@ -430,7 +494,7 @@ Butonul îl vede doar contul de administrator, deci de obicei îl apeși tu; rol
 
 Ce se întâmplă în magazinul clientului:
 
-- **Setările, comenzile, paginile și tema lui** rămân neatinse. Tabelele noi se fac singure la prima vizită; la un catalog mare, căutarea se completează apoi în fundal.
+- **Setările, comenzile, paginile și tema lui** rămân neatinse. Nici textele noi din paginile legale nu intră singure: le copiezi din `plugin/magazin-ro/pagini/` sau aplici din nou fișierul clientului, cu `wp magazin aplica`. Tabelele noi se fac singure la prima vizită; la un catalog mare, căutarea se completează apoi în fundal.
 - **O funcție nouă vine oprită**, cu eticheta „Nouă” în Magazin > Funcții. Cele cerute de lege pornesc singure. O setare nouă la o funcție veche trebuie deci să aibă implicit valoarea care nu schimbă nimic.
 - **Un modul pus doar în magazinul lui** rămâne, iar unul șters rămâne șters.
 - **Un fișier al șablonului schimbat direct pe găzduire** oprește actualizarea și panoul spune care e. Muți schimbarea în tema clientului sau urci arhiva de mână, dacă nu mai e nevoie de ea.

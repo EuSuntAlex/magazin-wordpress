@@ -139,7 +139,7 @@ $cea = $sku( 'CEA-GAL' ); $istoric( $cea, array( array( 45, 50 ) ) ); setari( 'p
 setari( 'promotii', array( 'reguli' => '' ) ); $istoric( $cea, array( array( 45, 50 ) ) );
 
 echo "Alte module\n"; $c = new Client(); $r = $c->ajax( 'intrebare', array( 'produs' => $sku( 'VSF' ), 'nume' => 'Dan', 'email' => 'dan@client.test', 'intrebare' => 'Este impermeabila pe interior?', 'text' => 'Este impermeabila pe interior?' ) ); t( 'intrebare la produs', ! empty( $r['success'] ), $r ); t( 'intrebarea ajunge la magazin', (bool) emailuri( 'catre: comenzi@huma.test | subiect: Întrebare despre' ) ); $r = $c->ajax( 'contact', array( 'nume' => 'Dan', 'email' => 'dan@client.test', 'mesaj' => 'Buna ziua, am o intrebare.' ) ); t( 'formularul de contact', ! empty( $r['success'] ), $r ); $r = $c->ajax( 'favorite', array( 'id' => $sku( 'VSF' ), 'ids' => (string) $sku( 'VSF' ) ) ); t( 'favorite', ! empty( $r['success'] ), $r );
-if ( function_exists( 'mro_feed_scrie' ) ) { mro_feed_scrie(); $f = glob( wp_upload_dir()['basedir'] . '/magazin-ro/*.xml' ) ?: glob( wp_upload_dir()['basedir'] . '/*/*.xml' ); $x = $f ? simplexml_load_file( $f[0] ) : false; t( 'feedul de produse e XML corect', $x && count( $x->xpath( '//item' ) ) > 20, $f ); }
+if ( function_exists( 'mro_feed_scrie' ) ) { mro_feed_scrie(); $f = array( mro_feed_cale() ); $x = is_file( $f[0] ) ? simplexml_load_file( $f[0] ) : false; t( 'feedul de produse e XML corect', $x && count( $x->xpath( '//item' ) ) > 20, $f ); }
 $h = $c->cere( '/produs/vaza-sfera/' ); preg_match_all( '#<script[^>]*type="application/ld\+json"[^>]*>(.*?)</script>#s', $h, $m ); t( 'datele structurate sunt JSON corect', $m[1] && ! array_filter( $m[1], fn( $j ) => null === json_decode( $j ) ) ); t( 'un singur <h1> pe produs', 1 === preg_match_all( '/<h1[\s>]/', $h ) );
 
 echo "Contul clientului\n"; $par = wp_generate_password( 18, false ); $anca = wp_insert_user( array( 'user_login' => 'anca', 'user_email' => 'anca@client.test', 'user_pass' => $par, 'role' => 'customer', 'first_name' => 'Anca', 'last_name' => 'Pop' ) );
@@ -214,6 +214,7 @@ require __DIR__ . '/facturi.php';
 require __DIR__ . '/plata.php';
 require __DIR__ . '/retur.php'; require __DIR__ . '/telefon.php'; require __DIR__ . '/livrare.php'; require __DIR__ . '/oameni.php';
 require __DIR__ . '/catalog.php'; require __DIR__ . '/foi.php'; require __DIR__ . '/import.php'; require __DIR__ . '/furnizori.php'; require __DIR__ . '/redirectionari.php';
+require __DIR__ . '/contabil.php'; require __DIR__ . '/borderou.php'; require __DIR__ . '/profit.php'; require __DIR__ . '/feeduri.php'; require __DIR__ . '/masurare.php';
 
 echo "Legaturile dintre foldere\n"; $def = array(); $cod = array(); $fise = fn( $x ) => glob( $x, GLOB_BRACE ) ?: array();
 foreach ( $fise( MRO_DIR . 'module/*/*.php' ) as $f ) { $m = basename( dirname( $f ) ); $cod[ $f ] = array( $m, (string) file_get_contents( $f ) ); preg_match_all( '/function\s+(mro_\w+)\s*\(/', $cod[ $f ][1], $y ); $def += array_fill_keys( $y[1], $m ); }

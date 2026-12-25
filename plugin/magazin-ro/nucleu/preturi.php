@@ -41,6 +41,13 @@ function mro_cost_scrie( WC_Product $p, ?float $v ): void {
 	if ( \Automattic\WooCommerce\Utilities\FeaturesUtil::feature_is_enabled( 'cost_of_goods_sold' ) ) { $p->set_cogs_value( $v ); return; }
 	if ( $v ) { update_post_meta( $p->get_id(), '_cogs_total_value', wc_format_decimal( $v ) ); } else { delete_post_meta( $p->get_id(), '_cogs_total_value' ); }
 }
+/** Cat costa o bucata, 0 daca nu e scris. Varianta fara pretul ei il are pe al produsului. Citit direct, merge si pentru cine nu are voie sa il vada. */
+function mro_cost( WC_Product $p ): float {
+	$c = get_post_meta( $p->get_id(), '_cogs_total_value', true ); if ( ! $p->is_type( 'variation' ) ) { return (float) $c; }
+	return '' === $c || 'yes' === get_post_meta( $p->get_id(), '_cogs_value_is_additive', true ) ? (float) $c + (float) get_post_meta( $p->get_parent_id(), '_cogs_total_value', true ) : (float) $c;
+}
+// Urmele de cost de pe randurile comenzii nu se arata, nici dupa ce opresti functia care le-a scris.
+add_filter( 'woocommerce_hidden_order_itemmeta', fn( $l ) => array_merge( $l, array( '_mro_cost', '_cogs_value' ) ) );
 /** Imparte o suma in bani dupa ponderi, fara sa piarda niciun ban: [cheie => pondere] devine [cheie => bani]. */
 function mro_imparte( int $suma, array $ponderi ): array {
 	$t = array_sum( $ponderi ); $r = array(); $a = 0; $dat = 0; if ( ! $t ) { return $r; }

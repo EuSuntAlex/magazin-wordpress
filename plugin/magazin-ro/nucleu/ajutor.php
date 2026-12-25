@@ -109,6 +109,12 @@ function mro_prea_des( string $ce, int $max, int $secunde ): bool {
 	return false;
 }
 
+/** Vizitatorul a fost de acord cu „statistica” sau cu „marketing”? Cu bannerul de cookies oprit, raspunsul e nu; un alt plugin de acord se leaga cu filtrul mro_acord. */
+function mro_acord( string $fel ): bool {
+	$a = mro_activ( 'cookies' ) ? json_decode( (string) wp_unslash( $_COOKIE['mro_acord'] ?? '' ), true ) : null; // phpcs:ignore
+	return (bool) apply_filters( 'mro_acord', is_array( $a ) && (int) ( $a['v'] ?? 0 ) === (int) mro_set( 'cookies', 'versiune' ) && ! empty( $a[ $fel ] ), $fel );
+}
+
 /** Un lacat in baza de date, pentru lucruri care nu au voie sa se faca de doua ori deodata (facturi, bani dati inapoi). Expira singur, daca procesul moare. */
 function mro_zavor( string $nume, int $secunde ): bool {
 	global $wpdb; $t = time(); $w = $wpdb->prepare( "INSERT IGNORE INTO {$wpdb->options} (option_name, option_value, autoload) VALUES (%s, %s, 'off')", $nume, $t + $secunde );
@@ -240,6 +246,12 @@ function mro_data_gmt( string $d, string $f = 'j M Y, H:i' ): string { return $d
 function mro_cate( int $n, string $unu, string $multe ): string {
 	$r = abs( $n ) % 100;
 	return $n . ( 1 === $n ? " $unu" : ( 0 === $n || ( $r > 0 && $r < 20 ) ? " $multe" : " de $multe" ) );
+}
+
+/** Un dosar pentru fisiere care nu sunt ale oricui: preturi de cumparare, borderouri. Are nume de neghicit, iar pe Apache nici nu se poate deschide din browser. */
+function mro_dosar( string $nume ): string {
+	$d = (string) get_option( "mro_{$nume}_dosar" ); if ( ! $d ) { $d = strtolower( wp_generate_password( 20, false ) ); update_option( "mro_{$nume}_dosar", $d, false ); }
+	$c = wp_upload_dir( null, false )['basedir'] . "/magazin-ro/$nume-$d"; if ( ! is_dir( $c ) && wp_mkdir_p( $c ) ) { file_put_contents( "$c/index.html", '' ); file_put_contents( "$c/.htaccess", "Require all denied\n" ); } return $c; // phpcs:ignore
 }
 
 function mro_nou_token( int $n = 32 ): string {

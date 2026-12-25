@@ -11,15 +11,15 @@ if ( ! function_exists( 'mro_plati' ) ) {
 		foreach ( WC()->payment_gateways()->payment_gateways() as $g ) { if ( 'yes' === $g->enabled && ! ( $virtual && 'cod' === $g->id ) ) { $l[ $g->id ] = wp_strip_all_tags( $g->get_title() ) . ( 'cod' === $g->id && $t > 0 ? ' (+' . mro_lei( $t ) . ')' : '' ); } }
 		return $l;
 	}
-	/** Metodele unei zone, cu pretul final: [ [nume, lei sau null daca pretul e o formula], … ] si pragul de transport gratuit. */
+	/** Metodele unei zone, cu pretul final: [ [nume, lei sau null daca pretul e o formula, felul: local_pickup, flat_rate, easybox, acasa…], … ] si pragul de transport gratuit. */
 	function mro_zona_livrari( array $metode ): array {
 		$l = array(); $gratis = 0.0; $cote = WC_Tax::get_base_tax_rates();
 		foreach ( $metode as $m ) {
 			if ( 'yes' !== $m->enabled ) { continue; }
-			if ( 'free_shipping' === $m->id ) { if ( in_array( $m->requires, array( 'min_amount', 'either' ), true ) ) { $gratis = (float) $m->min_amount; } elseif ( ! $m->requires ) { $l[] = array( $m->title, 0.0 ); } continue; }
-			if ( 'samedaycourier' === $m->id && function_exists( 'mro_sameday_pret' ) && mro_activ( 'sameday' ) ) { foreach ( mro_sameday_servicii() as $s ) { $p = mro_sameday_pret( $s[0], (int) $m->instance_id ); if ( $p > 0 ) { $l[] = array( mro_set( 'sameday', "nume_{$s[0]}" ), $p ); } } continue; }
+			if ( 'free_shipping' === $m->id ) { if ( in_array( $m->requires, array( 'min_amount', 'either' ), true ) ) { $gratis = (float) $m->min_amount; } elseif ( ! $m->requires ) { $l[] = array( $m->title, 0.0, $m->id ); } continue; }
+			if ( 'samedaycourier' === $m->id && function_exists( 'mro_sameday_pret' ) && mro_activ( 'sameday' ) ) { foreach ( mro_sameday_servicii() as $s ) { $p = mro_sameday_pret( $s[0], (int) $m->instance_id ); if ( $p > 0 ) { $l[] = array( mro_set( 'sameday', "nume_{$s[0]}" ), $p, $s[0] ); } } continue; }
 			$c = $m->get_option( 'cost' ); $c = '' === $c && 'local_pickup' === $m->id ? 0.0 : ( is_numeric( $c ) ? (float) $c : null ); if ( $c && 'taxable' === $m->tax_status && wc_tax_enabled() ) { $c = round( $c + array_sum( WC_Tax::calc_shipping_tax( $c, $cote ) ), 2 ); }
-			$l[] = array( $m->title, $c );
+			$l[] = array( $m->title, $c, $m->id );
 		}
 		return array( $l, $gratis );
 	}

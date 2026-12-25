@@ -75,6 +75,22 @@ function mro_ghid_teme(): array {
 			'Deschide redirecționările. Sus sunt adresele pe care le caută lumea și nu mai există.', 'Scrie la fiecare unde să ducă: adresa nouă, codul produsului sau numele lui. Dacă propunerea de sub câmp e bună, apasă pe ea.', 'Apasă <b>Salvează</b>. Cine intră pe adresa veche ajunge direct acolo.',
 		), array(), array( 'admin.php?page=mro-redirectionari', 'Deschide redirecționările' ) );
 	}
+	if ( $sef && mro_activ( 'borderou-ramburs' ) ) {
+		$l['ramburs'] = array( 'Verifici banii de la curier', array(
+			'Ia borderoul de ramburs din contul tău de la curier, în Excel sau CSV.', 'Deschide pagina de mai jos, alege fișierul și apasă <b>Verifică fișierul</b>. Vezi ce comenzi sunt în el, înainte să se scrie ceva.', 'Apasă butonul cu numărul de comenzi găsite. Fiecare comandă ține minte în ce zi i-au venit banii.',
+			'La <b>Livrate, fără bani de la curier</b> rămân cele pentru care nu ai primit nimic. Apasă <b>Descarcă lista pentru curier</b> și trimite-i-o: are AWB-urile și sumele, fără numele clienților.',
+		), array( 'Ai văzut banii direct în extrasul de cont? Bifează comenzile, alege ziua și apasă <b>Au venit banii pentru cele bifate</b>.' ), array( 'admin.php?page=mro-borderou', 'Deschide banii de la curier' ) );
+	}
+	if ( $sef && mro_activ( 'raport-contabil' ) ) {
+		$l['contabil'] = array( 'Trimiți cifrele lunii la contabil', array(
+			'Alege luna și apasă <b>Arată</b>.', 'Dacă apare și caseta „De verificat”, repară întâi comenzile din ea: nu au factură sau TVA-ul nu se potrivește cu suma.', 'Apasă <b>Descarcă pentru contabil</b> și trimite-i fișierul. Are fiecare comandă și fiecare retur, cu CUI-ul, TVA-ul pe cote și felul plății.',
+		), array( $facturi ? 'Luna se poate socoti după data facturii sau după data încasării. Întreabă contabilul de care are nevoie.' : '' ), array( 'admin.php?page=mro-raport-contabil', 'Deschide raportul' ) );
+	}
+	if ( $sef && mro_activ( 'profit' ) ) {
+		$l['profit'] = array( 'Vezi cât ai câștigat', array(
+			'Scrie prețul de achiziție în pagina produsului, lângă cel de vânzare. Clienții nu îl văd.', mro_activ( 'import-excel' ) && current_user_can( 'import' ) ? 'Ai multe produse? Fă un Excel cu coloanele „Cod” și „Preț de achiziție” și ' . $a( 'edit.php?post_type=product&page=product_importer', 'importă-l' ) . ', cu <b>Actualizează produsele existente</b> bifat.' : '', 'Deschide profitul, alege luna și apasă <b>Arată</b>. Vezi ce ți-a rămas după ce scazi marfa, în total și la fiecare produs.',
+		), array( 'Un produs fără preț de achiziție nu intră în profit. Dacă nu te-a costat nimic, scrie 0,01.', 'La o comandă rambursată toată, marfa se socotește întoarsă la tine.' ), array( 'admin.php?page=mro-profit', 'Deschide profitul' ) );
+	}
 
 	if ( $sef && mro_activ( 'vacanta' ) ) {
 		$l['vacanta'] = array( 'Închizi câteva zile', array( 'În setările funcției „Vacanță”, scrie <b>Prima zi în care nu lucrezi</b> și <b>Ultima zi în care nu lucrezi</b>.', 'Dacă nu vrei comenzi cât lipsești, bifează <b>Oprește comenzile cât ține</b>.', 'Apasă <b>Salvează</b>. Clienții văd anunțul, iar ziua de livrare se mută singură.' ), array(), array( 'admin.php?page=magazin-ro#modul-vacanta', 'Deschide setările de vacanță' ) );
