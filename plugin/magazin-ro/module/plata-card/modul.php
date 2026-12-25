@@ -55,6 +55,20 @@ return array(
 		// Daca pleaca si a doua oara, comanda se intoarce in „Eșuată”, de unde se poate plati din email. WooCommerce ar anula-o fara sa spuna nimanui.
 		add_filter( 'woocommerce_cancel_unpaid_order', function ( $da, $o ) { if ( ! $da || '' === (string) $o->get_meta( '_mro_plata_esuata' ) ) { return $da; } $o->update_status( 'failed', 'Clientul nu a terminat plata.' ); return false; }, 20, 2 );
 
+		// Raspunsurile bancii pot veni tarziu sau de doua ori, iar pluginurile PayU si Netopia nu stiu de „Expediată”, „Refuzată” si „Returnată”: ar trimite
+		// inapoi o comanda plecata ori ar anula-o, cu storno cu tot. Dupa ce a pornit, de la ei se primeste doar rambursarea. Cine a trecut pe alta metoda nu
+		// mai pierde comanda din cauza platii lasate balta; banii veniti totusi se iau in seama.
+		$intarziate = array();
+		add_action( 'woocommerce_before_order_object_save', function ( $o ) use ( &$intarziate ) {
+			$in = $o->get_changes()['status'] ?? ''; if ( ! $in || 'refunded' === $in || ! preg_grep( '/^woocommerce_api_/', $GLOBALS['wp_current_filter'] ) ) { return; }
+			$p = current( array_filter( mro_procesatoare(), fn( $p ) => ! empty( $p['api'] ) && preg_grep( '/^woocommerce_api_' . preg_quote( $p['api'], '/' ) . '/', $GLOBALS['wp_current_filter'] ) ) ); if ( ! $p ) { return; }
+			$v = $o->get_base_data(); $din = $v['status']; $pornita = in_array( $din, array_merge( wc_get_is_paid_statuses(), array( 'refuzata', 'returnata', 'refunded' ) ), true ) || 'cancelled' === $din && $v['date_paid'];
+			if ( ! $pornita && ( str_starts_with( $o->get_payment_method(), $p['ale_lui'] ) || in_array( $in, wc_get_is_paid_statuses(), true ) ) ) { return; }
+			$o->set_status( $din ); $o->set_date_completed( $v['date_completed'] ); ( function () { $this->status_transition = false; } )->call( $o ); $intarziate[ $o->get_id() ] = true;
+			$o->add_order_note( sprintf( 'Răspuns întârziat de la %s: „%s”. Starea comenzii rămâne „%s”.', $p['nume'], wc_get_order_status_name( $in ), wc_get_order_status_name( $din ) ) );
+		} );
+		add_filter( 'woocommerce_can_reduce_order_stock', function ( $da, $o ) use ( &$intarziate ) { return $da && empty( $intarziate[ $o->get_id() ] ); }, 10, 2 );
+
 		// Emailul catre client. Un subiect scris de tine in WooCommerce > Setari > Emailuri ramane cum l-ai scris.
 		foreach ( array( 'subject' => 'Plata pentru comanda %s nu a reușit', 'heading' => 'Plata nu a reușit' ) as $k => $x ) {
 			add_filter( "woocommerce_email_{$k}_customer_failed_order", fn( $t, $o, $e = null ) => $o instanceof WC_Order && $e instanceof WC_Email && in_array( (string) $e->get_option( $k ), array( '', $e->{"get_default_$k"}() ), true ) ? sprintf( $x, $o->get_order_number() ) : $t, 10, 3 );

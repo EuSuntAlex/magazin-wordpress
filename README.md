@@ -218,9 +218,12 @@ Ce se întâmplă cu o comandă:
 - **Cardul e refuzat.** Clientul poate încerca pe loc alt card, iar comanda rămâne aceeași. Dacă renunță, după 10 minute primește emailul cu „Plătește comanda”, care o deschide direct. Acolo poate alege și transferul sau rambursul; taxa de ramburs nu se mai adaugă. Tu primești emailul despre comanda eșuată tot atunci, nu la fiecare încercare.
 - **Banca răspunde târziu.** Pagina spune că așteptăm confirmarea și se schimbă singură. Abia după un minut îi arată cum reia plata, ca să nu plătească de două ori.
 - **Pleacă de pe pagina băncii.** După 2 ore comanda se anulează și produsele se eliberează; emailul despre coșul abandonat îi reface coșul. Dacă banii vin totuși după anulare, comanda pornește.
+- **Banca răspunde de două ori sau foarte târziu.** O comandă pornită rămâne unde e: nu se întoarce din „Expediată” și nu se anulează. Răspunsul rămâne scris în notele ei.
 - **Anulezi o comandă plătită.** Apare în „De făcut azi” până dai banii înapoi.
 
-**Banii înapoi**: la Stripe și PayU, cu „Rambursează” din comandă. La Netopia se dau doar din contul lor; comanda o spune scris lângă buton.
+**Banii înapoi**: la Stripe și PayU, cu „Rambursează” din comandă. La Netopia se dau doar din contul lor; comanda o spune scris lângă buton. La PayU, ce dai înapoi din contul lor nu apare și în comandă, deci folosește butonul.
+
+La PayU, în contul lor lași pornită încasarea automată: altfel fiecare plată așteaptă să o aprobi acolo. Reclama lor la rate pornește oprită; o pornești din setările pluginului, dacă ai contract de rate.
 
 Apple Pay și Google Pay au nevoie de comenzi prin API, oprite de „Protecție la comenzi false”. Dacă le vrei, pornești „Permite comenzi prin API” acolo, apoi butoanele în Stripe.
 

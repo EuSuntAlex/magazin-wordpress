@@ -9,6 +9,7 @@ if ( function_exists( 'mro_procesatoare' ) ) { return; }
 
 /**
  * metoda     id-ul metodei din WooCommerce; ale_lui: cu ce incep id-urile tuturor metodelor din plugin
+ * api        cu ce incepe adresa la care confirma plata (?wc-api=…), daca raspunsurile lui trebuie pazite; vezi „raspunsurile bancii” in modul.php
  * test       e pe modul de test?
  * lipsa      cheile necompletate, pentru modul de test sau pentru cel real
  * probleme   setari care strica ceva, spuse pe intelesul celui care le poate schimba
@@ -27,16 +28,18 @@ function mro_procesatoare(): array {
 			'setari'   => array( 'stripe' => array( 'enabled' => 'yes', 'express_checkout' => 'no' ) ), 'pe_test' => array( 'stripe' => array( 'testmode' => 'yes' ) ),
 		),
 		'payu'    => array(
-			'nume' => 'PayU', 'plugin' => 'woo-payu-payment-gateway', 'metoda' => 'payustandard', 'ale_lui' => 'payu', 'rambursare' => '',
+			'nume' => 'PayU', 'plugin' => 'woo-payu-payment-gateway', 'metoda' => 'payustandard', 'ale_lui' => 'payu', 'api' => 'wc_gateway_payu', 'rambursare' => '',
 			'test'     => fn() => 'yes' === ( $o( 'woocommerce_payustandard_settings' )['sandbox'] ?? 'no' ),
-			'lipsa'    => function ( bool $test ) use ( $o, $gol ) { $t = $test ? 'global_sandbox_' : 'global_'; return $gol( $o( 'payu_settings_option_name' ), array( "{$t}pos_id" => 'POS ID', "{$t}md5" => 'a doua cheie (MD5)', "{$t}client_id" => 'OAuth client_id', "{$t}client_secret" => 'OAuth client_secret' ) ); },
+			// Cheile sunt cele globale sau, daca debifezi asta la metoda, ale ei.
+			'lipsa'    => function ( bool $test ) use ( $o, $gol ) { $s = $o( 'woocommerce_payustandard_settings' ); $g = 'yes' === ( $s['use_global'] ?? 'yes' ); $t = ( $g ? 'global_' : '' ) . ( $test ? 'sandbox_' : '' ); return $gol( $g ? $o( 'payu_settings_option_name' ) : $s, array( "{$t}pos_id" => 'POS ID', "{$t}md5" => 'a doua cheie (MD5)', "{$t}client_id" => 'OAuth client_id', "{$t}client_secret" => 'OAuth client_secret' ) ); },
 			// „În așteptare” scade stocul si trimite confirmarea inainte ca omul sa plateasca.
 			'probleme' => fn() => 'pending' !== ( $o( 'payu_settings_option_name' )['global_default_on_hold_status'] ?? '' ) ? array( 'Cât timp clientul e pe pagina PayU, comanda trebuie să fie „Plată în așteptare”. Altfel stocul scade și confirmarea pleacă înainte de plată.' ) : array(),
 			'setari'   => array( 'payustandard' => array( 'enabled' => 'yes', 'description' => 'Introduci datele cardului pe pagina securizată PayU, apoi te întorci aici.' ), 'payulistbanks' => array( 'enabled' => 'no' ), 'payucreditcard' => array( 'enabled' => 'no' ) ),
-			'optiuni'  => array( 'payu_settings_option_name' => array( 'global_default_on_hold_status' => 'pending' ) ), 'pe_test' => array( 'payustandard' => array( 'sandbox' => 'yes' ) ),
+			// Reclama la rate apare implicit pe lista, pe produs, in cos si la comanda; are rost doar cu contract de rate.
+			'optiuni'  => array( 'payu_settings_option_name' => array( 'global_default_on_hold_status' => 'pending', 'global_after_canceled_payment_status' => 'failed' ) + array_fill_keys( array( 'credit_widget_on_listings', 'credit_widget_on_product_page', 'credit_widget_on_cart_page', 'credit_widget_on_checkout_page' ), 'no' ) ), 'pe_test' => array( 'payustandard' => array( 'sandbox' => 'yes' ) ),
 		),
 		'netopia' => array(
-			'nume' => 'Netopia', 'plugin' => 'netopia-payments-payment-gateway', 'metoda' => 'netopiapayments', 'ale_lui' => 'netopiapayments',
+			'nume' => 'Netopia', 'plugin' => 'netopia-payments-payment-gateway', 'metoda' => 'netopiapayments', 'ale_lui' => 'netopiapayments', 'api' => 'netopiapayments',
 			'rambursare' => 'După ce îi dai înapoi acolo, rambursarea apare singură în comandă, deci nu o mai scrie aici. Produsele le pui în stoc de mână.',
 			'test'     => fn() => 'yes' === ( $o( 'woocommerce_netopiapayments_settings' )['environment'] ?? 'no' ),
 			'lipsa'    => function ( bool $test ) use ( $o, $gol ) { $t = $test ? 'sandbox' : 'live'; $s = $o( 'woocommerce_netopiapayments_settings' ); foreach ( array( 'cer', 'key' ) as $k ) { $s[ $k ] = (string) get_option( "woocommerce_netopiapayments_{$t}_{$k}_content", '' ); } return $gol( $s, array( 'account_id' => 'semnătura contului', 'cer' => 'certificatul (.cer)', 'key' => 'cheia privată (.key)' ) ); },
