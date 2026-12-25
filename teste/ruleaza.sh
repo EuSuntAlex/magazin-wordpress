@@ -2,7 +2,8 @@
 # Face un magazin de proba de la zero (separat de al tau), il testeaza si il sterge.
 B="$(cd "$(dirname "$0")/.." && pwd)"; T="$(mktemp -d /tmp/magazin-test.XXXX)"
 export MAGAZIN_LOCAL="$T/local" MAGAZIN_SITE="$T/site" MAGAZIN_PORT="${TEST_PORT:-8097}"
-curata() { "$B/bin/opreste.sh" >/dev/null 2>&1; [ -n "$PASTREAZA" ] && echo "Pastrat in $T" || rm -rf "$T"; }; trap curata EXIT
+# Si magazinul refacut din copie: daca proba lui pica, baza lui de date ar ramane pornita.
+curata() { "$B/bin/opreste.sh" >/dev/null 2>&1; MAGAZIN_LOCAL="$T/refacut/local" MAGAZIN_SITE="$T/refacut/site" "$B/bin/opreste.sh" >/dev/null 2>&1; [ -n "$PASTREAZA" ] && echo "Pastrat in $T" || rm -rf "$T"; }; trap curata EXIT
 mkdir -p "$T/local" "$T/site/wp-content/plugins" "$T/site/wp-content/languages"
 # Copiaza WordPress si pluginurile din site/, ca sa nu le descarce din nou.
 if [ -f "$B/site/wp-load.php" ]; then (cd "$B/site" && cp -R wp-admin wp-includes *.php "$T/site/" && rm -f "$T/site/wp-config.php" && for x in woocommerce samedaycourier-shipping updraftplus two-factor; do [ ! -d "wp-content/plugins/$x" ] || cp -R "wp-content/plugins/$x" "$T/site/wp-content/plugins/"; done && cp -R wp-content/languages "$T/site/wp-content/"); fi
