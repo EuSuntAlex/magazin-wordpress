@@ -106,7 +106,7 @@ function mro_retur_plateste( WC_Order $o, array $r, array $x ) {
 
 /** Randurile rambursarii, pentru storno si rapoarte: suma se imparte pe produse, apoi pe net si TVA, la ban. */
 function mro_retur_randuri( WC_Order $o, array $q, array $s, bool $cu_livrarea, int $suma ): array {
-	$p = $s['produse'] + ( $cu_livrarea ? $s['taxe'] : array() ); $b = array_sum( $p ) ? mro_imparte( $suma, $p ) : array(); $r = array();
+	$p = $s['produse'] + $s['sgr'] + ( $cu_livrarea ? $s['taxe'] : array() ); $b = array_sum( $p ) ? mro_imparte( $suma, $p ) : array(); $r = array();
 	foreach ( $p as $id => $v ) {
 		$i = $o->get_item( $id ); $tva = array_map( 'mro_retur_bani', array_filter( $i->get_taxes()['total'] ?? array(), 'is_numeric' ) ); $x = mro_imparte( $b[ $id ] ?? 0, array( 'net' => mro_retur_bani( (float) $i->get_total() + (float) $i->get_total_tax() ) - array_sum( $tva ) ) + $tva );
 		$r[ $id ] = array( 'qty' => $q[ $id ] ?? 0, 'refund_total' => ( $x['net'] ?? 0 ) / 100, 'refund_tax' => array_map( fn( $t ) => $t / 100, array_diff_key( $x, array( 'net' => 1 ) ) ) );

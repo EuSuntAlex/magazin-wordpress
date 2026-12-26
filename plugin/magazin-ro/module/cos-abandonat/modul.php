@@ -28,7 +28,7 @@ return array(
 			$e = sanitize_email( mro_cere( 'email' ) );
 			if ( ! is_email( $e ) || WC()->cart->is_empty() || $sters( $e ) || mro_prea_des( 'cos', 30, HOUR_IN_SECONDS ) ) { return array(); }
 			$c = array();
-			foreach ( WC()->cart->get_cart() as $x ) { $c[] = array( 'p' => $x['product_id'], 'v' => $x['variation_id'], 'a' => $x['variation'], 'q' => $x['quantity'] ); }
+			foreach ( WC()->cart->get_cart() as $x ) { $c[] = array( 'p' => $x['product_id'], 'v' => $x['variation_id'], 'a' => $x['variation'], 'q' => $x['quantity'] ) + array_filter( array( 'd' => array_filter( $x, fn( $k ) => str_starts_with( (string) $k, 'mro_' ), ARRAY_FILTER_USE_KEY ) ) ); /* d: textul gravat, cui se trimite cardul cadou */ }
 			$t = WC()->session->get( 'mro_cos_token' ); $acum = current_time( 'mysql', true );
 			$d = array( 'email' => $e, 'nume' => mro_cere( 'nume' ), 'limba' => mro_limba(), 'cos' => wp_json_encode( $c ), 'total' => WC()->cart->get_displayed_subtotal(), 'actualizat' => $acum );
 			if ( $t && $wpdb->get_var( $wpdb->prepare( "SELECT id FROM {$wpdb->prefix}mro_cosuri WHERE token=%s AND recuperat=0", $t ) ) ) {
@@ -87,7 +87,7 @@ return array(
 				wp_die( 'Gata. Nu îți mai trimitem emailuri despre coș.', 'Dezabonare', array( 'response' => 200, 'link_url' => home_url( '/' ), 'link_text' => 'Înapoi la magazin' ) );
 			}
 			WC()->cart->empty_cart();
-			foreach ( json_decode( $r->cos, true ) ?: array() as $x ) { WC()->cart->add_to_cart( (int) $x['p'], (int) $x['q'], (int) $x['v'], (array) $x['a'] ); }
+			foreach ( json_decode( $r->cos, true ) ?: array() as $x ) { WC()->cart->add_to_cart( (int) $x['p'], (int) $x['q'], (int) $x['v'], (array) $x['a'], (array) ( $x['d'] ?? array() ) ); }
 			WC()->session->set( 'mro_cos_token', $r->token );
 			$cp = mro_cere( 'mro_cupon' );
 			if ( $cp ) { WC()->cart->apply_coupon( wc_format_coupon_code( $cp ) ); }

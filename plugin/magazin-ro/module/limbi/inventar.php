@@ -28,7 +28,7 @@ function mro_limbi_texte_postare( WP_Post $x ): array {
 	if ( 'product' === $x->post_type && ( $p = wc_get_product( $x ) ) ) {
 		foreach ( $p->get_attributes() as $a ) { if ( $a instanceof WC_Product_Attribute && ! $a->is_taxonomy() ) { $h[] = '<p>' . implode( '</p><p>', array_map( 'esc_html', array_merge( array( $a->get_name() ), $a->get_options() ) ) ) . '</p>'; } }
 		foreach ( $p->is_type( 'variable' ) ? $p->get_children() : array() as $v ) { $h[] = (string) get_post_meta( $v, '_variation_description', true ); }
-		array_push( $h, $p->get_purchase_note( 'edit' ), $m( '_button_text' ), esc_html( $m( '_mro_insigna' ) ), nl2br( esc_html( $m( '_mro_avertismente' ) ) ) );
+		array_push( $h, $p->get_purchase_note( 'edit' ), $m( '_button_text' ), esc_html( $m( '_mro_insigna' ) ), nl2br( esc_html( $m( '_mro_avertismente' ) ) ), ...array_map( 'strval', (array) apply_filters( 'mro_texte_produs', array(), $p ) ) );
 	}
 	array_push( $h, esc_html( $m( '_mro_titlu' ) ), esc_html( $m( '_mro_descriere' ) ) ); foreach ( $h as $y ) { if ( '' !== trim( (string) $y ) ) { array_push( $t, ...mro_limbi_bucati( (string) $y ) ); } } return array_values( array_unique( $t ) );
 }

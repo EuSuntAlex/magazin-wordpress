@@ -27,5 +27,7 @@ function mro_curs_la_nevoie(): void { delete_option( 'mro_bnr' ); if ( ! mro_cur
 
 /** Codul monedei in care vede clientul preturile; gol inseamna lei. In panou, in sarcinile programate si cat se scrie comanda e mereu gol. */
 function mro_valuta(): string { return empty( $GLOBALS['mro_in_lei'] ) && function_exists( 'mro_monede_aleasa' ) ? mro_monede_aleasa() : ''; }
+/** Ce ii trebuie scriptului (M.bani) ca sa scrie o suma in moneda aleasa. */
+function mro_valuta_atribute(): string { $v = mro_valuta(); return 'data-moneda="' . esc_attr( html_entity_decode( get_woocommerce_currency_symbol( $v ) ) ) . '" data-curs="' . esc_attr( $v ? mro_curs( $v ) : 1 ) . '" data-zecimale="' . ( 'HUF' === $v ? 0 : 2 ) . '"'; }
 /** Ruleaza ceva cu sumele in lei, orice moneda ar fi ales clientul. */
 function mro_in_lei( callable $f ) { $v = $GLOBALS['mro_in_lei'] ?? false; $GLOBALS['mro_in_lei'] = true; try { return $f(); } finally { $GLOBALS['mro_in_lei'] = $v; } }

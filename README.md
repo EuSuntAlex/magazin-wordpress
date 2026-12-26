@@ -1,6 +1,6 @@
 # Magazin WordPress, șablon
 
-WordPress + WooCommerce, cu 90 de funcții care se opresc dintr-un comutator. Pentru un client nou schimbi aspectul și scoți ce nu îi trebuie.
+WordPress + WooCommerce, cu 96 de funcții care se opresc dintr-un comutator. Pentru un client nou schimbi aspectul și scoți ce nu îi trebuie.
 
 ## Pornire
 
@@ -61,7 +61,7 @@ Pagina Magazin > Funcții e împărțită pe grupurile de mai jos și are căuta
 | `confirmare-legala` | Confirmarea comenzii, cu textele legale | Primul email despre comandă cuprinde tot ce cere OUG 34/2014: vânzătorul, plata, livrarea, dreptul de retragere cu formularul-tip, garanția, reclamațiile și textul întreg din Termeni, Retur și Livrare. Textele se iau din paginile magazinului. |
 | `cookies` | Cookies, consimțământ și Tag Manager | Banner cu „Accept” și „Refuz” la fel de vizibile, alegere pe categorii, Consent Mode v2. Încarcă GTM doar după acord. Când clientul se răzgândește, cookie-urile de statistică și de marketing se șterg. |
 | `date-firma` | Datele firmei | Denumire, CUI, sediu și contact, scrise o singură dată. Apar în subsol, în paginile legale și în emailuri. |
-| `gdpr` | Cereri GDPR din cont | Clientul cere din contul lui o copie a datelor sau ștergerea contului și confirmă pe email. Cererile apar în Magazin > Cereri GDPR și în „De făcut azi”, cu termenul de o lună. La ștergere dispar contul, abonarea, mesajele, coșurile, punctele și istoricul coletelor refuzate; comenzile rămân. |
+| `gdpr` | Cereri GDPR din cont | Clientul cere din contul lui o copie a datelor sau ștergerea contului și confirmă pe email. Cererile apar în Magazin > Cereri GDPR și în „De făcut azi”, cu termenul de o lună. La ștergere dispar contul, abonarea, mesajele, coșurile, punctele, istoricul coletelor refuzate și pozele trimise pentru produse personalizate; comenzile rămân. |
 | `garantie` | Garanția legală și eticheta GARAN | Notificarea europeană despre garanția legală, obligatorie din 27 septembrie 2026, pe pagina „Garanția legală” și pe fiecare produs, în limba paginii. La o garanție a producătorului mai lungă de 2 ani, eticheta oficială GARAN. |
 | `plata-livrare` | Cum plătești și unde livrăm | Metodele de plată, țările și prețurile de livrare în subsol, în coș și la începutul comenzii. Pe produs: cât costă livrarea, de la cât e gratuită, câte zile de retur, cum plătești. Se iau singure din setările de livrare, cu zonele lor, deci sunt aceleași și pe pagina Livrare. Oriunde altundeva: `[preturi_livrare]`, `[plata_livrare]`. |
 | `pret-30-zile` | Cel mai mic preț din 30 de zile | Ține istoricul prețurilor. Prețul tăiat și procentul pornesc de la cel mai mic preț din cele 30 de zile dinaintea reducerii, cum cere legea. Dacă prețul nou nu e mai mic decât acela, produsul nu apare ca redus. |
@@ -103,17 +103,23 @@ Pagina Magazin > Funcții e împărțită pe grupurile de mai jos și are căuta
 
 | Folder | Funcție | Ce face |
 |---|---|---|
+| `alimente` (oprit) | Alimente | Ingredientele, cu alergenii îngroșați, valorile nutriționale, păstrarea, originea și prețul pe kilogram, cum cere Regulamentul (UE) 1169/2011 la vânzarea online. Vezi „Tipuri de magazin”. |
+| `bauturi` (oprit) | Băuturi (garanție SGR și 18+) | Garanția SGR separat de preț, în coș, în comandă și pe factură, dată înapoi la retur. Tăria alcoolică și bifa „Am împlinit 18 ani” la comandă, pentru alcool și energizante. |
 | `cautare-live` | Căutare cu rezultate pe loc | Produse și categorii pe măsură ce scrii. Înțelege pluralul, mai multe cuvinte, greșelile mici de scriere, lipsa diacriticelor și codul unei variante. Ține minte ce au căutat clienții și nu au găsit. |
 | `comparare` | Comparare produse | Până la 4 produse alăturate: preț, stoc, dimensiuni și toate atributele. |
 | `cos-lipit` | Buton de coș mereu vizibil | Pe pagina de produs, numele, prețul și butonul rămân jos pe ecran când derulezi. |
+| `cosmetice` (oprit) | Cosmetice | Lista de ingrediente (INCI), termenul după deschidere, la ce și cum se folosește, prețul pe litru. |
+| `electrice` (oprit) | Electrice și electronice | Timbrul verde scris pe produs, în comandă și pe factură. Clasa energetică lângă preț, cu eticheta și fișa produsului la un clic. Clientul poate cere preluarea aparatului vechi. |
 | `favorite` | Favorite | Inimă pe fiecare produs și pagină cu lista. Merge și fără cont; după autentificare, lista rămâne în cont. |
 | `ghid-marimi` | Ghid de mărimi | O pagină aleasă pe categorie se deschide în fereastră, lângă alegerea mărimii. |
 | `insigne` | Insigne pe produse | Reducerea în procente, „Nou”, „Ultimele bucăți”, „Cel mai vândut” și un text propriu pe produs. Se calculează din date reale. |
 | `intrebari` | Întrebări despre produs | Clienții întreabă pe pagina produsului. Răspunzi din administrare; clientul primește răspunsul pe email, iar întrebarea apare public. |
 | `mostre` | Mostre de culoare și butoane pentru variante | Înlocuiește listele de variante cu butoane și mostre de culoare. Arată culorile și în grila de produse, și în filtre. Când cineva filtrează după o culoare, produsele din listă apar în culoarea aceea. Varianta epuizată e tăiată cu o linie, dar se poate alege pentru alerta de stoc. |
 | `partajare` | Trimite unui prieten | Buton care deschide meniul de partajare al telefonului sau copiază linkul. Fără scripturi de la rețele sociale. |
+| `personalizare` | Produse personalizate | Clientul scrie textul gravat, alege din lista ta sau trimite o poză, cu sau fără preț în plus. Cu text sau poză, produsul nu se mai poate returna, iar clientul vede asta înainte să comande. Vezi „Produse personalizate”. |
 | `precomanda` | Precomandă | Pentru produse care încă nu au sosit: butonul devine „Precomandă”, iar data livrării apare pe produs, în coș și în comandă. |
 | `pret-euro` (oprit) | Preț orientativ în euro | Sub prețul în lei apare echivalentul în euro, la cursul BNR al zilei. Plata rămâne în lei. Dacă vrei ca omul să aleagă moneda, folosește `monede`. |
+| `pret-unitate` (oprit) | Preț pe kg, litru sau metru | Lângă preț apare și cât costă un kilogram, un litru, un metru sau o bucată (HG 947/2000). Pe produs scrii doar cantitatea, de exemplu „500 g”. Pornește singură la `alimente`, `bauturi` și `cosmetice`. |
 | `recenzii` | Recenzii verificate, cu poze | Doar cine a cumpărat poate scrie. Se pot adăuga până la 3 poze. După livrare, clientul primește un email care îi cere părerea; linkul din el merge și pentru comenzile fără cont. Pe site, „Ana Pop” apare ca „Ana P.”. |
 | `stoc-alerta` | Anunță-mă când revine în stoc | La produsele și variantele epuizate, clientul lasă emailul și primește un mesaj automat când revin. Lista e în WooCommerce > Notificări. |
 | `vazute-recent` | Văzute recent | Ultimele produse văzute, pe pagina de produs și oriunde pui [vazute_recent]. Lista stă doar în browserul clientului. |
@@ -350,6 +356,29 @@ La un catalog mare, le aduci din CSV (Produse > Importă). Coloanele cu numele a
 
 Eticheta GARAN apare doar când scrii o garanție a producătorului de cel puțin 3 ani și marca. Fișierele ei și notificarea sunt cele de pe commission.europa.eu; nu le modifica.
 
+### Tipuri de magazin
+
+În fișierul clientului pornești doar ce vinde: `"module": { "alimente": 1 }`, `"electrice": 1`, `"bauturi": 1` sau `"cosmetice": 1`. Dacă doar o parte din magazin e de felul acela, scrii categoriile: `"setari": { "alimente": { "categorii": "Dulciuri, Conserve" } }`. Fără categorii, tot magazinul e de felul lui.
+
+- **Pe produs** apare o filă nouă („Aliment”, „Electrice”, „Băutură”, „Cosmetic”), iar cantitatea se scrie sub preț: `500 g`, `0,75 l`, `6 x 330 ml`. La un catalog mare, Produse > Exportă scoate fișierul cu toate coloanele; îl completezi și îl aduci înapoi.
+- **Ce lipsește** la fiecare produs scrie în Magazin > Verificare, cu link către lista lor.
+- **Alimente.** Alergenii bifați se îngroașă singuri în lista de ingrediente. Valorile nutriționale se pot scrie și la vrac, și la produsele făcute în cantități mici, dar nu ți le cere.
+- **Electrice.** Timbrul verde e deja în preț: scrii doar cât din el este. Eticheta energetică e poza de la furnizor sau pagina din registrul european (numărul EPREL).
+- **Băuturi.** Garanția SGR e 0,50 lei pe ambalaj, pentru toate felurile de ambalaj. Pe produs scrii câte ambalaje are: 1 la o sticlă, 6 la un bax. Se adună o singură dată, sub produse, fără TVA, și se dă înapoi cu produsul returnat. La un schimb nu se cere încă o dată.
+- **Peste 18 ani.** Alcoolul de peste 1,2% și energizantele cer bifa de vârstă la comandă. Poți porni și întrebarea de la intrarea în magazin sau poți scoate easybox-ul la aceste produse.
+- **Cosmetice.** Avertismentele și firma responsabilă se scriu la „Producător și siguranță”.
+
+Textele de lege citite: Regulamentul (UE) 1169/2011, anexele despre eticheta energetică, HG 1074/2021 (SGR), OUG 5/2015. Pentru HG 947/2000 (prețul pe unitate) și pentru cosmetice am avut doar surse secundare, iar că garanția SGR nu are TVA o confirmă contabilul. Încărcătorul comun (pictograma de la telefoane, tablete, laptopuri) nu e făcut: îl pui în pozele produsului.
+
+### Produse personalizate
+
+Pe produs, în fila „Personalizare”, adaugi câmpuri: text scurt, text lung, alegere dintr-o listă sau poză. Fiecare poate fi obligatoriu sau cu preț în plus; la liste, prețul se scrie la opțiune: `Argintiu +10`.
+
+- **Prețul** se schimbă pe pagină cât completează clientul. Suma în plus nu se micșorează la reduceri și nici la puncte.
+- **Returul.** Un produs cu text sau poză de la client nu se poate returna dacă se răzgândește (OUG 34/2014, art. 16 lit. c). Clientul vede asta lângă câmpuri, în coș, la comandă și în email, iar formularul de retur nu i-l mai oferă. O alegere din lista ta, ca o culoare, nu îi ia dreptul: așa explică și [ghidul Comisiei Europene](https://enterprise.gov.ie/en/legislation/legislation-files/european-commission-guidance-document-on-directive-2011-83-eu-on-consumer-rights.pdf).
+- **Poza** se verifică înainte să plece: JPG, PNG sau WebP, cât de mare poate fi și câți pixeli are latura mică. O vezi în comandă și pe lista de pregătire, cu link de descărcare. Nimeni altcineva nu o poate deschide.
+- **Pozele se șterg singure** la 6 luni după comandă, iar cele din coșuri neterminate după 14 zile. Termenul se schimbă din Magazin > Funcții și apare lângă câmp. În politica de confidențialitate îl scrie `[personalizare]`.
+
 ### Mai multe limbi și monede
 
 În fișierul clientului: `"module": { "limbi": 1, "monede": 1 }`, iar la `setari` alegi limbile și monedele: `"limbi": { "en": 1 }`, `"monede": { "eur": 1 }`. Clientul le schimbă din antet sau din subsol și rămâne pe aceeași pagină.
@@ -522,6 +551,11 @@ Ce nu poate vedea verificarea:
 - [ ] Livrare în alte țări: cotele de TVA și pragul pentru vânzări în UE lămurite cu contabilul
 - [ ] Retur prin easybox, dacă îl vrei: serviciul „Locker Retur” cerut de la Sameday și un retur de probă, de la codul din email până la „Finalizată”
 - [ ] Drumul returului plătit de magazin, dacă așa e: scris și în pagina „Retur și rambursare”, unde implicit îl plătește clientul
+- [ ] Alimente, electrice, băuturi, cosmetice: rândul fiecăruia din Magazin > Verificare fără produse incomplete, apoi câteva produse comparate cu eticheta lor
+- [ ] Băuturi cu garanție SGR: contabilul spune ce cotă de 0% se trece la garanție pe factură; numele ei se scrie la `bauturi`, în Magazin > Funcții
+- [ ] Aparate electrice: cine ridică aparatul vechi și cum, scris în setarea lui `electrice`
+- [ ] Produse cu poză de la client: o poză mare, de pe telefon, trimisă de probă. Dacă nu trece, limita e a găzduirii (`upload_max_filesize` și `post_max_size`)
+- [ ] Politica de confidențialitate spune de pozele trimise de clienți, dacă vinzi produse personalizate: `[personalizare]`
 - [ ] Avertismentele de pe ambalaj, la produsele care le au
 - [ ] Garanție a producătorului mai lungă de 2 ani, dacă există: anii și marca pe produs, ca să apară eticheta GARAN
 - [ ] Comandă de probă cu fiecare metodă de plată, inclusiv rambursare și factură

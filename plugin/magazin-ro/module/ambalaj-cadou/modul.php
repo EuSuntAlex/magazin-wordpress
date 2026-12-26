@@ -5,10 +5,7 @@ return array(
 	'descriere' => 'Bifă la comandă pentru ambalaj cadou, cu preț și mesaj pentru destinatar.',
 	'setari' => array( 'pret' => array( 'eticheta' => 'Preț ambalaj (lei, cu TVA)', 'tip' => 'numar', 'implicit' => 15 ), 'text' => array( 'public' => 1, 'eticheta' => 'Textul bifei', 'tip' => 'text', 'implicit' => 'Împachetează comanda pentru cadou' ) ),
 	'porneste' => function () {
-		$vrea = function (): bool {
-			if ( isset( $_POST['post_data'] ) ) { parse_str( wp_unslash( $_POST['post_data'] ), $d ); return ! empty( $d['mro_cadou'] ); } // phpcs:ignore
-			return ! empty( $_POST['mro_cadou'] ); // phpcs:ignore
-		};
+		$vrea = fn(): bool => mro_bifa( 'mro_cadou' );
 		add_action( 'woocommerce_after_order_notes', function () {
 			$p = (float) mro_set( 'ambalaj-cadou', 'pret' );
 			echo '<div class="mro-cadou"><p class="form-row form-row-wide"><label class="checkbox"><input type="checkbox" name="mro_cadou" value="1"> ' . esc_html( mro_set( 'ambalaj-cadou', 'text' ) ) . ( $p ? ' (+' . wp_kses_post( wc_price( $p ) ) . ')' : '' ) . '</label></p>'

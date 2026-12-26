@@ -16,7 +16,7 @@ function mro_schimb_merge(): bool { return mro_activ( 'schimb-produs' ) && mro_a
 /** Cu ce se poate schimba un rand al comenzii: [varianta => nume]. Doar dupa ce comanda a plecat; inainte, produsul se scoate din ea. $oricat: si cele cu alt pret. */
 function mro_schimb_variante( WC_Order $o, int $id, bool $oricat = false ): array {
 	$i = $o->get_item( $id ); $v = $i instanceof WC_Order_Item_Product ? $i->get_product() : null; $p = $v instanceof WC_Product_Variation ? wc_get_product( $v->get_parent_id() ) : null; $r = array();
-	if ( ! $p || $v->is_virtual() || ! $o->has_status( array( 'expediata', 'completed' ) ) || ( function_exists( 'mro_fara_retur' ) && mro_fara_retur( $v ) ) ) { return $r; }
+	if ( ! $p || $v->is_virtual() || ! $o->has_status( array( 'expediata', 'completed' ) ) || ( function_exists( 'mro_fara_retur_rand' ) && mro_fara_retur_rand( $i ) ) ) { return $r; }
 	if ( function_exists( 'mro_retur_card_parte' ) && mro_retur_card_parte( $o, array( $id => 1 ) ) ) { return $r; } // platit partial cu un card cadou: partea aceea se intoarce pe card, deci nu mai e un schimb simplu
 	foreach ( $p->get_children() as $k ) {
 		$x = $k === $v->get_id() ? null : wc_get_product( $k ); if ( ! $x || 'publish' !== $x->get_status() || ! $x->is_in_stock() || $x->is_on_backorder( 1 ) || in_array( '', $x->get_attributes(), true ) ) { continue; }

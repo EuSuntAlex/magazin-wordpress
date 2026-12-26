@@ -1,0 +1,3 @@
+// Varianta aleasa poate avea alta clasa energetica sau alt timbru verde.
+M.varianta((f,v)=>M.langa(f,'[data-mro-electrice]').forEach(x=>{x.dataset.tot=x.dataset.tot||x.innerHTML||' ';x.innerHTML=v&&v.mro_electrice||x.dataset.tot.trim()}));
+M.pe('click','[data-mro-eticheta]',(e,a)=>{if(e.metaKey||e.ctrlKey||!window.HTMLDialogElement)return;e.preventDefault();const i=new Image();i.src=a.dataset.mroEticheta;i.alt=a.getAttribute('aria-label');i.className='mro-eticheta';const d=M.fereastra('',M.t('Eticheta energetică'));d.classList.add('mro-fereastra--eticheta');d.querySelector('.mro-fereastra__corp').append(i)});

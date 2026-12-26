@@ -15,7 +15,7 @@ function mro_schimb_plecata( WC_Order $n ): bool { return $n->has_status( array(
 /** Asteapta produsele vechi? */
 function mro_schimb_asteapta( WC_Order $n ): bool { return mro_schimb_neincheiat( $n ) && $n->has_status( 'on-hold' ); }
 /** Cat face fiecare rand schimbat, pe net si TVA, ca intr-o rambursare. Aceleasi sume ies din comanda veche si intra in cea noua. */
-function mro_schimb_randuri( WC_Order $o, array $q ): array { if ( ! function_exists( 'mro_retur_socoteala' ) ) { return array(); } $s = mro_retur_socoteala( $o, $q ); return mro_retur_randuri( $o, $q, $s, false, min( mro_retur_bani( $o->get_remaining_refund_amount() ), array_sum( $s['produse'] ) ) ); }
+function mro_schimb_randuri( WC_Order $o, array $q ): array { if ( ! function_exists( 'mro_retur_socoteala' ) ) { return array(); } $s = array( 'sgr' => array() ) + mro_retur_socoteala( $o, $q ); return mro_retur_randuri( $o, $q, $s, false, min( mro_retur_bani( $o->get_remaining_refund_amount() ), array_sum( $s['produse'] ) ) ); }
 
 /** Randul din comanda noua primeste cantitatea si sumele astea. */
 function mro_schimb_scrie_rand( WC_Order_Item_Product $i, array $x ): void { $i->set_quantity( $x['qty'] ); $i->set_subtotal( $x['refund_total'] ); $i->set_total( $x['refund_total'] ); $i->set_taxes( array( 'total' => $x['refund_tax'], 'subtotal' => $x['refund_tax'] ) ); }

@@ -2,6 +2,14 @@
 
 Ce scrii aici apare în panoul magazinelor lansate, la „Vezi detaliile versiunii”. Scrie pentru cel care are magazinul: ce poate face acum, nu ce s-a schimbat în cod. O funcție nouă vine oprită în magazinele lansate, deci spune și unde se pornește.
 
+## 1.14.0
+
+- Produse personalizate: clientul scrie textul gravat, alege din lista ta sau trimite o poză, cu sau fără preț în plus. Cu text sau poză, produsul nu se mai poate returna, iar clientul vede asta înainte să comande. După ce pornești funcția din Magazin > Funcții, câmpurile se pun pe produs, în fila „Personalizare”.
+- Alimente, electrice, băuturi și cosmetice: fiecare fel de magazin are pe produs câmpurile cerute de lege, iar Magazin > Verificare îți spune la ce produse lipsește ceva. Pornești din Magazin > Funcții doar ce vinzi.
+- La băuturi, garanția SGR apare separat de preț, în coș, în comandă și pe factură, iar la alcool și energizante clientul bifează că are 18 ani.
+- Preț pe kilogram, litru sau metru, lângă prețul produsului. Pe produs scrii doar cantitatea, de exemplu „500 g”. Se pornește din Magazin > Funcții.
+- În coș și la comandă, detaliile produsului stau câte unul pe rând.
+
 ## 1.13.0
 
 - Colete refuzate: după două colete refuzate, plata la livrare dispare pentru acel număr de telefon, iar clientul poate comanda cu altă plată. După ce pornești funcția din Magazin > Funcții, corectezi o greșeală sau oprești tu un număr în Magazin > Colete refuzate. Dacă vrei, comenzile cu ramburs se confirmă întâi din email. Ce ai de adăugat în politica de confidențialitate scrie în Magazin > Verificare.

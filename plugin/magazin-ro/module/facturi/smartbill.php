@@ -35,7 +35,7 @@ final class MRO_SmartBill {
 		else {
 			$c = $d['client']; $x = array( 'companyVatCode' => mro_facturi_cif(), 'seriesName' => $d['serie'], 'issueDate' => $d['data'], 'currency' => 'RON', 'precision' => 2, 'mentions' => $d['mentiune'],
 				'client' => array_filter( array( 'name' => $c['nume'], 'vatCode' => $c['cui'], 'regCom' => $c['reg'], 'address' => $c['adresa'], 'city' => $c['oras'], 'county' => $c['judet'], 'country' => $c['tara'], 'email' => $c['email'], 'phone' => $c['telefon'] ), 'strlen' ) + array( 'isTaxPayer' => $c['tva'], 'saveToDb' => false ),
-				'products' => array_map( fn( $r ) => array( 'name' => $r['nume'], 'code' => $r['cod'], 'quantity' => $r['cant'], 'measuringUnitName' => 'buc', 'price' => $r['pret'] / 100, 'currency' => 'RON', 'isService' => $r['serviciu'], 'saveToDb' => false ) + ( null === $r['cota'] ? array() : array( 'isTaxIncluded' => true, 'taxPercentage' => $r['cota'] ) + ( $r['cota'] > 0 ? array() : array( 'taxName' => mro_set( 'facturi', 'tva_zero' ) ) ) ), $d['randuri'] ) );
+				'products' => array_map( fn( $r ) => array( 'name' => $r['nume'], 'code' => $r['cod'], 'quantity' => $r['cant'], 'measuringUnitName' => 'buc', 'price' => $r['pret'] / 100, 'currency' => 'RON', 'isService' => $r['serviciu'], 'saveToDb' => false ) + ( null === $r['cota'] ? array() : array( 'isTaxIncluded' => true, 'taxPercentage' => $r['cota'] ) + ( $r['cota'] > 0 ? array() : array( 'taxName' => mro_factura_cota_zero( $r ) ) ) ), $d['randuri'] ) );
 			if ( $d['incasat'] ) { $x['payment'] = array( 'value' => $d['total'] / 100, 'type' => self::PLATA[ $d['incasat'] ], 'isCash' => false ); }
 			$r = self::cere( 'POST', '/invoice/v2', $x );
 		}

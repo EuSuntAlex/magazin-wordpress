@@ -33,7 +33,8 @@ return array(
 			if ( $e( mro_produs() ) ) { echo '<div class="mro-card-date"><label>Emailul destinatarului<input class="mro-camp" type="email" name="mro_card_email" required></label><label>De la<input class="mro-camp" name="mro_card_dela" maxlength="80" required></label><label>Mesaj (opțional)<textarea class="mro-camp" name="mro_card_mesaj" rows="3" maxlength="400"></textarea></label></div>'; }
 		} );
 		add_filter( 'woocommerce_add_to_cart_validation', function ( $ok, $id ) use ( $e ) { if ( $ok && $e( wc_get_product( $id ) ) && ! is_email( mro_cere( 'mro_card_email' ) ) ) { wc_add_notice( 'Scrie emailul destinatarului.', 'error' ); return false; } return $ok; }, 10, 2 );
-		add_filter( 'woocommerce_add_cart_item_data', function ( $d, $id ) use ( $e ) { if ( $e( wc_get_product( $id ) ) ) { $d['mro_card'] = array( 'email' => sanitize_email( mro_cere( 'mro_card_email' ) ), 'dela' => mro_cere( 'mro_card_dela' ), 'mesaj' => sanitize_textarea_field( wp_unslash( $_REQUEST['mro_card_mesaj'] ?? '' ) ) ); } return $d; }, 10, 2 ); // phpcs:ignore
+		add_filter( 'mro_adauga_direct', fn( $da, $p ) => $da && ! $e( $p ), 10, 2 );
+		add_filter( 'woocommerce_add_cart_item_data', function ( $d, $id ) use ( $e ) { if ( empty( $d['mro_card'] ) && $e( wc_get_product( $id ) ) ) { $d['mro_card'] = array( 'email' => sanitize_email( mro_cere( 'mro_card_email' ) ), 'dela' => mro_cere( 'mro_card_dela' ), 'mesaj' => sanitize_textarea_field( wp_unslash( $_REQUEST['mro_card_mesaj'] ?? '' ) ) ); } return $d; }, 10, 2 ); // phpcs:ignore
 		add_filter( 'woocommerce_get_item_data', function ( $l, $x ) { if ( ! empty( $x['mro_card'] ) ) { $l[] = array( 'key' => 'Pentru', 'value' => $x['mro_card']['email'] ); } return $l; }, 10, 2 );
 		add_filter( 'woocommerce_product_add_to_cart_url', fn( $u, $p ) => $e( $p ) ? $p->get_permalink() : $u, 10, 2 );
 		add_filter( 'woocommerce_product_supports', fn( $d, $f, $p ) => 'ajax_add_to_cart' === $f && $e( $p ) ? false : $d, 10, 3 );

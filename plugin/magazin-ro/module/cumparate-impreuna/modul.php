@@ -4,7 +4,7 @@ return array(
 	'titlu' => 'Cumpărate împreună', 'grup' => 'vanzare', 'descriere' => 'Pe pagina produsului, un set de produse care se adaugă în coș dintr-un clic, cu reducere opțională. Se alege pe produs, în fila Produse legate.',
 	'porneste' => function () {
 		$ids = fn( $p ) => array_values( array_filter( array_map( 'absint', (array) $p->get_meta( '_mro_impreuna' ) ) ) );
-		$bun = fn( $i ) => ( $q = wc_get_product( $i ) ) && 'publish' === $q->get_status() && $q->is_purchasable() && $q->is_in_stock() && ! $q->is_type( array( 'variable', 'grouped', 'external' ) ) ? $q : null;
+		$bun = fn( $i ) => ( $q = wc_get_product( $i ) ) && 'publish' === $q->get_status() && $q->is_purchasable() && $q->is_in_stock() && ! $q->is_type( array( 'variable', 'grouped', 'external' ) ) && apply_filters( 'mro_adauga_direct', true, $q ) ? $q : null; // „adauga direct”: nu si un produs care cere un text sau o adresa de la client
 		add_action( 'mro_zona_produs-jos', function ( $p ) use ( $ids, $bun ) {
 			$l = $p && $p->is_in_stock() && $p->is_purchasable() ? array_filter( array_map( $bun, $ids( $p ) ) ) : array();
 			if ( $l ) { echo mro_sablon( 'cumparate-impreuna', 'set', array( 'p' => $p, 'l' => $l, 'proc' => (float) $p->get_meta( '_mro_impreuna_proc' ) ) ); } // phpcs:ignore

@@ -70,6 +70,11 @@ function mro_ajax( string $nume, callable $f, bool $scrie = true ): void {
 function mro_cere( string $cheie, string $rezerva = '' ): string {
 	return isset( $_REQUEST[ $cheie ] ) && is_scalar( $_REQUEST[ $cheie ] ) ? sanitize_text_field( wp_unslash( $_REQUEST[ $cheie ] ) ) : $rezerva;
 }
+/** O bifa de la comanda. Cat timp clientul schimba livrarea sau plata, WooCommerce trimite tot formularul intr-un singur camp, post_data. */
+function mro_bifa( string $nume ): bool {
+	if ( isset( $_POST['post_data'] ) && is_string( $_POST['post_data'] ) ) { parse_str( wp_unslash( $_POST['post_data'] ), $d ); return ! empty( $d[ $nume ] ); } // phpcs:ignore
+	return ! empty( $_POST[ $nume ] ); // phpcs:ignore
+}
 
 /** Retelele Cloudflare (cloudflare.com/ips-v4 si ips-v6, citite pe 24 decembrie 2026). Doar de la ele credem antetul CF-Connecting-IP: altfel l-ar putea scrie oricine. */
 function mro_retele_cloudflare(): array {

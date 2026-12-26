@@ -2,13 +2,21 @@
 /** Din lista de comenzi: selectezi comenzile > „Listă de pregătire” (o pagina de tiparit pe comanda) sau „Listă de cules” (o singura lista, cu totalul pe produse). */
 defined( 'ABSPATH' ) || exit;
 if ( ! function_exists( 'mro_de_cules' ) ) {
+	/** Ce scrie pe un rand in afara de nume: textul gravat, atributele care nu incap in el. Fara HTML. */
+	function mro_pregatire_text( WC_Order_Item $i ): string { $l = array(); foreach ( $i->get_formatted_meta_data( '_', false ) as $m ) { $l[] = trim( html_entity_decode( wp_strip_all_tags( $m->display_key ), ENT_QUOTES, 'UTF-8' ) . ': ' . trim( preg_replace( '/\s+/u', ' ', html_entity_decode( wp_strip_all_tags( str_replace( '<br', ' <br', $m->display_value ) ), ENT_QUOTES, 'UTF-8' ) ) ) ); } return implode( ', ', $l ); }
+	/** Randul de pe foaia de pregatire; poza trimisa de client se tipareste si ea. */
+	function mro_pregatire_rand( WC_Order_Item_Product $i ): string {
+		$p = $i->get_product(); $m = ''; foreach ( $i->get_formatted_meta_data( '_', false ) as $x ) { $m .= '<br>' . esc_html( wp_strip_all_tags( $x->display_key ) ) . ': <strong>' . wp_kses( $x->display_value, array( 'br' => array(), 'img' => array( 'src' => true, 'alt' => true, 'width' => true, 'height' => true ) ) ) . '</strong>'; }
+		return '<tr><td><i></i></td><td><strong>' . (int) $i->get_quantity() . '</strong></td><td>' . esc_html( $i->get_name() ) . $m . '</td><td>' . esc_html( $p ? $p->get_sku() : '' ) . '</td></tr>';
+	}
 	/** Totalul pe produse din mai multe comenzi: [nume, sku, bucati, [comanda => bucati]], in ordinea codului. Ce s-a dat inapoi nu se mai culege. */
 	function mro_de_cules( array $comenzi ): array {
 		$r = array();
 		foreach ( $comenzi as $o ) {
 			foreach ( $o->get_items() as $id => $i ) {
 				$p = $i->get_product(); $q = (int) $i->get_quantity() + (int) $o->get_qty_refunded_for_item( $id ); if ( $q <= 0 || $p && $p->is_virtual() ) { continue; }
-				$k = $p ? 'p' . $p->get_id() : 'n' . $i->get_name(); $r[ $k ] ??= array( $i->get_name(), $p ? $p->get_sku() : '', 0, array() );
+				$pers = function_exists( 'mro_pers_pe_rand' ) && mro_pers_pe_rand( $i ) ? mro_pregatire_text( $i ) : ''; // cele personalizate se fac una cate una, deci nu se aduna cu celelalte
+				$k = ( $p ? 'p' . $p->get_id() : 'n' . $i->get_name() ) . ( $pers ? '|' . md5( $pers ) : '' ); $r[ $k ] ??= array( $i->get_name() . ( $pers ? ' (' . $pers . ')' : '' ), $p ? $p->get_sku() : '', 0, array() );
 				$r[ $k ][2] += $q; $n = $o->get_order_number(); $r[ $k ][3][ $n ] = ( $r[ $k ][3][ $n ] ?? 0 ) + $q;
 			}
 		}
@@ -34,7 +42,7 @@ return array(
 			}
 			foreach ( $comenzi as $o ) {
 				echo '<section><h1>Comanda ' . esc_html( $o->get_order_number() ) . '</h1><p>' . wp_kses_post( $o->get_formatted_shipping_address() ?: $o->get_formatted_billing_address() ) . '<br>' . esc_html( $o->get_billing_phone() ) . '</p><p>' . esc_html( $o->get_shipping_method() ) . ', ' . esc_html( $o->get_payment_method_title() ) . ', ' . wp_kses_post( $o->get_formatted_order_total() ) . '</p><table><tr><th></th><th>Buc.</th><th>Produs</th><th>SKU</th></tr>';
-				foreach ( $o->get_items() as $i ) { $p = $i->get_product(); echo '<tr><td><i></i></td><td><strong>' . (int) $i->get_quantity() . '</strong></td><td>' . esc_html( $i->get_name() ) . '</td><td>' . esc_html( $p ? $p->get_sku() : '' ) . '</td></tr>'; } echo '</table>';
+				foreach ( $o->get_items() as $i ) { echo mro_pregatire_rand( $i ); } echo '</table>'; // phpcs:ignore
 				if ( $o->get_meta( '_mro_cadou' ) ) { echo '<p><strong>Ambalaj cadou.</strong> ' . nl2br( esc_html( $o->get_meta( '_mro_cadou_mesaj' ) ) ) . '</p>'; } if ( $o->get_customer_note() ) { echo '<p><strong>Observații:</strong> ' . esc_html( $o->get_customer_note() ) . '</p>'; } foreach ( apply_filters( 'mro_pregatire_note', array(), $o ) as $x ) { echo '<p><strong>' . esc_html( $x ) . '</strong></p>'; } echo '</section>';
 			}
 			exit;

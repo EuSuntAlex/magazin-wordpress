@@ -26,7 +26,7 @@ if ( ! function_exists( 'mro_contract_html' ) ) {
 		foreach ( $o->get_items() as $x ) {
 			$p = $x->get_product(); $pp = $p && $p->is_type( 'variation' ) ? wc_get_product( $p->get_parent_id() ) : $p; if ( ! $pp ) { continue; }
 			$d = trim( wp_strip_all_tags( mro_tradu_html( $pp->get_short_description() ) ) ); $dim = $p->has_dimensions() ? 'dimensiuni ' . html_entity_decode( wp_strip_all_tags( wc_format_dimensions( $p->get_dimensions( false ) ) ), ENT_QUOTES, 'UTF-8' ) : '';
-			$nu = function_exists( 'mro_fara_retur' ) && mro_activ( 'retragere' ) ? mro_fara_retur( $pp ) : '';
+			$nu = function_exists( 'mro_fara_retur_rand' ) && mro_activ( 'retragere' ) ? mro_fara_retur_rand( $x ) : '';
 			$r = '<strong>' . esc_html( $x->get_name() ) . '</strong>' . ( $d || $dim ? ': ' . esc_html( trim( mb_strimwidth( $d, 0, 260, '…' ) . ( $d && $dim ? ' ' : '' ) . ( $dim ? mro_tradu( ucfirst( $dim ) . '.' ) : '' ) ) ) : '' );
 			$prod[] = $nu ? rtrim( $r, '. ' ) . '. ' . esc_html( $nu ) . '.' : $r;
 			$g = function_exists( 'mro_garan' ) && mro_activ( 'garantie' ) ? mro_garan( $pp ) : null; if ( $g ) { $garantii[] = esc_html( $x->get_name() . ": producătorul ({$g[1]}) oferă, separat de garanția legală, o garanție comercială de durabilitate de {$g[0]} ani, fără costuri suplimentare." ); }

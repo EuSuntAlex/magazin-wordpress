@@ -83,7 +83,7 @@ function mro_factura_urmatoarea( WC_Order $o, bool $de_mana = false ) {
 		if ( mro_set( 'facturi', 'incasare' ) && $o->get_date_paid() && ! mro_e_schimb( $o ) ) { /* la schimb nu intra bani: factura noua se compenseaza cu stornoul celei vechi */ $d['incasat'] = array( 'bacs' => 'transfer', 'cod' => 'ramburs' )[ $o->get_payment_method() ] ?? 'card'; }
 	}
 	// 0% poate insemna scutit, taxare inversa sau in afara TVA. Asta o hotaraste contabilul, nu magazinul.
-	$zero = array_values( array_filter( $d['randuri'], fn( $r ) => 0.0 === $r['cota'] ) ); if ( $zero && ! $de_mana && ! mro_set( 'facturi', 'tva_zero' ) ) { return new WP_Error( 'definitiv', "„{$zero[0]['nume']}” are TVA 0%. Întreabă contabilul ce cotă de 0% se folosește și scrie-i numele în Magazin > Funcții > Facturi." ); }
+	$zero = array_values( array_filter( $d['randuri'] ?? array(), fn( $r ) => 0.0 === $r['cota'] && ! mro_factura_cota_zero( $r ) ) ); if ( $zero && ! $de_mana ) { return new WP_Error( 'definitiv', "„{$zero[0]['nume']}” are TVA 0%. Întreabă contabilul ce cotă de 0% se folosește și scrie-i numele în Magazin > Funcții > Facturi." ); }
 	return $d;
 }
 

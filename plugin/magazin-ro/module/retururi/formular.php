@@ -39,19 +39,22 @@ if ( 'confirmation' === $d['screen'] ) : ?>
 	if ( $o ) { echo $cheie; foreach ( $x['n'] as $id => $n ) { echo '<input type="hidden" name="mro_r[' . (int) $id . '][da]" value="1"><input type="hidden" name="mro_r[' . (int) $id . '][n]" value="' . (int) $n . '">' . ( isset( $x['schimb'][ $id ] ) ? '<input type="hidden" name="mro_r[' . (int) $id . '][schimb]" value="' . (int) $x['schimb'][ $id ] . '">' : '' ); } foreach ( array( 'iban', 'titular', 'detalii' ) as $k ) { echo '<input type="hidden" name="mro_r_' . $k . '" value="' . esc_attr( $x[ $k ] ) . '">'; } } // phpcs:ignore
 	else { echo '<input type="hidden" name="mro_r_fara" value="1">'; foreach ( $d['hidden_fields'] as $f ) { echo '<input type="hidden" name="' . esc_attr( $f['name'] ) . '" value="' . esc_attr( $f['value'] ) . '">'; } } // phpcs:ignore ?>
 	<p class="mro-retur-butoane"><?php echo $jeton, $buton( $d['action_confirm'], $schimb ? 'Trimite cererea de schimb' : $w( 'Confirm withdrawal' ) ), $buton( $d['action_edit'], 'Modifică', 'mro-buton--contur' ); // phpcs:ignore ?></p></form>
-<?php elseif ( $o ) : $ram = mro_retur_ramase( $o ); // comanda gasita: produsele de bifat ?>
+<?php elseif ( $o ) : $toate = mro_retur_ramase( $o ); $ram = mro_retur_de_cerut( $o ); $deloc = array_diff_key( $toate, $ram ); // comanda gasita: produsele de bifat ?>
 	<h2>Comanda <?php echo $e( $o->get_order_number() . ( $o->get_date_created() ? ' din ' . mro_retur_zi( $o->get_date_created()->getTimestamp() ) : '' ) ); // phpcs:ignore ?></h2>
 	<?php echo $pasi( 2 ); // phpcs:ignore
 	$alege = array(); if ( function_exists( 'mro_schimb_alege' ) ) { foreach ( $ram as $id => $n ) { $alege[ $id ] = mro_schimb_alege( $o, $id, $x['schimb'][ $id ] ?? 0 ); } }
-	if ( ! $ram ) : ?><p>Nu a mai rămas niciun produs de returnat din comanda asta.</p><?php else : ?>
+	$nu = ''; foreach ( $deloc as $id => $n ) { $nu .= '<li>' . $e( wp_strip_all_tags( $o->get_item( $id )->get_name() ) ) . ( $n > 1 ? ' × ' . (int) $n : '' ) . '<small>' . $e( mro_retur_deloc( $o, $id ) ) . '</small></li>'; }
+	$defect = '<p>Are un defect? Garanția legală rămâne valabilă: scrie-ne la <a href="mailto:' . esc_attr( antispambot( mro_firma( 'email' ) ) ) . '">' . $e( antispambot( mro_firma( 'email' ) ) ) . '</a>.</p>';
+	if ( ! $toate ) : ?><p>Nu a mai rămas niciun produs de returnat din comanda asta.</p><?php elseif ( ! $ram ) : ?><p>Ce a rămas în comanda asta nu se poate returna dacă te răzgândești.</p><ul class="mro-retur-deloc"><?php echo $nu; // phpcs:ignore ?></ul><?php echo $defect; // phpcs:ignore ?><?php else : ?>
 	<p><?php echo array_filter( $alege ) ? 'Bifează ce vrei să returnezi sau să schimbi. Nu trebuie să ne spui de ce.' : 'Bifează ce vrei să returnezi. Nu trebuie să ne spui de ce.'; ?></p>
 	<?php echo $inceput, $cheie; // phpcs:ignore ?>
 	<fieldset class="mro-retur-produse"><legend class="mro-ascuns">Produse</legend>
-	<?php if ( count( $ram ) > 1 ) : ?><label class="mro-retur-tot"><input type="checkbox" id="mro-r-tot" name="mro_r_tot" value="1" <?php checked( $x['n'] && mro_retur_tot( $o, $x['n'] ) ); ?>> <span>Toată comanda</span></label><?php endif;
+	<?php if ( count( $ram ) > 1 ) : ?><label class="mro-retur-tot"><input type="checkbox" id="mro-r-tot" name="mro_r_tot" value="1" <?php checked( $x['n'] && mro_retur_tot( $o, $x['n'] ) ); ?>> <span><?php echo $deloc ? 'Tot ce se poate returna' : 'Toată comanda'; ?></span></label><?php endif;
 	foreach ( $ram as $id => $n ) : $i = $o->get_item( $id ); $p = $i->get_product(); $da = isset( $x['n'][ $id ] ) || ( 1 === count( $ram ) && ! isset( $_POST['mro_r_pas'] ) ); // phpcs:ignore ?>
 		<div class="mro-retur-rand"><label><input type="checkbox" name="mro_r[<?php echo (int) $id; ?>][da]" value="1" <?php checked( $da ); ?>><?php echo $p ? wp_kses_post( $p->get_image( 'thumbnail', array( 'alt' => '' ) ) ) : ''; ?><span><?php echo $e( wp_strip_all_tags( $i->get_name() ) ); // phpcs:ignore ?></span></label>
 		<?php if ( $n > 1 ) : ?><label class="mro-retur-cate"><span class="mro-ascuns">Câte bucăți</span><select class="mro-camp" name="mro_r[<?php echo (int) $id; ?>][n]"><?php for ( $k = 1; $k <= $n; $k++ ) { echo '<option value="' . (int) $k . '"' . selected( $k, $x['n'][ $id ] ?? $n, false ) . '>' . (int) $k . ' buc.</option>'; } ?></select></label><?php endif; echo $alege[ $id ] ?? ''; // phpcs:ignore ?></div>
 	<?php endforeach; ?></fieldset>
+	<?php if ( $nu ) { echo '<ul class="mro-retur-deloc">' . $nu . '</ul>' . $defect; } // phpcs:ignore ?>
 	<?php if ( mro_retur_cere_iban( $o ) ) { echo mro_retur_campuri_iban( $o, 'mro_r_iban', 'mro_r_titular', $x['iban'], $x['titular'] ); } elseif ( 'card' === mro_retur_cale( $o ) && $o->get_date_paid() ) { echo '<p class="mro-retur-bani">Banii se întorc pe cardul cu care ai plătit.</p>'; } // phpcs:ignore ?>
 	<p><label for="mro-r-detalii">Vrei să ne spui ceva? (opțional)</label><textarea class="mro-camp" id="mro-r-detalii" name="mro_r_detalii" rows="3" maxlength="1000"><?php echo esc_textarea( $x['detalii'] ); ?></textarea></p>
 	<p class="mro-retur-butoane"><?php echo $jeton, $buton( $d['action_review'], $w( 'Continue to review' ) ); // phpcs:ignore ?></p></form>

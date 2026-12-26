@@ -20,7 +20,7 @@ function mro_retur_completat( WC_Order $o ): array {
 	$b = isset( $_POST['mro_r'] ) && is_array( $_POST['mro_r'] ) ? wp_unslash( $_POST['mro_r'] ) : array(); $q = array(); // phpcs:ignore
 	foreach ( $b as $id => $x ) { if ( is_array( $x ) && ! empty( $x['da'] ) ) { $q[ $id ] = $x['n'] ?? PHP_INT_MAX; } }
 	if ( mro_cere( 'mro_r_tot' ) || ( ! isset( $_POST['mro_r_pas'] ) && 'full_order' === mro_cere( 'order_withdrawal_withdrawal_type' ) ) ) { $q = mro_retur_ramase( $o ); } // phpcs:ignore
-	$n = mro_retur_ales( $o, $q ); $s = function_exists( 'mro_schimb_cerut' ) ? mro_schimb_cerut( $n, $b ) : array(); $bani = ! $n || mro_retur_pe_bani( array( 'schimb' => $s ), $n );
+	$n = array_intersect_key( mro_retur_ales( $o, $q ), mro_retur_de_cerut( $o ) ); $s = function_exists( 'mro_schimb_cerut' ) ? mro_schimb_cerut( $n, $b ) : array(); $bani = ! $n || mro_retur_pe_bani( array( 'schimb' => $s ), $n );
 	return array( 'n' => $n, 'schimb' => $s, 'iban' => $bani ? mro_retur_iban_curat( mro_cere( 'mro_r_iban' ) ) : '', 'titular' => $bani ? mb_substr( mro_cere( 'mro_r_titular' ), 0, 120 ) : '', 'detalii' => mb_substr( sanitize_textarea_field( wp_unslash( is_scalar( $_POST['mro_r_detalii'] ?? '' ) ? $_POST['mro_r_detalii'] ?? '' : '' ) ), 0, 1000 ) ); // phpcs:ignore
 }
 

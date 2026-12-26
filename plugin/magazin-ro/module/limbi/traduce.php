@@ -182,7 +182,7 @@ function mro_limbi_desface( string $h ): array {
 		if ( ! preg_match( '~<(/?)([a-zA-Z][a-zA-Z0-9:-]*)(?:[^>"\']++|"[^"]*"|\'[^\']*\')*+>~A', $h, $m, 0, $i ) ) { $j = strpos( $h, '<', $i + 1 ); $j = false === $j ? $n : $j; $l[] = array( 'm', substr( $h, $i, $j - $i ), '', false ); $i = $j; continue; }
 		$e = strtolower( $m[2] ); $j = $i + strlen( $m[0] ); $inchis = '' !== $m[1]; $fel = $rand[ $e ] ?? 'm';
 		$pret = 'span' === $e && ! $inchis && str_contains( $m[0], 'woocommerce-Price-amount' );
-		if ( ! $inchis && ! str_ends_with( $m[0], '/>' ) && ( $pret || isset( $intreg[ $e ] ) || preg_match( '/\stranslate\s*=\s*["\']?no\b/i', $m[0] ) ) ) { // se sare cu tot cu continut
+		if ( ! $inchis && ! str_ends_with( $m[0], '/>' ) && ( $pret || isset( $intreg[ $e ] ) || preg_match( '/\stranslate\s*=\s*["\']?no\b|\sclass\s*=\s*["\'][^"\']*\bnotranslate\b/i', $m[0] ) ) ) { // se sare cu tot cu continut
 			$fel = $pret ? 'p' : ( $intreg[ $e ] ?? 'm' ); $ad = 1; $p = $j; while ( $ad && preg_match( "~<(/?)$e(?=[\s>/])[^>]*>~i", $h, $y, PREG_OFFSET_CAPTURE, $p ) ) { $ad += '' !== $y[1][0] ? -1 : ( 'script' === $e ? 0 : 1 ); $p = $y[0][1] + strlen( $y[0][0] ); } $j = $ad ? $n : $p;
 		}
 		$l[] = array( $fel, substr( $h, $i, $j - $i ), $e, $inchis ); $i = $j;
@@ -238,7 +238,7 @@ function mro_limbi_html( string $h, ?string $l = null ): string {
 		if ( str_contains( $x[1], 'data-product_variations=' ) ) { $b[ $i ][1] = (string) preg_replace_callback( '~(\sdata-product_variations=")([^"]*)"~', function ( $m ) use ( $l ) { $j = json_decode( html_entity_decode( $m[2], ENT_QUOTES, 'UTF-8' ) ); return is_array( $j ) ? $m[1] . wc_esc_json( wp_json_encode( mro_limbi_valori( $j, $l ) ) ) . '"' : $m[0]; }, $b[ $i ][1] ); }
 	}
 	foreach ( $r as $j => list( $de, $la ) ) {
-		if ( isset( $fraze[ $j ] ) ) { list( $a, $z, $k, $et ) = $fraze[ $j ]; $t = mro_limbi_gaseste( $k, $l, true ); $t = null === $t ? null : mro_limbi_pune( $t, $et, $b ); if ( null !== $t ) { preg_match( '/^((?:\s|&nbsp;|&#160;)*).*?((?:\s|&nbsp;|&#160;)*)$/us', $k, $m ); for ( $i = $a; $i <= $z; $i++ ) { $b[ $i ][1] = ''; } $b[ $a ][1] = ( $m[1] ?? '' ) . $t . ( $m[2] ?? '' ); continue; } }
+		if ( isset( $fraze[ $j ] ) ) { list( $a, $z, $k, $et ) = $fraze[ $j ]; $t = mro_limbi_gaseste( $k, $l, true ); $t = null === $t ? null : mro_limbi_pune( $t, $et, $b ); if ( null !== $t ) { preg_match( '/^((?:\s|&nbsp;|&#160;)*).*?((?:\s|&nbsp;|&#160;)*)$/us', $k, $m ); for ( $i = $a; $i <= $z; $i++ ) { $b[ $i ][1] = ''; } $b[ $a ][1] = ( $m[1] ?? '' ) . $t . ( $m[2] ?? '' ); continue; } if ( str_contains( $b[ $de - 1 ][1] ?? '', 'data-mro-intreg' ) ) { continue; } }
 		for ( $i = $de; $i <= $la; $i++ ) { if ( 't' !== $b[ $i ][0] ) { continue; } $t = mro_limbi_gaseste( $b[ $i ][1], $l ); if ( null !== $t && preg_match( '/^((?:\s|&nbsp;|&#160;)*).*?((?:\s|&nbsp;|&#160;)*)$/us', $b[ $i ][1], $m ) ) { $b[ $i ][1] = $m[1] . mro_limbi_scapa( trim( $t ) ) . $m[2]; } }
 	}
 	return implode( '', array_column( $b, 1 ) );

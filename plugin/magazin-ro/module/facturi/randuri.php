@@ -22,6 +22,9 @@ function mro_factura_bucati( array $r, int $suma, float $cant ): array {
 	return $l;
 }
 
+/** Numele cotei de 0% a unui rand, cum e scris in contul de facturare: al randului, cel din setari sau cel al garantiei SGR. */
+function mro_factura_cota_zero( array $r ): string { return trim( (string) ( ( $r['tva_nume'] ?? '' ) ?: ( mro_set( 'facturi', 'tva_zero' ) ?: apply_filters( 'mro_factura_cota_zero', '' ) ) ) ); }
+
 /** Cotele din comanda: [id-ul cotei => procentul]. null = firma nu e platitoare de TVA, deci factura nu pomeneste TVA-ul. */
 function mro_factura_cote( WC_Order $o ): ?array {
 	if ( ! wc_tax_enabled() ) { return null; }
@@ -35,14 +38,15 @@ function mro_factura_articol( WC_Order_Item $i, ?array $cote, ?WC_Order_Item $in
 	$prod = $i instanceof WC_Order_Item_Product; $p = $prod ? $i->get_product() : null; $n = trim( html_entity_decode( wp_strip_all_tags( $i->get_name() ), ENT_QUOTES, 'UTF-8' ) );
 	// Fiecare rand are cod: in SmartBill, o firma care lucreaza cu coduri nu poate emite fara ele.
 	if ( $prod ) { $cod = ( $p ? $p->get_sku() : '' ) ?: 'P' . ( $i->get_variation_id() ?: $i->get_product_id() ); } elseif ( $i instanceof WC_Order_Item_Shipping ) { $cod = 'TRANSPORT'; $n = "Transport: $n"; } else { $cod = strtoupper( substr( sanitize_title( $n ), 0, 30 ) ) ?: 'TAXA'; }
-	return array( 'nume' => mb_substr( $n, 0, 200 ), 'cod' => $cod, 'cota' => $cota, 'serviciu' => ! $prod || ( $p && $p->is_virtual() ), 'suma' => mro_factura_bani( (float) $i->get_total() + (float) $i->get_total_tax() ), 'q' => $prod ? (float) $i->get_quantity() : 1.0 );
+	// Alte functii pot completa randul: timbrul verde in nume; la garantia SGR, cate ambalaje sunt („fix” = pretul pe bucata nu se rotunjeste) si numele cotei ei.
+	return apply_filters( 'mro_factura_articol', array( 'nume' => mb_substr( $n, 0, 200 ), 'cod' => $cod, 'cota' => $cota, 'serviciu' => ! $prod || ( $p && $p->is_virtual() ), 'suma' => mro_factura_bani( (float) $i->get_total() + (float) $i->get_total_tax() ), 'q' => $prod ? (float) $i->get_quantity() : 1.0 ), $i, $initial );
 }
 
 /** WooCommerce rotunjeste pe comanda, factura pe rand. Un ban sau doi in plus intra in randul cel mai mare; o diferenta mai mare inseamna ca lipseste ceva. */
 function mro_factura_potriveste( array $x, int $tinta ) {
 	$x = array_filter( $x, fn( $a ) => 0 !== $a['suma'] ); $are = (int) array_sum( array_column( $x, 'suma' ) ); $dif = $tinta - $are;
 	if ( ! $x || abs( $dif ) > max( 2, count( $x ) ) ) { return new WP_Error( 'definitiv', 'Produsele și taxele dau ' . mro_factura_lei( $are ) . ', dar totalul comenzii e ' . mro_factura_lei( $tinta ) . '. Deschide comanda și apasă „Recalculează”.' ); }
-	if ( $dif ) { $m = array_map( fn( $a ) => abs( $a['suma'] ), $x ); $x[ array_search( max( $m ), $m, true ) ]['suma'] += $dif; }
+	if ( $dif ) { $m = array_map( fn( $a ) => empty( $a['fix'] ) ? abs( $a['suma'] ) : 0, $x ); $x[ array_search( max( $m ), $m, true ) ]['suma'] += $dif; }
 	$r = array(); foreach ( $x as $a ) { $s = $a['suma']; $q = $a['q']; unset( $a['suma'], $a['q'] ); $r = array_merge( $r, mro_factura_bucati( $a, $s, $q ) ); }
 	return $r;
 }
@@ -52,10 +56,10 @@ function mro_factura_randuri( WC_Order $o, array $ramb ) {
 	$cote = mro_factura_cote( $o ); $fel = array( 'line_item', 'shipping', 'fee' ); $x = array(); $doar_sume = 0; $tinta = mro_factura_bani( $o->get_total() );
 	foreach ( $o->get_items( $fel ) as $id => $i ) { $x[ $id ] = mro_factura_articol( $i, $cote ); }
 	foreach ( $ramb as $r ) {
-		$s = 0; $n = 0; foreach ( $r->get_items( $fel ) as $i ) { $id = (int) $i->get_meta( '_refunded_item_id' ); if ( ! isset( $x[ $id ] ) ) { continue; } $a = mro_factura_articol( $i, $cote ); $x[ $id ]['suma'] += $a['suma']; if ( $i instanceof WC_Order_Item_Product ) { $x[ $id ]['q'] += $a['q']; } $s += $a['suma']; $n++; }
+		$s = 0; $n = 0; foreach ( $r->get_items( $fel ) as $i ) { $id = (int) $i->get_meta( '_refunded_item_id' ); if ( ! isset( $x[ $id ] ) ) { continue; } $a = mro_factura_articol( $i, $cote, $o->get_item( $id ) ?: null ); $x[ $id ]['suma'] += $a['suma']; if ( $i instanceof WC_Order_Item_Product || ! empty( $a['fix'] ) ) { $x[ $id ]['q'] += $a['q']; } $s += $a['suma']; $n++; }
 		$d = -mro_factura_bani( $r->get_amount() ) - $s; $tinta -= mro_factura_bani( $r->get_amount() ); if ( abs( $d ) > max( 2, $n ) ) { $doar_sume += $d; }
 	}
-	if ( $doar_sume ) { $p = array(); foreach ( $x as $a ) { $k = null === $a['cota'] ? 'fara' : (string) $a['cota']; $p[ $k ] = ( $p[ $k ] ?? 0 ) + $a['suma']; } foreach ( mro_imparte( $doar_sume, $p ) as $k => $s ) { $x[] = array( 'nume' => 'Reducere', 'cod' => 'REDUCERE', 'cota' => 'fara' === $k ? null : (float) $k, 'serviciu' => true, 'suma' => $s, 'q' => 1.0 ); } }
+	if ( $doar_sume ) { $p = array(); foreach ( array_filter( $x, fn( $a ) => empty( $a['fix'] ) ) ?: $x as $a ) { $k = null === $a['cota'] ? 'fara' : (string) $a['cota']; $p[ $k ] = ( $p[ $k ] ?? 0 ) + $a['suma']; } foreach ( mro_imparte( $doar_sume, $p ) as $k => $s ) { $x[] = array( 'nume' => 'Reducere', 'cod' => 'REDUCERE', 'cota' => 'fara' === $k ? null : (float) $k, 'serviciu' => true, 'suma' => $s, 'q' => 1.0 ); } }
 	return mro_factura_potriveste( $x, $tinta );
 }
 

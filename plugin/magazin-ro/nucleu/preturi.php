@@ -74,6 +74,13 @@ function mro_taxa( WC_Cart $c, string $nume, float $suma ): void {
 add_filter( 'woocommerce_cart_totals_get_fees_from_cart_taxes', fn( $t, $f ) => $t && isset( $f->object->mro_tva ) ? wc_add_number_precision_deep( $f->object->mro_tva ) : $t, 10, 2 );
 
 /**
+ * Pretul unei linii din cos, altul decat al produsului: „plus” e un adaos (textul gravat) care nu se reduce odata cu produsul, „fix” e un pret convenit, pe
+ * care nu il mai schimba nicio reducere. Se tine pe obiectul din linia aceea, deci restul magazinului vede tot pretul produsului.
+ */
+function mro_pret_linie( WC_Product $p, ?array $x = null ): array { static $l = null; $l ??= new WeakMap(); if ( null !== $x ) { $l[ $p ] = $x + ( $l[ $p ] ?? array() ); } return $l[ $p ] ?? array(); }
+foreach ( array( 'woocommerce_product_get_price', 'woocommerce_product_variation_get_price' ) as $h ) { add_filter( $h, function ( $v, $p ) { $x = mro_pret_linie( $p ); return $x ? (string) ( ( $x['fix'] ?? (float) $v ) + ( $x['plus'] ?? 0 ) ) : $v; }, 99, 2 ); }
+
+/**
  * Reduceri pe linie de cos. Modulele raspund cu un procent la filtrul mro_reducere_linie; se aplica cel mai mare, nu se aduna.
  * Pretul de pornire se retine separat, ca recalcularea cosului sa nu aplice reducerea de doua ori.
  */

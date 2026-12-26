@@ -30,6 +30,8 @@ M.gata(async function(){if(/woocommerce_items_in_cart=1/.test(document.cookie)){
 M.varianta=function(f){M.gata(function(){if(window.jQuery)jQuery(document.body).on('found_variation reset_data','.variations_form',function(e,v){f(this,e.type==='reset_data'?null:v)})})};
 /* Ce se afla pe aceeasi pagina de produs (sau in aceeasi fereastra) cu elementul dat. */
 M.langa=function(el,sel){return[...(el.closest('dialog,main')||document).querySelectorAll(sel)]};
+/* O suma in lei, scrisa in moneda paginii. x are data-moneda, data-curs si data-zecimale, puse de mro_valuta_atribute(). */
+M.bani=function(lei,x){return(lei/x.curs).toLocaleString('ro-RO',{minimumFractionDigits:+x.zecimale,maximumFractionDigits:+x.zecimale})+' '+x.moneda};
 M.cosSchimbat=function(){if(M.deschideCos)M.deschideCos();else M.cere('cos_nr').then(M.numar)};
 M.pe('click','.mro-anunt button',(e,b)=>{const a=b.closest('.mro-anunt');a.hidden=true;M.pastreaza('anunt',a.dataset.cheie)});
 // Anuntul pleaca in sus odata cu pagina, iar antetul lipit ramane doar cu meniul. Tema scade din pozitia antetului inaltimea scrisa aici.

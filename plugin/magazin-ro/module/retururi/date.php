@@ -39,6 +39,9 @@ function mro_retur_salveaza( WC_Order $o, array $r, string $ce ): void {
 
 /** Cate bucati se mai pot intoarce din fiecare rand: cele cumparate, fara cele pentru care ai dat deja banii. */
 function mro_retur_ramase( WC_Order $o ): array { $r = array(); foreach ( $o->get_items() as $id => $i ) { $n = $i->get_quantity() + $o->get_qty_refunded_for_item( $id ); if ( $n > 0 ) { $r[ $id ] = $n; } } return $r; }
+/** Ce poate cere clientul singur: fara produsele facute pentru el sau care se strica repede. Tu le poti inregistra si pe acelea, de exemplu la un defect. */
+function mro_retur_deloc( WC_Order $o, int $id ): string { $i = $o->get_item( $id ); return $i && function_exists( 'mro_fara_retur_rand' ) && mro_activ( 'retragere' ) ? mro_fara_retur_rand( $i, true ) : ''; }
+function mro_retur_de_cerut( WC_Order $o ): array { return array_filter( mro_retur_ramase( $o ), fn( $id ) => ! mro_retur_deloc( $o, $id ), ARRAY_FILTER_USE_KEY ); }
 /** Cantitatile venite dintr-un formular: [rand => bucati], cel mult cate au ramas. */
 function mro_retur_ales( WC_Order $o, $cerut ): array {
 	$r = array(); $ram = mro_retur_ramase( $o ); foreach ( is_array( $cerut ) ? $cerut : array() as $id => $n ) { $n = min( is_scalar( $n ) ? (int) $n : 0, (int) ( $ram[ (int) $id ] ?? 0 ) ); if ( $n > 0 ) { $r[ (int) $id ] = $n; } } return $r;
@@ -54,17 +57,18 @@ function mro_retur_dat( WC_Order $o ): array {
 	$r = array(); foreach ( $o->get_refunds() as $x ) { foreach ( $x->get_items( array( 'line_item', 'shipping', 'fee' ) ) as $i ) { $id = (int) $i->get_meta( '_refunded_item_id' ); $r[ $id ] = ( $r[ $id ] ?? 0 ) - mro_retur_bani( (float) $i->get_total() + (float) $i->get_total_tax() ); } } return $r;
 }
 /**
- * Socoteala: [produse => [rand => bani], taxe => [livrarea si taxele ramase], max => cat a mai ramas de dat din comanda, tot => se intoarce tot ce a ramas].
+ * Socoteala: [produse => [rand => bani], sgr => [randul garantiei => bani], taxe => [livrarea si celelalte taxe ramase], max => cat a mai ramas de dat din comanda, tot => se intoarce tot ce a ramas].
  * Ultima bucata de pe un rand ia si restul de la rotunjiri. O comanda din care s-a schimbat un produs nu se mai intoarce toata: clientul a ramas cu cel nou.
  */
 function mro_retur_socoteala( WC_Order $o, array $q ): array {
 	$dat = mro_retur_dat( $o ); $ram = mro_retur_ramase( $o ); $p = array(); $t = array(); $suma = fn( $i ) => mro_retur_bani( (float) $i->get_total() + (float) $i->get_total_tax() );
 	foreach ( $q as $id => $n ) { $i = $o->get_item( $id ); if ( ! $i ) { continue; } $rest = max( 0, $suma( $i ) - ( $dat[ $id ] ?? 0 ) ); $p[ $id ] = $n >= ( $ram[ $id ] ?? 0 ) ? $rest : min( $rest, (int) round( $suma( $i ) * $n / $i->get_quantity() ) ); }
-	foreach ( $o->get_items( array( 'shipping', 'fee' ) ) as $id => $i ) { $v = $suma( $i ) - ( $dat[ $id ] ?? 0 ); if ( $v ) { $t[ $id ] = $v; } }
-	return array( 'produse' => $p, 'taxe' => $t, 'max' => $o->get_date_paid() ? mro_retur_bani( $o->get_remaining_refund_amount() ) : 0, 'tot' => mro_retur_tot( $o, $q ) && ! mro_schimbata( $o ) );
+	$sgr = function_exists( 'mro_sgr_retur' ) ? mro_sgr_retur( $o, $q, $dat ) : array(); $ale = function_exists( 'mro_sgr_taxa' ) ? mro_sgr_taxa( $o ) : array(); // garantia ambalajelor se da inapoi cu produsul, nu cu livrarea
+	foreach ( $o->get_items( array( 'shipping', 'fee' ) ) as $id => $i ) { $v = $suma( $i ) - ( $dat[ $id ] ?? 0 ); if ( $v && ! isset( $ale[ $id ] ) ) { $t[ $id ] = $v; } }
+	return array( 'produse' => $p, 'sgr' => $sgr, 'taxe' => $t, 'max' => $o->get_date_paid() ? mro_retur_bani( $o->get_remaining_refund_amount() ) : 0, 'tot' => mro_retur_tot( $o, $q ) && ! mro_schimbata( $o ) );
 }
 /** Cat se da inapoi, in bani. La un retur intreg, cu livrarea, se da tot ce a mai ramas din comanda. */
-function mro_retur_suma( array $s, bool $cu_livrarea ): int { return $s['tot'] && $cu_livrarea ? $s['max'] : min( $s['max'], array_sum( $s['produse'] ) + ( $cu_livrarea ? array_sum( $s['taxe'] ) : 0 ) ); }
+function mro_retur_suma( array $s, bool $cu_livrarea ): int { return $s['tot'] && $cu_livrarea ? $s['max'] : min( $s['max'], array_sum( $s['produse'] ) + array_sum( $s['sgr'] ) + ( $cu_livrarea ? array_sum( $s['taxe'] ) : 0 ) ); }
 /** Partea platita cu un card cadou nu se da in bani, ci se intoarce pe card: [randul cuponului => bani]. */
 function mro_retur_card_parte( WC_Order $o, array $q ): array { return function_exists( 'mro_card_parte' ) && mro_activ( 'card-cadou' ) ? mro_card_parte( $o, $q ) : array(); }
 function mro_retur_card_pune( WC_Order $o, array $parte ): void { if ( $parte && function_exists( 'mro_card_inapoi' ) && mro_activ( 'card-cadou' ) ) { mro_card_inapoi( $o, $parte ); } }

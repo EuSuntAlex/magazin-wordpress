@@ -9,7 +9,7 @@ function mro_feeduri(): array { return array( 'produse' => 'mro_feed_google' ) +
 /** Ce schimba toate produsele deodata: setarile, livrarea, promotiile zilei, vacanta. Cand e altul decat la ultima scriere, fisierele se refac la descarcare. */
 function mro_feed_semn(): string {
 	$s = (array) get_option( 'mro_setari', array() );
-	return md5( wp_json_encode( array( MRO_VERSIUNE, $s['feed-produse'] ?? '', $s['livrare-estimata'] ?? '', function_exists( 'mro_livrari' ) ? mro_livrari() : '', function_exists( 'mro_promotii' ) && mro_activ( 'promotii' ) ? mro_promotii() : '', mro_comenzi_oprite(), get_woocommerce_currency(), wc_tax_enabled(), home_url() ) ) );
+	return md5( wp_json_encode( array( MRO_VERSIUNE, get_option( 'mro_module' ), $s['feed-produse'] ?? '', $s['livrare-estimata'] ?? '', function_exists( 'mro_livrari' ) ? mro_livrari() : '', function_exists( 'mro_promotii' ) && mro_activ( 'promotii' ) ? mro_promotii() : '', mro_comenzi_oprite(), get_woocommerce_currency(), wc_tax_enabled(), home_url() ) ) );
 }
 
 function mro_feed_text( $h ): string { return trim( (string) preg_replace( '/\s+/u', ' ', html_entity_decode( wp_strip_all_tags( strip_shortcodes( (string) $h ) ), ENT_QUOTES, 'UTF-8' ) ) ); }
@@ -45,6 +45,7 @@ function mro_feed_google( WC_Product $b, WC_Product $p ): array {
 	if ( $p->is_type( 'variation' ) ) { $g['item_group_id'] = $b->get_id(); foreach ( $p->get_variation_attributes( false ) as $k => $v ) { foreach ( array( 'color' => '/culoare|color/', 'size' => '/marime|mărime|dimensiune|size/', 'material' => '/material/' ) as $c => $r ) { if ( preg_match( $r, $k ) ) { $g[ $c ] = $p->get_attribute( $k ); } } } }
 	if ( $p->has_weight() ) { $g['shipping_weight'] = $p->get_weight() . ' ' . get_option( 'woocommerce_weight_unit' ); }
 	if ( mro_set( 'feed-produse', 'transport' ) ) { $g['shipping'] = array(); foreach ( mro_feed_livrari( $p, $acum ) as $n => $s ) { $g['shipping'][] = array( 'country' => WC()->countries->get_base_country(), 'service' => mb_substr( $n, 0, 100 ), 'price' => $lei( $s ) ); } }
+	$g = apply_filters( 'mro_feed_campuri', $g, $b, $p ); // ce stiu alte functii: pretul pe unitate, eticheta energetica
 	return $g + array( 'additional_image_link' => array_map( fn( $i ) => wp_get_attachment_image_url( $i, 'full' ), array_slice( $b->get_gallery_image_ids(), 0, 10 ) ), 'product_type' => mro_feed_categorie( $b ) );
 }
 

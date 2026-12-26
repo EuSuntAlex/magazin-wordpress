@@ -65,15 +65,20 @@ function mro_ghid_teme(): array {
 	}
 
 	if ( $produse ) {
-		$tva = wc_tax_enabled() && wc_prices_include_tax() ? ', cu TVA' : ''; $prod = mro_activ( 'siguranta-produs' );
+		$tva = wc_tax_enabled() && wc_prices_include_tax() ? ', cu TVA' : ''; $prod = mro_activ( 'siguranta-produs' ); $fise = array_map( fn( $f ) => '<b>' . $f['fila'] . '</b>', array_values( mro_fise() ) );
 		$l['produs'] = array( 'Adaugi un produs', array(
 			'Scrie numele, apoi descrierea: din ce e făcut, cât e de mare, cum se îngrijește.', 'La <b>Imagine produs</b> pui poza principală, iar la <b>Galerie cu produse</b> pe celelalte.', "La <b>Date produs</b>, în <b>Generale</b>, scrie <b>Preț obișnuit</b>, în lei$tva.",
 			'În <b>Inventar</b> bifează <b>Urmărește cantitatea din stoc pentru acest produs</b> și scrie câte ai. În <b>Livrare</b> scrie greutatea și dimensiunile' . ( mro_activ( 'sameday' ) ? ': după ele magazinul știe dacă încape la easybox.' : '.' ),
-			$prod ? 'În <b>Producător și siguranță</b> scrie producătorul' . ( mro_set( 'siguranta-produs', 'producator' ) ? ', dacă e altul decât cel obișnuit.' : ': legea îl cere la orice produs vândut online.' ) : '', 'Alege categoria și apasă <b>Publică</b>.',
+			$prod ? 'În <b>Producător și siguranță</b> scrie producătorul' . ( mro_set( 'siguranta-produs', 'producator' ) ? ', dacă e altul decât cel obișnuit.' : ': legea îl cere la orice produs vândut online.' ) : '', $fise ? 'În ' . implode( ', ', $fise ) . ' scrie ce e pe ambalaj. Ce lipsește vezi la „Verificare”, în meniul Magazin.' : '', 'Alege categoria și apasă <b>Publică</b>.',
 		), array( 'Are mărimi sau culori? La <b>Date produs</b> alege <b>Produse variabile</b>. În <b>Atribute</b> adaugă, de exemplu, Culoare, cu valorile ei, bifează <b>Folosite pentru variații</b> și apasă <b>Salvează atributele</b>. Apoi, în <b>Variații</b>, apasă <b>Generează variații</b> și pune prețul și stocul la fiecare.' ), array( 'post-new.php?post_type=product', 'Adaugă un produs' ) );
 		$l['pret'] = array( 'Schimbi un preț sau un stoc', array(
 			'Deschide produsul. Prețul e în <b>Generale</b>, la <b>Preț obișnuit</b>, iar stocul în <b>Inventar</b>, la <b>Cantitate</b>. La un produs cu mărimi sau culori, deschide <b>Variații</b>: fiecare are prețul și stocul ei.', 'Pentru o reducere, scrie <b>Preț promoțional</b>. Cu <b>Programează</b> alegi din ce zi până în ce zi ține.', 'Apasă <b>Actualizează</b>.',
 		), array( mro_activ( 'pret-30-zile' ) ? 'Procentul reducerii se socotește de la cel mai mic preț din ultimele 30 de zile, cum cere legea. Dacă prețul nou nu e mai mic decât acela, produsul nu apare ca redus.' : '' ), array( 'edit.php?post_type=product', 'Deschide produsele' ) );
+		if ( mro_activ( 'personalizare' ) ) {
+			$l['personalizat'] = array( 'Vinzi un produs cu text sau poză de la client', array(
+				'Deschide produsul. La <b>Date produs</b>, în <b>Personalizare</b>, apasă <b>Adaugă un câmp</b>.', 'Alege ce ceri: un text, o alegere din lista ta sau o poză. Scrie numele câmpului, cum îl vede clientul, și prețul în plus, dacă are.', 'Apasă <b>Actualizează</b>. Pe pagina produsului apare caseta de completat.', 'Când vine o comandă, textul și poza sunt în ea, sub numele produsului. Lângă poză e linkul din care o descarci întreagă.',
+			), array( 'Cu text sau poză, produsul nu se mai poate returna, iar clientul vede asta înainte să comande. O alegere din listă, ca o culoare, nu îi ia dreptul de retur.' ), array( 'edit.php?post_type=product', 'Deschide produsele' ) );
+		}
 		if ( mro_activ( 'import-excel' ) && current_user_can( 'import' ) ) {
 			$l['import'] = array( 'Aduci produse din Excel', array(
 				'Fă tabelul cu câte un produs pe rând și cu numele coloanelor sus: Cod, Denumire, Preț, Stoc, Categorie. Pe pagina de import e un model de descărcat.', 'Alege fișierul și apasă <b>Continuă</b>. Vezi ce e în fiecare coloană; cele cu nume obișnuite sunt deja alese.', 'Pornește importul și așteaptă până spune că e gata.',

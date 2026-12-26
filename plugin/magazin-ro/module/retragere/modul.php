@@ -16,9 +16,13 @@ if ( ! function_exists( 'mro_retragere_url' ) ) {
 		);
 	}
 	function mro_fara_retur( ?WC_Product $p ): string { $p = $p && $p->is_type( 'variation' ) ? wc_get_product( $p->get_parent_id() ) : $p; return $p ? ( mro_fara_retur_feluri()[ (string) $p->get_meta( '_mro_fara_retur' ) ][1] ?? '' ) : ''; }
+	/** Acelasi lucru pentru un rand dintr-o comanda: aici se stie si daca clientul a cerut un text sau o poza. $deloc: fara cele care se pot returna sigilate. */
+	function mro_fara_retur_rand( $i, bool $deloc = false ): string {
+		$p = $i instanceof WC_Order_Item_Product ? $i->get_product() : null; $t = (string) apply_filters( 'mro_fara_retur_rand', mro_fara_retur( $p ?: null ), $i ); return $deloc && mro_fara_retur_feluri()['igiena'][1] === $t ? '' : $t;
+	}
 	/** Randul de pe pagina produsului. */
 	function mro_retur_produs( WC_Product $p ): string {
-		$x = mro_fara_retur( $p ); $u = mro_pagina_url( 'retur-si-rambursare' ); $z = '<strong>Retur</strong> în ' . mro_cate( (int) mro_set( 'retragere', 'zile' ), 'zi', 'zile' ) . ' de la primire';
+		$x = (string) apply_filters( 'mro_fara_retur_pe_pagina', mro_fara_retur( $p ), $p ); $u = mro_pagina_url( 'retur-si-rambursare' ); $z = '<strong>Retur</strong> în ' . mro_cate( (int) mro_set( 'retragere', 'zile' ), 'zi', 'zile' ) . ' de la primire';
 		return ( $x ? esc_html( $x ) : $z ) . ( $u ? '. <a href="' . esc_url( $u ) . '">' . ( $x ? 'Detalii' : 'Cum returnezi' ) . '</a>' : '' );
 	}
 }

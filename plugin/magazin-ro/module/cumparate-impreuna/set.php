@@ -1,5 +1,5 @@
 <?php defined( 'ABSPATH' ) || exit; $p = $d['p']; $pr = fn( $q, $r = 0 ) => round( (float) wc_get_price_to_display( $q ) * ( 1 - $r / 100 ), 2 ); ?>
-<section class="mro-set" data-produs="<?php echo (int) $p->get_id(); ?>" data-moneda="<?php echo esc_attr( html_entity_decode( get_woocommerce_currency_symbol( mro_valuta() ) ) ); ?>" data-curs="<?php echo esc_attr( mro_valuta() ? mro_curs( mro_valuta() ) : 1 ); ?>" data-zecimale="<?php echo 'HUF' === mro_valuta() ? 0 : 2; ?>">
+<section class="mro-set" data-produs="<?php echo (int) $p->get_id(); ?>" <?php echo mro_valuta_atribute(); // phpcs:ignore ?>>
 	<h2>Merg bine împreună</h2>
 	<div class="mro-set__lista">
 		<label><input type="checkbox" checked disabled data-pret="<?php echo esc_attr( $pr( $p ) ); ?>"><?php echo $p->get_image( 'woocommerce_thumbnail' ); // phpcs:ignore ?><span>Acest produs</span></label>

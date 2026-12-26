@@ -1,0 +1,8 @@
+.mro-pers{display:grid;gap:16px;flex:1 0 100%;width:100%;margin:0 0 18px;padding:16px;border:1px solid var(--mro-linie);min-width:0;box-sizing:border-box}
+.mro-pers legend{padding:0 6px;margin-left:-6px;font-weight:600}
+.mro-pers__camp{display:grid;gap:6px;min-width:0}.mro-pers p{margin:0}
+.mro-pers__cap{display:flex;flex-wrap:wrap;gap:0 10px;align-items:baseline}.mro-pers__cap label{font-weight:600;margin:0}
+.mro-pers__cap p,.mro-pers__ajutor,.mro-pers__nota{color:var(--mro-slab);font-size:.875rem}
+.mro-pers input[type=file]{padding:10px;max-width:100%}
+.mro-pers__poza img{display:block;width:120px;height:120px;object-fit:cover}.mro-pers__poza[data-rau]{color:var(--mro-reducere)}
+.mro-pers-poza img{display:inline-block;vertical-align:middle}

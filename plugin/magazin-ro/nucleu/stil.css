@@ -60,3 +60,7 @@ dialog.mro-fereastra::backdrop{background:rgb(15 16 20/.62)}
 @media(max-width:900px){.mro-alege--antet{position:static}.mro-alege--antet>div{right:20px}}
 @media(max-width:640px){.mro-alege--antet.doua a{min-width:40px}}
 @media(prefers-reduced-motion:reduce){.mro-ic,*{scroll-behavior:auto}}
+/* sub pret: cat costa un kilogram sau un litru, garantia SGR */
+.price .mro-unitate,.wc-block-components-product-price .mro-unitate,.mro-unitate{display:block;margin-top:.15rem;font-size:.94rem;font-weight:400;line-height:1.4;color:var(--mro-slab)}.mro-unitate .amount{font:inherit;color:inherit}.mro-lipit .mro-unitate{display:none}
+/* fisele de produs: alimente, electrice, bauturi, cosmetice */
+.mro-fisa>p{max-width:46rem}.mro-fisa dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:1.4rem clamp(1.5rem,3vw,3rem);margin:1.2rem 0 0;padding-top:1.2rem;border-top:1px solid var(--mro-linie)}.mro-fisa .lat{grid-column:1/-1;max-width:62rem}.mro-fisa dt{font-weight:700;margin-bottom:.25rem}.mro-fisa dd{margin:0;overflow-wrap:anywhere}.mro-fisa__nota{margin:1.2rem 0 0;font-size:.94rem;color:var(--mro-slab)}
