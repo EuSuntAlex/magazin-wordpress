@@ -28,7 +28,7 @@ if ( ! function_exists( 'mro_urmarire_url' ) ) {
 		$pana = function_exists( 'mro_plata_pana' ) && mro_activ( 'transfer-termen' ) ? mro_plata_pana( $o ) : ''; $est = (string) $o->get_meta( '_mro_livrare_estimata' );
 		$colet = function_exists( 'mro_colet_text' ) ? mro_colet_text( $o ) : '';
 		$l = array( array( 'Am primit comanda', $z( $o->get_date_created() ) ) );
-		$l[] = $plata ? array( 'Așteptăm plata', $pana ? "până $pana" : '' ) : ( 'cod' === $o->get_payment_method() || ! (float) $o->get_total() ? null : array( 'Am primit plata', $z( $o->get_date_paid() ) ) );
+		$l[] = apply_filters( 'mro_pas_plata', $plata ? array( 'Așteptăm plata', $pana ? "până $pana" : '' ) : ( 'cod' === $o->get_payment_method() || ! (float) $o->get_total() ? null : array( 'Am primit plata', $z( $o->get_date_paid() ) ) ), $o );
 		$l[] = array( 'Pregătim comanda', '' );
 		if ( $curier ) { $l[] = array( 'E la curier', 3 === $n ? $colet : $z( $o->get_meta( '_mro_plecata' ) ) ); }
 		if ( $ridica ) { $l[] = array( 'Te așteaptă la noi', $n < 3 && $est && ! $plata ? "de $est" : '' ); }
@@ -45,7 +45,7 @@ if ( ! function_exists( 'mro_urmarire_url' ) ) {
 	function mro_urmarire_html( WC_Order $o ): string {
 		$s = $o->get_status(); $h = mro_pasi_html( $o );
 		$fara = array( 'cancelled' => 'Comanda a fost anulată.', 'refunded' => 'Ți-am dat banii înapoi pentru comanda asta.', 'failed' => 'Plata nu a reușit, deci comanda nu a pornit.', 'refuzata' => 'Coletul nu a fost ridicat și se întoarce la noi. Dacă îl mai vrei, scrie-ne.', 'returnata' => 'Coletul s-a întors la noi. Dacă îl mai vrei, scrie-ne.' )[ $s ] ?? '';
-		if ( ! $h ) { $h = '<p class="mro-urmarire__mesaj">' . esc_html( $fara ?: wc_get_order_status_name( $s ) ) . '</p>'; }
+		if ( ! $h ) { $h = '<p class="mro-urmarire__mesaj">' . esc_html( apply_filters( 'mro_urmarire_mesaj', $fara ?: wc_get_order_status_name( $s ), $o ) ) . '</p>'; }
 		if ( $o->needs_payment() && function_exists( 'mro_plata_url' ) && mro_activ( 'plata-card' ) ) {
 			$h .= '<p>' . ( 'failed' === $s ? 'Am păstrat-o: o poți plăti cu alt card sau în alt fel.' : 'Dacă ai plătit deja, nu plăti din nou: confirmarea băncii poate întârzia.' ) . '</p><p><a class="mro-buton" href="' . esc_url( mro_plata_url( $o ) ) . '">Plătește comanda</a></p>';
 		}
@@ -67,7 +67,7 @@ return array(
 				$h .= '<h2>Comanda ' . esc_html( $o->get_order_number() ) . '</h2>' . mro_urmarire_html( $o ) . '<table class="mro-tabel"><tbody>';
 				foreach ( $o->get_items() as $i ) { $h .= '<tr><td>' . esc_html( $i->get_name() ) . '</td><td>' . (int) $i->get_quantity() . ' buc.</td></tr>'; }
 				if ( $o->get_shipping_method() ) { $h .= '<tr><th scope="row">Livrare</th><td>' . esc_html( $o->get_shipping_method() ) . '</td></tr>'; }
-				$h .= '<tr><th scope="row">Plată</th><td>' . esc_html( $o->get_payment_method_title() ?: 'nu e nevoie' ) . '</td></tr><tr><th scope="row">Total</th><td>' . wp_kses_post( $o->get_formatted_order_total() ) . '</td></tr></tbody></table>';
+				$h .= '<tr><th scope="row">Plată</th><td>' . esc_html( mro_e_schimb( $o ) ? 'Schimb, nu ai nimic de plătit' : ( $o->get_payment_method_title() ?: 'nu e nevoie' ) ) . '</td></tr><tr><th scope="row">Total</th><td>' . wp_kses_post( $o->get_formatted_order_total() ) . '</td></tr></tbody></table>';
 				if ( $o->has_status( 'on-hold' ) && 'bacs' === $o->get_payment_method() && function_exists( 'mro_date_plata' ) && mro_activ( 'transfer-termen' ) ) { $h .= '<h3>Datele pentru plată</h3>' . mro_date_plata( $o ); }
 				return $h . '<p><a href="' . esc_url( mro_pagina_url( 'unde-e-comanda-mea' ) ) . '">Caută altă comandă</a></p></div>';
 			}

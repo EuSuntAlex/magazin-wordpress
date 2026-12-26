@@ -1,0 +1,3 @@
+/* De ce nu apare plata la livrare: sub feluri de plata, deasupra bifei cu termenii. */
+.mro-refuz{margin:0 0 1rem;padding:.8rem 1rem;border:1px solid var(--mro-linie);border-radius:var(--mro-raza);font-weight:500}
+.mro-confirma{margin:0 0 1.6rem;padding:1.1rem 1.2rem;border:1px solid var(--mro-linie);border-radius:var(--mro-raza)}.mro-confirma p{margin:0}.mro-confirma p+p{margin-top:.9rem}

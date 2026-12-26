@@ -16,7 +16,7 @@ if ( ! function_exists( 'mro_ridicare_unde' ) ) {
 	/** Ce scrie in emailuri, in cont si pe pagina de urmarire, cat timp comanda nu a fost luata. */
 	function mro_ridicare_html( WC_Order $o, bool $text = false ): string {
 		if ( ! mro_e_ridicare( $o ) || ! $o->has_status( array( 'pending', 'on-hold', 'processing' ) ) ) { return ''; } $pana = mro_ridicare_pana( $o ); $l = array(); foreach ( mro_ridicare_unde() as $k => $v ) { $l[] = array( "$k:", $v ); }
-		if ( $pana ) { $l[] = array( 'O păstrăm până', wp_date( 'l, j F', $pana->getTimestamp() ) ); $rest = $o->get_date_paid() ? 0 : (float) $o->get_total() - (float) $o->get_total_refunded(); if ( $rest > 0 ) { $l[] = array( 'Ai de plătit', html_entity_decode( wp_strip_all_tags( wc_price( $rest, array( 'currency' => $o->get_currency() ) ) ), ENT_QUOTES, 'UTF-8' ) . ' la ridicare' ); } }
+		if ( $pana ) { $l[] = array( 'O păstrăm până', wp_date( 'l, j F', $pana->getTimestamp() ) ); $rest = $o->get_date_paid() || mro_e_schimb( $o ) ? 0 : (float) $o->get_total() - (float) $o->get_total_refunded(); if ( $rest > 0 ) { $l[] = array( 'Ai de plătit', html_entity_decode( wp_strip_all_tags( wc_price( $rest, array( 'currency' => $o->get_currency() ) ) ), ENT_QUOTES, 'UTF-8' ) . ' la ridicare' ); } }
 		$cap = $pana ? 'La ridicare spune numărul comenzii: ' . $o->get_order_number() . '.' : 'Ridici comanda de la noi. Îți scriem pe email când e gata.';
 		return $text ? $cap . "\n" . implode( "\n", array_map( fn( $x ) => "$x[0] $x[1]", $l ) ) . "\n\n" : '<p class="mro-ridicare">' . esc_html( $cap ) . implode( '', array_map( fn( $x ) => '<br><strong>' . esc_html( $x[0] ) . '</strong> ' . esc_html( $x[1] ), $l ) ) . '</p>';
 	}

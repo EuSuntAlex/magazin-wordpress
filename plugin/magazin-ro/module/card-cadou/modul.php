@@ -71,6 +71,8 @@ return array(
 		foreach ( array( 'cancelled', 'refunded', 'failed', 'returnata' ) as $s ) { add_action( "woocommerce_order_status_$s", fn( $id, $o ) => $sold( $o, 1 ), 20, 2 ); }
 		// O plata reluata dupa refuz sau venita dupa anulare: soldul s-a intors pe card, deci se scade din nou. Daca l-a cheltuit intre timp, plata nu mai porneste.
 		foreach ( array( 'pending', 'on-hold', 'processing', 'expediata', 'completed' ) as $s ) { add_action( "woocommerce_order_status_$s", fn( $id, $o ) => $sold( $o, -1 ), 5, 2 ); }
+		// Doua comenzi unite: soldul s-a scazut deja, iar semnul trece odata cu cuponul, ca anularea celei vechi sa nu intoarca banii pe card.
+		add_action( 'mro_comenzi_unite', function ( $o, $x ) { if ( $x->get_meta( '_mro_sold_scazut' ) ) { $o->update_meta_data( '_mro_sold_scazut', 1 ); $o->save(); $x->delete_meta_data( '_mro_sold_scazut' ); $x->save(); } }, 10, 2 );
 		add_action( 'woocommerce_before_pay_action', function ( $o ) {
 			foreach ( $o->get_meta( '_mro_sold_scazut' ) ? array() : $o->get_items( 'coupon' ) as $c ) {
 				$k = new WC_Coupon( $c->get_code() ); if ( ! $k->get_id() || '' === $k->get_meta( '_mro_sold' ) || (float) $k->get_meta( '_mro_sold' ) + 0.005 >= (float) $c->get_discount() + (float) $c->get_discount_tax() ) { continue; }

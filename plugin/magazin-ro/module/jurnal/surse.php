@@ -85,7 +85,7 @@ function mro_jurnal_porneste(): void {
 		if ( isset( $n['date_created'] ) && $data( $v['date_created'] ) !== $data( $n['date_created'] ) ) { mro_jurnal( 'comanda', $id, 'Data comenzii', $data( $v['date_created'] ), $data( $n['date_created'] ) ); }
 		if ( isset( $n['customer_id'] ) ) { mro_jurnal( 'comanda', $id, 'Contul clientului' ); } if ( isset( $n['customer_note'] ) ) { mro_jurnal( 'comanda', $id, 'Mesajul clientului' ); }
 	} );
-	add_action( 'woocommerce_order_refunded', function ( $id, $r ) { $f = wc_get_order( $r ); mro_jurnal( 'comanda', (int) $id, 'Bani dați înapoi', '', $f ? mro_lei( (float) $f->get_amount() ) : '' ); }, 5, 2 );
+	add_action( 'woocommerce_order_refunded', function ( $id, $r ) { $f = wc_get_order( $r ); mro_jurnal( 'comanda', (int) $id, mro_rambursare_schimb( $f ) ? 'Produs schimbat cu altul' : 'Bani dați înapoi', '', $f ? mro_lei( (float) $f->get_amount() ) : '' ); }, 5, 2 );
 	add_action( 'woocommerce_refund_deleted', fn( $r, $id ) => mro_jurnal( 'comanda', (int) $id, 'Rambursare ștearsă' ), 5, 2 );
 	add_action( 'woocommerce_trash_order', fn( $id ) => mro_jurnal( 'comanda', (int) $id, 'Mutată la gunoi' ) ); add_action( 'woocommerce_untrash_order', fn( $id ) => mro_jurnal( 'comanda', (int) $id, 'Scoasă din gunoi' ) );
 	add_action( 'woocommerce_before_delete_order', function ( $id, $o ) { if ( $o instanceof WC_Order && ! $o->has_status( array( 'auto-draft', 'checkout-draft' ) ) ) { mro_jurnal( 'comanda', 0, 'Ștearsă definitiv', 'Comanda ' . $o->get_order_number() ); } }, 10, 2 );

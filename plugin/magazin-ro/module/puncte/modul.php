@@ -50,6 +50,12 @@ return array(
 			global $wpdb; $n = (int) $o->get_meta( '_mro_puncte_folosite' ); $u = $o->get_customer_id(); if ( ! $n || ! $u || mro_puncte( $u ) >= $n ) { return; }
 			if ( $wpdb->get_var( $wpdb->prepare( "SELECT id FROM {$wpdb->prefix}mro_puncte WHERE client=%d AND comanda=%d AND motiv='returnate'", $u, $o->get_id() ) ) ) { wc_add_notice( 'Punctele folosite la comanda asta le-ai cheltuit între timp la alta. Fă o comandă nouă.', 'error' ); }
 		} );
+		// Doua comenzi unite: punctele folosite trec la cea care ramane.
+		add_action( 'mro_comenzi_unite', function ( $o, $x ) {
+			global $wpdb; $n = (int) $x->get_meta( '_mro_puncte_folosite' ); $u = $x->get_customer_id(); if ( ! $n || ! $u ) { return; } $t = $wpdb->prefix . 'mro_puncte';
+			if ( $u === $o->get_customer_id() ) { $wpdb->query( $wpdb->prepare( "INSERT INTO $t (client,puncte,motiv,comanda,creat) VALUES (%d,%d,'folosite',%d,%s) ON DUPLICATE KEY UPDATE puncte=puncte+VALUES(puncte)", $u, -$n, $o->get_id(), current_time( 'mysql', true ) ) ); $wpdb->delete( $t, array( 'client' => $u, 'motiv' => 'folosite', 'comanda' => $x->get_id() ) ); $o->update_meta_data( '_mro_puncte_folosite', (int) $o->get_meta( '_mro_puncte_folosite' ) + $n ); $o->save(); } // phpcs:ignore
+			$x->delete_meta_data( '_mro_puncte_folosite' ); $x->save();
+		}, 10, 2 );
 		add_action( 'woocommerce_created_customer', fn( $u ) => mro_puncte_scrie( $u, (int) mro_set( 'puncte', 'bun_venit' ), 'bun venit' ) );
 		add_action( 'init', fn() => add_rewrite_endpoint( 'puncte', EP_PAGES ) );
 		add_filter( 'woocommerce_get_query_vars', fn( $q ) => $q + array( 'puncte' => 'puncte' ) );

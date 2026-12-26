@@ -33,7 +33,10 @@ function mro_ghid_teme(): array {
 		$l['bani'] = array( 'Dai banii înapoi', array(
 			'Cererea apare în <b>De făcut azi</b>, pe prima pagină, și în comandă, în caseta <b>Retur</b>. Dacă ți-a cerut-o la telefon, deschizi tu comanda și alegi <b>Înregistrează un retur cerut la telefon, pe email sau pe hârtie</b>.', 'Verifică ce vrea să întoarcă și apasă <b>Acceptă returul</b>. Clientul primește pe email adresa la care trimite.', 'Când ajunge coletul, scrie câte bucăți au venit. Debifează <b>înapoi în stoc</b> la un produs care nu se mai poate vinde, apoi apasă <b>Am primit produsele</b>.',
 			$bani ? 'Verifică suma. La plata cu cardul, butonul <b>Dă banii înapoi</b> o trimite pe card. Altfel, trimite banii din aplicația băncii, în IBAN-ul arătat, apoi apasă <b>Am trimis banii</b>.' : 'Tu ai terminat. Banii îi dă înapoi cine administrează magazinul: returul e deja în lista lui.',
-		), array( 'Caseta îți arată și până când trebuie dați banii.', $bani ? $storno : '', $bani ? $parte : '' ), array( $comenzi, 'Deschide comenzile' ) );
+		), array( 'Caseta îți arată și până când trebuie dați banii.',
+			function_exists( 'mro_schimb_merge' ) && mro_schimb_merge() ? 'Vrea altă mărime sau altă culoare în loc de bani? Butonul e <b>Acceptă schimbul</b>. Magazinul face singur comanda cu produsele noi, iar tu o pregătești ' . ( 'acum' === mro_set( 'schimb-produs', 'cand' ) ? 'imediat.' : 'după ce le primești pe cele vechi.' ) : '',
+			function_exists( 'mro_awb_retur_serviciu' ) && mro_activ( 'awb-retur' ) ? 'Vrei să îi dai tu AWB-ul de retur? Înainte să accepți, ' . ( mro_awb_retur_serviciu() ? 'bifează <b>Fă AWB-ul prin Sameday</b>: clientul primește un cod și lasă coletul în orice easybox.' : 'deschide <b>AWB de retur făcut de tine</b> și scrie numărul lui.' ) : '',
+			$bani ? $storno : '', $bani ? $parte : '' ), array( $comenzi, 'Deschide comenzile' ) );
 	} else {
 		$l['bani'] = array( 'Dai banii înapoi', $bani ? array(
 			'Deschide comanda și, sub produse, apasă <b>Rambursează</b>.', 'Scrie câte bucăți se întorc. Lasă bifat <b>Reaprovizionează articolele rambursate</b> dacă le mai poți vinde.', 'La plata cu cardul, alege butonul care are numele procesatorului: trimite el banii pe card. Altfel, trimite întâi banii din aplicația băncii, apoi apasă butonul „manual”.',
@@ -47,6 +50,18 @@ function mro_ghid_teme(): array {
 		$l['telefon'] = array( 'Scrii o comandă primită la telefon', array(
 			'În lista de comenzi, apasă <b>Adaugă comandă</b>.', 'La <b>Facturare</b>, apasă <b>Editează</b> și scrie numele, telefonul, emailul și adresa.', 'Apasă <b>Adaugă un element (elemente)</b>, apoi <b>Adaugă produs(e)</b> și caută produsul.', 'La <b>Livrare și plată</b> alege curierul și plata. Transportul și taxa de ramburs intră singure în total.', 'Pune starea <b>În procesare</b> și apasă <b>Creează</b>. Clientul primește comanda pe email.',
 		), array(), array( "$comenzi&action=new", 'Scrie o comandă nouă' ) );
+	}
+	if ( mro_activ( 'comenzi-duble' ) && (float) mro_set( 'comenzi-duble', 'ore' ) > 0 ) {
+		$l['duble'] = array( 'Același client a comandat de două ori', array(
+			'Deschide una dintre comenzi. În caseta <b>Altă comandă a clientului</b> vezi ce are în cealaltă și cât fac împreună.', 'Apasă <b>Unește</b>: toate produsele trec în comanda deschisă, iar clientul primește un email cu totalul nou.', 'Dacă una e plătită deja, butonul e <b>Pune-le în același colet</b>. Rămân două comenzi, cu un singur AWB.',
+		), array( 'După ce le unești, nu le mai poți despărți. Dacă trebuie să plece separat, apasă <b>Sunt comenzi diferite, nu mă mai întreba</b>.' ), array( "$comenzi&mro_lista=duble", 'Deschide comenzile duble' ) );
+	}
+	if ( $stari ) {
+		$refuz = function_exists( 'mro_refuz_prag' ) && mro_activ( 'colete-refuzate' ) ? mro_refuz_prag() : 0; $dupa = 1 === $refuz ? 'După un colet refuzat' : "După $refuz colete refuzate";
+		$l['refuzat'] = array( 'Clientul nu a primit coletul', array(
+			$singur ? 'Comanda trece singură în <b>Refuzată</b>, iar când coletul e înapoi la tine, în <b>Returnată</b>.' : 'Treci comanda în <b>Refuzată</b>. Când coletul e înapoi la tine, treci-o în <b>Returnată</b>.', 'Produsele revin în stoc abia la <b>Returnată</b>. Verifică-le: dacă unul s-a stricat pe drum, scade-l tu din stoc.',
+			$refuz && $sef ? "$dupa, plata la livrare dispare pentru acel telefon. Dacă a greșit curierul, deschide pagina de mai jos și apasă <b>Nu-l pune la socoteală</b>." : '',
+		), array( $refuz && ! $sef ? "$dupa, plata la livrare dispare pentru acel telefon. Dacă a greșit curierul, spune-i celui care administrează magazinul." : '' ), $refuz && $sef ? array( 'admin.php?page=mro-colete-refuzate', 'Deschide coletele refuzate' ) : array( "$comenzi&status=wc-refuzata", 'Deschide comenzile refuzate' ) );
 	}
 
 	if ( $produse ) {

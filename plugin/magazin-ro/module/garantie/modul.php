@@ -33,9 +33,10 @@ if ( ! function_exists( 'mro_garan' ) ) {
 		static $font = false; $f = $font ? '' : '<style>@font-face{font-family:Inter;src:url("' . esc_url( plugins_url( 'assets/fonts/Inter-VariableFont_slnt,wght.woff2', WC_PLUGIN_FILE ) ) . '") format("woff2");font-weight:300 900;font-display:swap}</style>'; $font = true;
 		return $f . '<details class="mro-garan"><summary>' . mro_garan_svg( $g, true ) . '</summary>' . mro_garan_svg( $g ) . '</details>';
 	}
-	/** Notificarea se publica nemodificata, deci pentru alta limba trebuie fisierul oficial din limba aceea: notificare-en.svg, pus langa cel romanesc. */
+	/** Notificarea se publica nemodificata, deci fiecare limba are fisierul ei oficial. Ucraineana si rusa, care nu sunt limbi ale Uniunii, o primesc in engleza. */
+	function mro_garantie_limba(): string { return is_file( __DIR__ . '/notificare-' . mro_limba() . '.svg' ) ? mro_limba() : 'en'; }
 	function mro_garantie_notificare( bool $lenes = true ): string {
-		$l = is_file( __DIR__ . '/notificare-' . mro_limba() . '.svg' ) ? mro_limba() : 'ro';
+		$l = mro_garantie_limba();
 		return '<img class="mro-notificare" src="' . esc_url( MRO_URL . "module/garantie/notificare-$l.svg" ) . '" width="595" height="842"' . ( $lenes ? ' loading="lazy"' : '' ) . ' alt="Garanția legală: notificarea oficială a Uniunii Europene. ' . esc_attr( wp_strip_all_tags( implode( ' ', mro_garantie_text() ) ) ) . '">';
 	}
 	/** Textul notificarii oficiale, cuvant cu cuvant, pentru email si pentru cititoarele de ecran. */
@@ -51,10 +52,10 @@ if ( ! function_exists( 'mro_garan' ) ) {
 }
 return array(
 	'titlu' => 'Garanția legală și eticheta GARAN', 'grup' => 'legal',
-	'descriere' => 'Obligatorie din 27 septembrie 2026. Notificarea europeană despre garanția legală, în română, pe pagina ei și pe fiecare produs. La produsele cu garanție a producătorului mai lungă de 2 ani apare eticheta oficială GARAN.',
+	'descriere' => 'Obligatorie din 27 septembrie 2026. Notificarea europeană despre garanția legală, în limba paginii, pe pagina ei și pe fiecare produs. La produsele cu garanție a producătorului mai lungă de 2 ani apare eticheta oficială GARAN.',
 	'activare' => fn() => mro_pagina( 'garantia-legala', 'Garanția legală', '<!-- wp:shortcode -->[garantie_legala]<!-- /wp:shortcode -->' ),
 	'porneste' => function () {
-		add_shortcode( 'garantie_legala', fn() => '<p>Ceva nu e în regulă cu produsul? Scrie-ne la ' . do_shortcode( '[firma camp="email"]' ) . ', cu numărul comenzii.</p>' . mro_garantie_notificare( false ) . '<p><a href="https://europa.eu/youreurope/citizens/consumers/shopping/guarantees-returns/index_' . esc_attr( in_array( mro_limba(), array( 'uk', 'ru' ), true ) ? 'en' : mro_limba() ) . '.htm" rel="noopener">Garanții și returnări, pe portalul „Europa ta”</a></p>' );
+		add_shortcode( 'garantie_legala', fn() => '<p>Ceva nu e în regulă cu produsul? Scrie-ne la ' . do_shortcode( '[firma camp="email"]' ) . ', cu numărul comenzii.</p>' . mro_garantie_notificare( false ) . '<p><a href="https://europa.eu/youreurope/citizens/consumers/shopping/guarantees/index_' . esc_attr( mro_garantie_limba() ) . '.htm" rel="noopener">Garanții și returnări, pe portalul „Europa ta”</a></p>' );
 		add_action( 'mro_zona_produs-cos', function ( $p ) {
 			if ( ! $p || $p->is_virtual() || $p->is_type( 'external' ) ) { return; }
 			echo mro_garan_html( $p ) . '<details class="mro-garantie"><summary>Garanție legală de conformitate: cel puțin 2 ani</summary>' . mro_garantie_notificare() . '</details>'; // phpcs:ignore

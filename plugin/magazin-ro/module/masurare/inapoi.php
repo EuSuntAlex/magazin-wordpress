@@ -14,10 +14,12 @@ function mro_ga_cod_bun( string $c ): bool { return (bool) preg_match( '/^G-[A-Z
 function mro_ga_cont(): array { list( $c, $s ) = mro_ga_scris(); return $s && mro_ga_cod_bun( $c ) ? array( $c, $s ) : array(); }
 /** Vizitatorul din cookie-ul _ga: „GA1.1.111222333.1700000000” => „111222333.1700000000”. */
 function mro_ga_vizitator(): string { return preg_match( '/^GA\d+\.[\d-]+\.(\d+\.\d+)$/', (string) ( $_COOKIE['_ga'] ?? '' ), $m ) ? $m[1] : ''; } // phpcs:ignore
-/** Cat s-a intors pana acum din comanda, in total. */
+/** Cat s-a intors pana acum din comanda, in total. Un produs schimbat cu altul ramane vandut, iar comanda noua nu s-a numarat niciodata acolo. */
 function mro_ga_intors( WC_Order $o ): array {
-	$tot = $o->has_status( array( 'cancelled', 'refuzata', 'returnata', 'refunded' ) ); $b = array(); foreach ( $o->get_items() as $k => $i ) { $b[ $k ] = $tot ? (int) $i->get_quantity() : abs( (int) $o->get_qty_refunded_for_item( $k ) ); }
-	return array( 'bani' => mro_bani( $tot ? $o->get_total() : $o->get_total_refunded() ), 'buc' => array_filter( $b ) );
+	if ( $o->get_meta( '_mro_unita_in' ) ) { return array( 'bani' => 0, 'buc' => array() ); } // produsele ei s-au vandut, in comanda cu care s-a unit
+	$tot = $o->has_status( array( 'cancelled', 'refuzata', 'returnata', 'refunded' ) ); $b = $s = array(); foreach ( $o->get_refunds() as $r ) { if ( mro_rambursare_schimb( $r ) ) { foreach ( $r->get_items() as $i ) { $k = (int) $i->get_meta( '_refunded_item_id' ); $s[ $k ] = ( $s[ $k ] ?? 0 ) + abs( (int) $i->get_quantity() ); } } }
+	foreach ( $o->get_items() as $k => $i ) { $b[ $k ] = $tot ? (int) $i->get_quantity() : max( 0, abs( (int) $o->get_qty_refunded_for_item( $k ) ) - ( $s[ $k ] ?? 0 ) ); }
+	return array( 'bani' => mro_bani( $tot ? $o->get_total() : mro_dat_inapoi( $o ) ), 'buc' => array_filter( $b ) );
 }
 /** Peste zece minute, ca o stare pusa din greseala si indreptata pe loc sa nu ajunga in rapoarte. */
 function mro_ga_programeaza( $id ): void {

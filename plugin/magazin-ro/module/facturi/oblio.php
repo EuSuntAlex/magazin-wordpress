@@ -35,7 +35,7 @@ final class MRO_Oblio {
 
 	public static function emite( array $d, string $cheie ) {
 		$c = $d['client']; $x = array( 'seriesName' => $d['serie'], 'issueDate' => $d['data'], 'language' => 'RO', 'precision' => 2, 'currency' => 'RON', 'mentions' => $d['mentiune'], 'orderNumber' => (string) $d['comanda'], 'idempotencyKey' => $cheie, 'sendEmail' => 0, 'useStock' => 0 );
-		if ( $d['initial'] ) { $x['referenceDocument'] = array( 'type' => 'Factura', 'seriesName' => $d['initial'][0], 'number' => (int) $d['initial'][1], 'refund' => $d['intreg'] && mro_set( 'facturi', 'incasare' ) ? 1 : 0 ); }
+		if ( $d['initial'] ) { $x['referenceDocument'] = array( 'type' => 'Factura', 'seriesName' => $d['initial'][0], 'number' => (int) $d['initial'][1], 'refund' => $d['intreg'] && mro_set( 'facturi', 'incasare' ) && empty( $d['schimb'] ) ? 1 : 0 ); }
 		if ( ! $d['intreg'] ) {
 			$x['client'] = array_filter( array( 'cif' => $c['cui'], 'name' => $c['nume'], 'rc' => $c['reg'], 'address' => $c['adresa'], 'state' => $c['judet'], 'city' => $c['oras'], 'country' => $c['tara'], 'email' => $c['email'], 'phone' => $c['telefon'] ), 'strlen' ) + array( 'vatPayer' => $c['tva'] ? 1 : 0, 'save' => 0 );
 			$x['products'] = array_map( fn( $r ) => array( 'name' => $r['nume'], 'code' => $r['cod'], 'price' => $r['pret'] / 100, 'measuringUnit' => 'buc', 'currency' => 'RON', 'quantity' => $r['cant'], 'productType' => $r['serviciu'] ? 'Serviciu' : 'Marfa', 'save' => 0 ) + ( null === $r['cota'] ? array() : array( 'vatPercentage' => $r['cota'], 'vatIncluded' => 1 ) + ( $r['cota'] > 0 ? array() : array( 'vatName' => mro_set( 'facturi', 'tva_zero' ) ) ) ), $d['randuri'] );

@@ -2,6 +2,14 @@
 
 Ce scrii aici apare în panoul magazinelor lansate, la „Vezi detaliile versiunii”. Scrie pentru cel care are magazinul: ce poate face acum, nu ce s-a schimbat în cod. O funcție nouă vine oprită în magazinele lansate, deci spune și unde se pornește.
 
+## 1.13.0
+
+- Colete refuzate: după două colete refuzate, plata la livrare dispare pentru acel număr de telefon, iar clientul poate comanda cu altă plată. După ce pornești funcția din Magazin > Funcții, corectezi o greșeală sau oprești tu un număr în Magazin > Colete refuzate. Dacă vrei, comenzile cu ramburs se confirmă întâi din email. Ce ai de adăugat în politica de confidențialitate scrie în Magazin > Verificare.
+- Comenzi duble: când același client comandă de două ori într-o zi, te anunță în „De făcut azi”. Din comandă le unești cu un buton: un singur colet, o singură livrare. Se pornește din Magazin > Funcții.
+- Schimb de produs: la retur, clientul poate alege altă mărime sau altă culoare în loc de bani. Când accepți, magazinul face comanda nouă și pune produsele deoparte. Se pornește din Magazin > Funcții.
+- AWB de retur prin easybox: când accepți un retur sau un schimb, clientul primește un cod și lasă coletul în orice easybox, fără etichetă. Ai nevoie de serviciul „Locker Retur” pe contul Sameday. Se pornește din Magazin > Funcții.
+- Pe paginile în altă limbă, notificarea europeană despre garanția legală apare în limba lor.
+
 ## 1.12.0
 
 - Mai multe limbi: magazinul întreg apare și în engleză, cu emailurile comenzii în limba clientului. După ce pornești funcția din Magazin > Funcții, produsele și paginile tale le traduci în Magazin > Traduceri, acolo sau într-un Excel.

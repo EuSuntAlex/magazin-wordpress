@@ -51,7 +51,7 @@ function mro_tel_tva( array $noi, WC_Order $o ): void {
 }
 
 /** Comanda la care livrarea si plata se mai pot schimba: neplecata si neplatita. */
-function mro_tel_se_poate( WC_Order $o ): bool { return $o->has_status( array( 'auto-draft', 'pending', 'on-hold', 'processing' ) ) && ! $o->get_date_paid() && ! mro_expediata( $o ); }
+function mro_tel_se_poate( WC_Order $o ): bool { return $o->has_status( array( 'auto-draft', 'pending', 'on-hold', 'processing' ) ) && ! $o->get_date_paid() && ! mro_expediata( $o ) && ! mro_e_schimb( $o ); } // la produsele date la schimb nu e nimic de incasat
 
 /** Adresa la care pleaca: cea de livrare, iar cand e goala, cea de facturare. $camp da valoarea scrisa in formular. */
 function mro_tel_adresa( callable $camp ): array {

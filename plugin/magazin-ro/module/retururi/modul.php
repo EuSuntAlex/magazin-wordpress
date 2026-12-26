@@ -23,6 +23,7 @@ return array(
 	},
 	'porneste' => function () {
 		if ( ! mro_activ( 'retragere' ) ) { return; }
+		if ( function_exists( 'mro_schimb_urmeaza' ) ) { mro_schimb_urmeaza(); } if ( function_exists( 'mro_awb_retur_urmeaza' ) ) { mro_awb_retur_urmeaza(); } // schimburile si AWB-urile incepute se termina si daca functia lor e oprita
 		// Cererea clientului.
 		// La template_redirect, nu pe carligul paginii: pentru cine nu e intrat in cont, WooCommerce afiseaza formularul direct, fara el.
 		add_action( 'template_redirect', function () {
@@ -31,12 +32,16 @@ return array(
 		add_filter( 'wc_get_template', fn( $f, $n ) => 'myaccount/form-order-withdrawal.php' === $n ? __DIR__ . '/pagina.php' : $f, 10, 2 );
 		add_action( 'woocommerce_before_template_part', function ( $n, $c, $f, $a ) {
 			if ( 'myaccount/form-order-withdrawal.php' !== $n || 'confirmation' !== ( $a['screen'] ?? '' ) ) { return; } $o = mro_retur_ceruta(); $o = $o ? wc_get_order( $o->get_id() ) : null;
-			if ( $o && ! mro_retur_deschis( $o ) ) { $d = mro_retur_completat( $o ); mro_retur_nou( $o, array( 'q' => $d['n'], 'iban' => mro_iban_valid( $d['iban'] ) ? $d['iban'] : '', 'titular' => $d['titular'], 'detalii' => $d['detalii'] ) ); }
+			if ( $o && ! mro_retur_deschis( $o ) ) { $d = mro_retur_completat( $o ); mro_retur_nou( $o, array( 'q' => $d['n'], 'schimb' => $d['schimb'], 'iban' => mro_iban_valid( $d['iban'] ) ? $d['iban'] : '', 'titular' => $d['titular'], 'detalii' => $d['detalii'] ) ); }
 		}, 10, 4 );
+		// O cerere doar cu schimburi nu e o retragere din contract, deci nici pagina nu mai spune asta.
+		add_filter( 'woocommerce_endpoint_order-withdrawal_title', function ( $t ) {
+			$o = mro_retur_ceruta(); if ( ! $o ) { return $t; } $r = mro_retur_deschis( $o ) ?: ( ( $d = mro_retur_completat( $o ) ) && $d['n'] ? array( 'q' => $d['n'], 'acc' => array(), 'pri' => array(), 'schimb' => $d['schimb'] ) : array() ); return $r && mro_retur_doar_schimb( $r ) ? 'Schimb de produs' : $t;
+		}, 20 );
 		// Linkurile din cont, din emailuri si de pe pagina comenzii duc la comanda lor, nu la un formular gol.
 		add_filter( 'mro_retragere_comanda', fn( $u, $o ) => mro_retur_url( $o ), 10, 2 );
 		add_filter( 'woocommerce_my_account_my_orders_actions', function ( $a, $o ) {
-			if ( mro_retur_deschis( $o ) ) { $a['mro-retragere'] = array( 'url' => mro_retur_url( $o ), 'name' => 'Vezi returul', 'aria-label' => 'Vezi returul, comanda ' . $o->get_order_number() ); } elseif ( ! mro_retur_ramase( $o ) ) { unset( $a['mro-retragere'] ); } return $a;
+			if ( $r = mro_retur_deschis( $o ) ) { $x = mro_retur_doar_schimb( $r ); $a['mro-retragere'] = array( 'url' => mro_retur_url( $o ), 'name' => $x ? 'Vezi schimbul' : 'Vezi returul', 'aria-label' => ( $x ? 'Vezi schimbul, comanda ' : 'Vezi returul, comanda ' ) . $o->get_order_number() ); } elseif ( ! mro_retur_ramase( $o ) ) { unset( $a['mro-retragere'] ); } return $a;
 		}, 20, 2 );
 		add_action( 'woocommerce_view_order', function ( $id ) { $o = wc_get_order( $id ); echo $o ? mro_retur_stare_html( $o ) : ''; }, 4 ); // phpcs:ignore
 		add_filter( 'mro_urmarire_jos', fn( $h, $o ) => $h . mro_retur_stare_html( $o ), 10, 2 );
@@ -56,8 +61,8 @@ return array(
 		}, 40, 2 );
 		add_action( 'woocommerce_process_shop_order_meta', 'mro_retur_din_caseta', 70 );
 		add_action( 'admin_notices', function () {
-			$o = 'woocommerce_page_wc-orders' === ( get_current_screen()->id ?? '' ) && 'edit' === mro_cere( 'action' ) ? wc_get_order( absint( mro_cere( 'id' ) ) ) : null; $r = $o instanceof WC_Order ? mro_retur_deschis( $o ) : null; if ( ! $r ) { return; }
-			echo '<div class="notice notice-warning"><p><strong>' . esc_html( array( 'cerut' => 'Clientul vrea să returneze produse.', 'acceptat' => 'Aștepți produsele returnate.', 'primit' => mro_retur_ai_voie() ? 'Ai de dat banii înapoi.' : 'Mai sunt de dat banii înapoi.' )[ $r['pas'] ] ) . '</strong> ' . ( $o->get_date_paid() ? 'Termenul e ' . esc_html( mro_retur_zi( mro_retur_pana( $r ) ) ) . '. ' : '' ) . '<a href="#mro-retur">Vezi returul</a></p></div>';
+			$o = 'woocommerce_page_wc-orders' === ( get_current_screen()->id ?? '' ) && 'edit' === mro_cere( 'action' ) ? wc_get_order( absint( mro_cere( 'id' ) ) ) : null; $r = $o instanceof WC_Order ? mro_retur_deschis( $o ) : null; if ( ! $r ) { return; } $doar = mro_retur_doar_schimb( $r );
+			echo '<div class="notice notice-warning"><p><strong>' . esc_html( array( 'cerut' => $doar ? 'Clientul vrea să schimbe un produs cu altul.' : 'Clientul vrea să returneze produse.', 'acceptat' => $doar ? 'Aștepți produsele vechi.' : 'Aștepți produsele returnate.', 'primit' => mro_retur_ai_voie() ? 'Ai de dat banii înapoi.' : 'Mai sunt de dat banii înapoi.' )[ $r['pas'] ] ) . '</strong> ' . ( $o->get_date_paid() && ! $doar ? 'Termenul e ' . esc_html( mro_retur_zi( mro_retur_pana( $r ) ) ) . '. ' : '' ) . '<a href="#mro-retur">' . ( $doar ? 'Vezi schimbul' : 'Vezi returul' ) . '</a></p></div>';
 		} );
 		add_action( 'woocommerce_order_refunded', 'mro_retur_dupa_rambursare', 20, 2 ); add_action( 'woocommerce_order_status_changed', 'mro_retur_dupa_stare', 40, 4 );
 
@@ -70,7 +75,7 @@ return array(
 		add_filter( 'views_woocommerce_page_wc-orders', function ( $v ) { $n = mro_numara_comenzi( '_mro_retur' ); return $n ? $v + array( 'mro_retururi' => '<a href="' . esc_url( admin_url( 'admin.php?page=wc-orders&mro_lista=retururi' ) ) . '"' . ( 'retururi' === mro_cere( 'mro_lista' ) ? ' class="current" aria-current="page"' : '' ) . '>Retururi <span class="count">(' . (int) $n . ')</span></a>' ) : $v; } );
 
 		// Datele personale: IBAN-ul, titularul si ce a scris clientul pleaca odata cu ele.
-		add_filter( 'woocommerce_privacy_export_order_personal_data', function ( $d, $o ) { foreach ( mro_retururi( $o ) as $r ) { $d[] = array( 'name' => 'Retur din ' . wp_date( 'd.m.Y', $r['cerut'] ), 'value' => implode( "\n", array_filter( array( implode( ', ', $r['lista'] ?? mro_retur_lista( $o, $r['q'] ) ), $r['iban'] ? "IBAN: {$r['iban']}" : '', $r['titular'], $r['detalii'] ) ) ) ); } return $d; }, 10, 2 );
+		add_filter( 'woocommerce_privacy_export_order_personal_data', function ( $d, $o ) { foreach ( mro_retururi( $o ) as $r ) { $d[] = array( 'name' => 'Retur din ' . wp_date( 'd.m.Y', $r['cerut'] ), 'value' => implode( "\n", array_filter( array( implode( '; ', $r['lista'] ?? mro_retur_lista( $o, $r['q'], $r['schimb'] ?? array() ) ), $r['iban'] ? "IBAN: {$r['iban']}" : '', $r['titular'], $r['detalii'] ) ) ) ); } return $d; }, 10, 2 );
 		add_filter( 'woocommerce_privacy_remove_order_personal_data_meta', fn( $l ) => $l + array( '_mro_retururi' => 'text' ) );
 		add_filter( 'woocommerce_privacy_remove_order_personal_data_meta_value', fn( $v, $k, $vechi ) => '_mro_retururi' === $k ? ( is_array( $vechi ) ? array_map( fn( $r ) => array( 'iban' => '', 'titular' => '', 'detalii' => '' ) + $r, $vechi ) : '' ) : $v, 10, 3 );
 	},

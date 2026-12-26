@@ -2,7 +2,7 @@
 defined( 'ABSPATH' ) || exit;
 if ( ! function_exists( 'mro_raport' ) ) {
 	function mro_raport(): string {
-		$f = function ( int $a, int $b ): array { $t = 0; $n = 0; $p = array(); foreach ( wc_get_orders( array( 'limit' => -1, 'type' => 'shop_order', 'status' => wc_get_is_paid_statuses(), 'date_created' => $a . '...' . $b ) ) as $o ) { $n++; $t += (float) $o->get_total() - (float) $o->get_total_refunded(); foreach ( $o->get_items() as $i ) { $p[ $i->get_name() ] = ( $p[ $i->get_name() ] ?? 0 ) + $i->get_quantity(); } } arsort( $p ); return array( $n, $t, $p ); };
+		$f = function ( int $a, int $b ): array { $t = 0; $n = 0; $p = array(); foreach ( wc_get_orders( array( 'limit' => -1, 'type' => 'shop_order', 'status' => wc_get_is_paid_statuses(), 'date_created' => $a . '...' . $b ) ) as $o ) { if ( mro_e_schimb( $o ) ) { continue; } /* produse date la schimb: banii sunt in comanda veche */ $n++; $t += (float) $o->get_total() - mro_dat_inapoi( $o ); foreach ( $o->get_items() as $i ) { $p[ $i->get_name() ] = ( $p[ $i->get_name() ] ?? 0 ) + $i->get_quantity(); } } arsort( $p ); return array( $n, $t, $p ); };
 		$acum = time(); $s = $f( $acum - WEEK_IN_SECONDS, $acum ); $v = $f( $acum - 2 * WEEK_IN_SECONDS, $acum - WEEK_IN_SECONDS - 1 );
 		$h = '<p>În ultimele 7 zile: <strong>' . (int) $s[0] . ' comenzi</strong>, ' . wc_price( $s[1] ) . '.<br>Cu o săptămână înainte: ' . (int) $v[0] . ' comenzi, ' . wc_price( $v[1] ) . '.</p>';
 		if ( $s[2] ) { $h .= '<h3>Cele mai vândute</h3><ul>'; foreach ( array_slice( $s[2], 0, 5, true ) as $n => $q ) { $h .= '<li>' . esc_html( $n ) . ': ' . (int) $q . '</li>'; } $h .= '</ul>'; }

@@ -1,5 +1,5 @@
 {
-    "versiune": "1.12.0",
+    "versiune": "1.13.0",
     "fisiere": {
         "assets/fonturi/LICENTA-InstrumentSans.txt": "c27a3c53c3beed7f5c26853afa15991478ff7145d3754a36b0382f84e10c0d03",
         "assets/fonturi/LICENTA-SourceSerif4.txt": "18aabf190848725e2576eefb5c29ba06aac1029d02132252a7f312eac2e50cf3",
@@ -21,7 +21,7 @@
         "patterns/sigla.php": "1a73380f894ccdfcafe769d62913a4fb9ae106cb94e5c75402a8457e641ef40b",
         "patterns/similare.php": "90a13456d3cb66bf22635945e85ee1adc1a2774b6f70ea35b94a8963fbc6da63",
         "patterns/subsol.php": "a5d76112282f04fb7ea7fe11037b45d84a5b1cf266eb6ccff014ff183f6c2020",
-        "style.css": "4dec65866dacac479bb662cb5b6a5e3ed45df44d6d44462f790e275f7875ab6b",
+        "style.css": "db8090248353b12dae487b6a9db040e18c9eb422f5dee37c52a5f878555873cc",
         "styles/editorial.json": "89bf603029f0e8ffa3250cbcce1a743947eafe2d12ba2ec6c1dc95929a0eb614",
         "styles/nocturn.json": "26c220e3bd611dcb6372749831f5bcf566d4547df34e3faf85d412b7deabfbeb",
         "styles/padure.json": "b80e933d89e0e098b2d9641803e6f5f76ffe4165d7146d20ace0404839da0962",

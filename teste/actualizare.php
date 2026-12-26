@@ -12,11 +12,11 @@ if ( 'legat' === getenv( 'PROBA' ) ) {
 	t( 'nici „Șterge” nu ajunge la fisierele sablonului', 2 === substr_count( $mort, 'legat de șablonul' ) && is_link( $pl ) && is_link( $te ), $mort ); exit( $GLOBALS['rau'] ? 1 : 0 );
 }
 
-/** Tot ce nu are voie sa se schimbe la o versiune noua: tabelele si setarile, fara ce se misca singur si fara ce tine de versiuni. */
+/** Tot ce nu are voie sa se schimbe la o versiune noua: tabelele si setarile, fara ce tine de versiuni si fara ce se misca singur: cronul, jurnalele, mesajul aratat o singura data in panou. */
 $poza = function () use ( $wpdb ) {
 	wp_cache_flush(); $r = array(); foreach ( $wpdb->get_col( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $wpdb->prefix ) . '%' ) ) as $t ) {
 		$n = substr( $t, strlen( $wpdb->prefix ) ); if ( preg_match( '/^(actionscheduler_|woocommerce_sessions|woocommerce_log|wc_rate_limits|wc_admin_note|mro_jurnal|users$|usermeta$)/', $n ) ) { continue; }
-		$x = $wpdb->get_results( 'options' === $n ? "SELECT option_name, option_value FROM `$t` WHERE option_name NOT LIKE '%\\_transient\\_%' AND option_name NOT REGEXP '^(cron|rewrite_rules|action_scheduler|wc_blocks|woocommerce_marketplace|recovery_|recently_activated|active_plugins|uninstall_plugins|auto_|mro_versiun|mro_module|updraft)'" : "SELECT * FROM `$t`", ARRAY_N ); // phpcs:ignore
+		$x = $wpdb->get_results( 'options' === $n ? "SELECT option_name, option_value FROM `$t` WHERE option_name NOT LIKE '%\\_transient\\_%' AND option_name NOT REGEXP '^(cron|rewrite_rules|action_scheduler|wc_blocks|woocommerce_marketplace|recovery_|recently_activated|active_plugins|uninstall_plugins|auto_|mro_versiun|mro_module|updraft|woocommerce_meta_box_errors)'" : "SELECT * FROM `$t`", ARRAY_N ); // phpcs:ignore
 		if ( 'options' === $n ) { foreach ( $x as $y ) { $r[ "setarea {$y[0]}" ] = md5( $y[1] ); } } else { $l = array_map( fn( $y ) => md5( implode( "\x1f", array_map( 'strval', $y ) ) ), $x ); sort( $l ); $r[ "tabelul $n" ] = count( $l ) . ' ' . md5( implode( $l ) ); }
 	} return $r;
 };

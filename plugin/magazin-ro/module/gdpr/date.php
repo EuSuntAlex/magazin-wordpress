@@ -2,7 +2,7 @@
 /** Ce date personale tin functiile magazinului: le pune in copia ceruta de client si le sterge la cererea lui. Comenzile, recenziile si profilul le trateaza WooCommerce si WordPress. */
 defined( 'ABSPATH' ) || exit;
 
-/** Tabel => [nume, coloana dupa care gasim clientul, ce se goleste; fara a treia valoare, randul se sterge]. */
+/** Tabel => [nume, coloana dupa care gasim clientul, ce se goleste (gol = randul se sterge), coloanele din copia ceruta de client, cu numele lor]. */
 function mro_gdpr_locuri(): array {
 	global $wpdb; $l = array(
 		'abonati'   => array( 'Abonarea la noutăți', 'email' ),
@@ -10,6 +10,7 @@ function mro_gdpr_locuri(): array {
 		'mesaje'    => array( 'Mesaje din formularul de contact', 'email' ),
 		'oferte'    => array( 'Cereri de ofertă', 'email' ),
 		'puncte'    => array( 'Puncte de fidelitate', 'client' ),
+		'refuzuri'  => array( 'Colete refuzate', 'email', array(), array( 'scris' => 'Telefon', 'email' => 'Email', 'comanda' => 'Comanda', 'cand' => 'Data' ) ),
 		// Intrebarea si raspunsul raman pe pagina produsului, fara numele celui care a intrebat.
 		'intrebari' => array( 'Întrebări despre produse', 'email', array( 'nume' => 'Client', 'email' => '' ) ),
 	);
@@ -23,7 +24,7 @@ function mro_gdpr_exporta( string $email ): array {
 	foreach ( mro_gdpr_locuri() as $t => $x ) {
 		$cine = 'client' === $x[1] ? ( $u ? $u->ID : 0 ) : $email; if ( ! $cine ) { continue; }
 		foreach ( $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$wpdb->prefix}mro_$t WHERE `{$x[1]}`=%s", $cine ), ARRAY_A ) as $r ) { // phpcs:ignore
-			$v = array(); foreach ( $col[ $t ] ?? array_combine( array_keys( $r ), array_keys( $r ) ) as $k => $e ) { if ( '' !== (string) ( $r[ $k ] ?? '' ) ) { $v[] = array( 'name' => $e, 'value' => esc_html( 'produs' === $k ? get_the_title( (int) $r[ $k ] ) : $r[ $k ] ) ); } }
+			$v = array(); foreach ( $x[3] ?? $col[ $t ] ?? array_combine( array_keys( $r ), array_keys( $r ) ) as $k => $e ) { if ( '' !== (string) ( $r[ $k ] ?? '' ) ) { $v[] = array( 'name' => $e, 'value' => esc_html( 'produs' === $k ? get_the_title( (int) $r[ $k ] ) : $r[ $k ] ) ); } }
 			$pune( $t, $x[0], (string) $r['id'], $v );
 		}
 	}
@@ -68,7 +69,7 @@ function mro_gdpr_cereri( bool $toate = false ): array {
 function mro_gdpr_pagina(): void {
 	$l = mro_gdpr_cereri( true ); $s = array( 'request-pending' => 'Neconfirmată de client', 'request-confirmed' => 'De rezolvat', 'request-completed' => 'Rezolvată', 'request-failed' => 'Expirată sau eșuată' );
 	echo '<div class="wrap"><h1>Cereri GDPR</h1><p style="max-width:78ch">Clientul cere din contul lui o copie a datelor sau ștergerea contului și confirmă pe email. Ai <strong>o lună</strong> să răspunzi, de la data cererii.</p>
-	<ul style="list-style:disc;padding-left:1.4em;max-width:78ch"><li><strong>Copie a datelor:</strong> apasă „Rezolvă”, apoi „Trimite legătura de export”. Clientul primește un link din care descarcă arhiva.</li><li><strong>Ștergere:</strong> apasă „Rezolvă”, apoi „Șterge datele cu caracter personal”. Dispar contul, abonarea, mesajele, coșurile și punctele. Comenzile rămân, pentru facturi și garanție. Nu se poate reface.</li></ul>';
+	<ul style="list-style:disc;padding-left:1.4em;max-width:78ch"><li><strong>Copie a datelor:</strong> apasă „Rezolvă”, apoi „Trimite legătura de export”. Clientul primește un link din care descarcă arhiva.</li><li><strong>Ștergere:</strong> apasă „Rezolvă”, apoi „Șterge datele cu caracter personal”. Dispar contul, abonarea, mesajele, coșurile, punctele și istoricul coletelor refuzate. Comenzile rămân, pentru facturi și garanție. Nu se poate reface.' . ( function_exists( 'mro_refuz_url' ) && mro_activ( 'colete-refuzate' ) ? ' Dacă i-ai oprit tu rambursul, permite-l din nou în <a href="' . esc_url( mro_refuz_url() ) . '">Colete refuzate</a>: numărul scris de tine nu are email, deci nu se șterge odată cu restul.' : '' ) . '</li></ul>';
 	if ( ! $l ) { echo '<p>Nicio cerere până acum.</p></div>'; return; }
 	echo '<table class="widefat striped" style="max-width:1080px"><thead><tr><th>Client</th><th>Ce cere</th><th>Primită</th><th>Stare</th><th>Termen</th><th></th></tr></thead><tbody>';
 	foreach ( $l as $x ) {

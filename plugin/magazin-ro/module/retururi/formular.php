@@ -23,35 +23,36 @@ if ( 'confirmation' === $d['screen'] ) : ?>
 	<p><a href="<?php echo esc_url( $d['shop_url'] ); ?>">Înapoi în magazin</a></p>
 <?php elseif ( $o && mro_retur_deschis( $o ) ) : // cererea exista deja: arata unde a ajuns ?>
 	<h2>Comanda <?php echo $e( $o->get_order_number() ); // phpcs:ignore ?></h2>
-	<?php echo mro_retur_stare_html( $o ), mro_retur_iban_html( $o ); // phpcs:ignore ?>
-	<p>Vrei să schimbi ceva? Scrie-ne la <a href="mailto:<?php echo esc_attr( antispambot( mro_firma( 'email' ) ) ); ?>"><?php echo $e( antispambot( mro_firma( 'email' ) ) ); // phpcs:ignore ?></a>.</p>
-<?php elseif ( 'review' === $d['screen'] ) : ?>
+	<?php echo mro_retur_stare_html( $o ), mro_retur_iban_html( $o ), function_exists( 'mro_schimb_renunt_html' ) ? mro_schimb_renunt_html( $o ) : ''; // phpcs:ignore ?>
+	<p>Vrei să modifici cererea? Scrie-ne la <a href="mailto:<?php echo esc_attr( antispambot( mro_firma( 'email' ) ) ); ?>"><?php echo $e( antispambot( mro_firma( 'email' ) ) ); // phpcs:ignore ?></a>.</p>
+<?php elseif ( 'review' === $d['screen'] ) : $schimb = $o && $x['schimb'] && ! mro_retur_pe_bani( $x, $x['n'] ); // doar schimburi: fara retragere din contract ?>
 	<?php echo $pasi( 3 ); // phpcs:ignore ?>
-	<p><?php echo $w( 'Nothing has been sent yet. Your withdrawal is submitted when you select "Confirm withdrawal".' ); // phpcs:ignore ?></p>
+	<p><?php echo $schimb ? 'Încă nu am trimis nimic. Cererea pleacă atunci când apeși „Trimite cererea de schimb”.' : $w( 'Nothing has been sent yet. Your withdrawal is submitted when you select "Confirm withdrawal".' ); // phpcs:ignore ?></p>
 	<dl class="mro-retur-rezumat">
 	<?php $l = array( 'Comanda' => $d['data']['order_number'] );
 	if ( $o ) {
-		$l += array( 'Returnezi' => implode( "\n", mro_retur_lista( $o, $x['n'] ) ), 'Banii' => $x['iban'] ? 'în contul ' . mro_retur_iban_scris( $x['iban'] ) . ( $x['titular'] ? ", {$x['titular']}" : '' ) : ( mro_retur_cere_iban( $o ) && 'cod' === $o->get_payment_method() ? 'Nu ai scris IBAN-ul. Poți trimite cererea și fără el; ți-l cerem pe email, ca să îți putem da banii.' : ( $o->get_date_paid() ? mro_retur_unde( $o, array( 'iban' => '' ) ) : 'Nu ai plătit încă nimic.' ) ), 'Ne-ai scris' => $x['detalii'] );
+		$l += array( 'Returnezi' => implode( "\n", mro_retur_lista( $o, $x['n'], $x['schimb'] ) ), 'Banii' => $schimb ? '' : ( $x['iban'] ? 'în contul ' . mro_retur_iban_scris( $x['iban'] ) . ( $x['titular'] ? ", {$x['titular']}" : '' ) : ( mro_retur_cere_iban( $o ) && 'cod' === $o->get_payment_method() ? 'Nu ai scris IBAN-ul. Poți trimite cererea și fără el; ți-l cerem pe email, ca să îți putem da banii.' : ( $o->get_date_paid() ? mro_retur_unde( $o, array( 'iban' => '' ) ) : 'Nu ai plătit încă nimic.' ) ) ), 'Ne-ai scris' => $x['detalii'] );
 	} else { foreach ( $d['review_rows'] as $r ) { $l[ $r['label'] ] = $r['value']; } }
 	$l['Confirmarea vine pe'] = $d['data']['email']; foreach ( array_filter( $l ) as $k => $v ) { echo '<div><dt>' . $e( $k ) . '</dt><dd>' . nl2br( $e( $v ) ) . '</dd></div>'; } // phpcs:ignore ?>
 	</dl>
 	<?php echo $inceput; // phpcs:ignore
-	if ( $o ) { echo $cheie; foreach ( $x['n'] as $id => $n ) { echo '<input type="hidden" name="mro_r[' . (int) $id . '][da]" value="1"><input type="hidden" name="mro_r[' . (int) $id . '][n]" value="' . (int) $n . '">'; } foreach ( array( 'iban', 'titular', 'detalii' ) as $k ) { echo '<input type="hidden" name="mro_r_' . $k . '" value="' . esc_attr( $x[ $k ] ) . '">'; } } // phpcs:ignore
+	if ( $o ) { echo $cheie; foreach ( $x['n'] as $id => $n ) { echo '<input type="hidden" name="mro_r[' . (int) $id . '][da]" value="1"><input type="hidden" name="mro_r[' . (int) $id . '][n]" value="' . (int) $n . '">' . ( isset( $x['schimb'][ $id ] ) ? '<input type="hidden" name="mro_r[' . (int) $id . '][schimb]" value="' . (int) $x['schimb'][ $id ] . '">' : '' ); } foreach ( array( 'iban', 'titular', 'detalii' ) as $k ) { echo '<input type="hidden" name="mro_r_' . $k . '" value="' . esc_attr( $x[ $k ] ) . '">'; } } // phpcs:ignore
 	else { echo '<input type="hidden" name="mro_r_fara" value="1">'; foreach ( $d['hidden_fields'] as $f ) { echo '<input type="hidden" name="' . esc_attr( $f['name'] ) . '" value="' . esc_attr( $f['value'] ) . '">'; } } // phpcs:ignore ?>
-	<p class="mro-retur-butoane"><?php echo $jeton, $buton( $d['action_confirm'], $w( 'Confirm withdrawal' ) ), $buton( $d['action_edit'], 'Schimbă', 'mro-buton--contur' ); // phpcs:ignore ?></p></form>
+	<p class="mro-retur-butoane"><?php echo $jeton, $buton( $d['action_confirm'], $schimb ? 'Trimite cererea de schimb' : $w( 'Confirm withdrawal' ) ), $buton( $d['action_edit'], 'Modifică', 'mro-buton--contur' ); // phpcs:ignore ?></p></form>
 <?php elseif ( $o ) : $ram = mro_retur_ramase( $o ); // comanda gasita: produsele de bifat ?>
 	<h2>Comanda <?php echo $e( $o->get_order_number() . ( $o->get_date_created() ? ' din ' . mro_retur_zi( $o->get_date_created()->getTimestamp() ) : '' ) ); // phpcs:ignore ?></h2>
 	<?php echo $pasi( 2 ); // phpcs:ignore
-	if ( ! $ram ) : ?><p>Pentru toate produsele din comanda asta ți-am dat deja banii înapoi.</p><?php else : ?>
-	<p>Bifează ce vrei să returnezi. Nu trebuie să ne spui de ce.</p>
+	$alege = array(); if ( function_exists( 'mro_schimb_alege' ) ) { foreach ( $ram as $id => $n ) { $alege[ $id ] = mro_schimb_alege( $o, $id, $x['schimb'][ $id ] ?? 0 ); } }
+	if ( ! $ram ) : ?><p>Nu a mai rămas niciun produs de returnat din comanda asta.</p><?php else : ?>
+	<p><?php echo array_filter( $alege ) ? 'Bifează ce vrei să returnezi sau să schimbi. Nu trebuie să ne spui de ce.' : 'Bifează ce vrei să returnezi. Nu trebuie să ne spui de ce.'; ?></p>
 	<?php echo $inceput, $cheie; // phpcs:ignore ?>
 	<fieldset class="mro-retur-produse"><legend class="mro-ascuns">Produse</legend>
 	<?php if ( count( $ram ) > 1 ) : ?><label class="mro-retur-tot"><input type="checkbox" id="mro-r-tot" name="mro_r_tot" value="1" <?php checked( $x['n'] && mro_retur_tot( $o, $x['n'] ) ); ?>> <span>Toată comanda</span></label><?php endif;
 	foreach ( $ram as $id => $n ) : $i = $o->get_item( $id ); $p = $i->get_product(); $da = isset( $x['n'][ $id ] ) || ( 1 === count( $ram ) && ! isset( $_POST['mro_r_pas'] ) ); // phpcs:ignore ?>
 		<div class="mro-retur-rand"><label><input type="checkbox" name="mro_r[<?php echo (int) $id; ?>][da]" value="1" <?php checked( $da ); ?>><?php echo $p ? wp_kses_post( $p->get_image( 'thumbnail', array( 'alt' => '' ) ) ) : ''; ?><span><?php echo $e( wp_strip_all_tags( $i->get_name() ) ); // phpcs:ignore ?></span></label>
-		<?php if ( $n > 1 ) : ?><label class="mro-retur-cate"><span class="mro-ascuns">Câte bucăți</span><select class="mro-camp" name="mro_r[<?php echo (int) $id; ?>][n]"><?php for ( $k = 1; $k <= $n; $k++ ) { echo '<option value="' . (int) $k . '"' . selected( $k, $x['n'][ $id ] ?? $n, false ) . '>' . (int) $k . ' buc.</option>'; } ?></select></label><?php endif; ?></div>
+		<?php if ( $n > 1 ) : ?><label class="mro-retur-cate"><span class="mro-ascuns">Câte bucăți</span><select class="mro-camp" name="mro_r[<?php echo (int) $id; ?>][n]"><?php for ( $k = 1; $k <= $n; $k++ ) { echo '<option value="' . (int) $k . '"' . selected( $k, $x['n'][ $id ] ?? $n, false ) . '>' . (int) $k . ' buc.</option>'; } ?></select></label><?php endif; echo $alege[ $id ] ?? ''; // phpcs:ignore ?></div>
 	<?php endforeach; ?></fieldset>
-	<?php if ( mro_retur_cere_iban( $o ) ) { echo mro_retur_campuri_iban( $o, 'mro_r_iban', 'mro_r_titular', $x['iban'], $x['titular'] ); } elseif ( 'card' === mro_retur_cale( $o ) && $o->get_date_paid() ) { echo '<p>Banii se întorc pe cardul cu care ai plătit.</p>'; } // phpcs:ignore ?>
+	<?php if ( mro_retur_cere_iban( $o ) ) { echo mro_retur_campuri_iban( $o, 'mro_r_iban', 'mro_r_titular', $x['iban'], $x['titular'] ); } elseif ( 'card' === mro_retur_cale( $o ) && $o->get_date_paid() ) { echo '<p class="mro-retur-bani">Banii se întorc pe cardul cu care ai plătit.</p>'; } // phpcs:ignore ?>
 	<p><label for="mro-r-detalii">Vrei să ne spui ceva? (opțional)</label><textarea class="mro-camp" id="mro-r-detalii" name="mro_r_detalii" rows="3" maxlength="1000"><?php echo esc_textarea( $x['detalii'] ); ?></textarea></p>
 	<p class="mro-retur-butoane"><?php echo $jeton, $buton( $d['action_review'], $w( 'Continue to review' ) ); // phpcs:ignore ?></p></form>
 	<?php endif; echo mro_retur_stare_html( $o ); // retururile dinainte, daca sunt; phpcs:ignore ?>

@@ -21,6 +21,7 @@ return array(
 		add_action( 'woocommerce_checkout_create_order', function ( $o ) use ( $vrea ) {
 			if ( $vrea() ) { $o->update_meta_data( '_mro_cadou', 1 ); $o->update_meta_data( '_mro_cadou_mesaj', sanitize_textarea_field( wp_unslash( $_POST['mro_cadou_mesaj'] ?? '' ) ) ); } // phpcs:ignore
 		} );
+		add_action( 'mro_comenzi_unite', function ( $o, $x ) { if ( $x->get_meta( '_mro_cadou' ) ) { $o->update_meta_data( '_mro_cadou', 1 ); $o->update_meta_data( '_mro_cadou_mesaj', trim( $o->get_meta( '_mro_cadou_mesaj' ) . "\n" . $x->get_meta( '_mro_cadou_mesaj' ) ) ); $o->save(); } }, 10, 2 );
 		add_action( 'woocommerce_admin_order_data_after_shipping_address', function ( $o ) {
 			if ( $o->get_meta( '_mro_cadou' ) ) { echo '<p><strong>Ambalaj cadou.</strong> ' . nl2br( esc_html( $o->get_meta( '_mro_cadou_mesaj' ) ) ) . '</p>'; }
 		} );

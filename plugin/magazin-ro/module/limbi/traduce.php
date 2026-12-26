@@ -128,13 +128,15 @@ function mro_limbi_din_tipare( string $t, string $l, array $tip ): ?string {
 function mro_limbi_gaseste( string $t, string $l, bool $fraza = false ): ?string {
 	$t = mro_limbi_curat( $t ); $k = mro_limbi_cheie( $t ); if ( '' === $k || ! preg_match( '/\p{L}/u', $k ) ) { return null; } $g = &$GLOBALS['mro_limbi_gasite'][ $l . ( $fraza ? '+' : '' ) ]; if ( $g && array_key_exists( $k, $g ) ) { return $g[ $k ]; } // ca parte dintr-o fraza se cauta mai strict, deci raspunsul se tine minte separat
 	mro_limbi_incarca( $l, array( $k ) ); $s = mro_limbi_sablon( $l ); $g[ $k ] = null; $r = $GLOBALS['mro_limbi_stiute'][ $l ][ md5( $k ) ] ?? $s['texte'][ $k ] ?? mro_limbi_din_tipare( $t, $l, mro_limbi_tipare_magazin( $l ) ); if ( null !== $r ) { return $g[ $k ] = $r; }
-	// Mai multe propozitii puse cap la cap de un modul: se iau cele mai lungi siruri cunoscute. Daca una lipseste, se incearca textul intreg, ca el sa nu iasa pe jumatate tradus.
-	$p = mro_limbi_propozitii( $t ); $n = count( $p ); $r = array();
-	for ( $i = 0; $i < $n; $i = $j ) {
-		for ( $j = $i ? $n : $n - 1; $j > $i; $j-- ) { list( $x, $nr ) = mro_limbi_numara( implode( ' ', array_slice( $p, $i, $j - $i ) ) ); $y = mro_limbi_gaseste( $x, $l, true ) ?? ( mro_limbi_neutru( $z = trim( (string) preg_replace( '~</?\d+/?>~', '', $x ) ) ) || isset( $s['iesite'][ mro_limbi_cheie( $z ) ] ) ? $x : null ); if ( null !== $y ) { $r[] = preg_replace_callback( '~<(/?)(\d+)(/?)>~', fn( $m ) => "<$m[1]" . ( $nr[ (int) $m[2] ] ?? 0 ) . "$m[3]>", $y ); break; } }
-		if ( $j === $i ) { $r = array(); break; }
-	}
-	$r = $r ? implode( ' ', $r ) : null; $r = $r === $t ? null : $r; $r ??= mro_limbi_din_tipare( $t, $l, $s['tipare'] ) ?? mro_limbi_data( $t ); if ( null !== $r ) { return $g[ $k ] = $r; }
+	// Mai multe propozitii puse cap la cap de un modul: se iau cele mai lungi siruri cunoscute, iar daca dupa ele nu se potriveste restul, altele mai scurte („Str.” dintr-o adresa nu
+	// incheie propozitia). Daca una lipseste, se incearca textul intreg, ca el sa nu iasa pe jumatate tradus.
+	$p = mro_limbi_propozitii( $t ); $n = count( $p ); $de_la = array( $n => array() );
+	$bucata = function ( int $i, int $j ) use ( $p, $l, $s ): ?string { list( $x, $nr ) = mro_limbi_numara( implode( ' ', array_slice( $p, $i, $j - $i ) ) ); $y = mro_limbi_gaseste( $x, $l, true ) ?? ( mro_limbi_neutru( $z = trim( (string) preg_replace( '~</?\d+/?>~', '', $x ) ) ) || isset( $s['iesite'][ mro_limbi_cheie( $z ) ] ) ? $x : null ); return null === $y ? null : (string) preg_replace_callback( '~<(/?)(\d+)(/?)>~', fn( $m ) => "<$m[1]" . ( $nr[ (int) $m[2] ] ?? 0 ) . "$m[3]>", $y ); };
+	$sir = function ( int $i ) use ( &$sir, &$de_la, $n, $bucata ): ?array {
+		if ( array_key_exists( $i, $de_la ) ) { return $de_la[ $i ]; } $de_la[ $i ] = null;
+		for ( $j = $i ? $n : $n - 1; $j > $i; $j-- ) { $y = $bucata( $i, $j ); $x = null === $y ? null : $sir( $j ); if ( null !== $x ) { return $de_la[ $i ] = array_merge( array( $y ), $x ); } } return null;
+	};
+	$r = $n ? $sir( 0 ) : null; $r = $r ? implode( ' ', $r ) : null; $r = $r === $t ? null : $r; $r ??= mro_limbi_din_tipare( $t, $l, $s['tipare'] ) ?? mro_limbi_data( $t ); if ( null !== $r ) { return $g[ $k ] = $r; }
 	$m = mro_limbi_miez( $t ); if ( $m && null !== ( $x = mro_limbi_gaseste( $m[1], $l, $fraza ) ) ) { return $g[ $k ] = $m[0] . $x . $m[2]; }
 	if ( $fraza ) { return preg_match( '~^<(\d+)>([^<]+)</\1>$~', $t, $m ) && null !== ( $x = mro_limbi_gaseste( $m[2], $l ) ) ? $g[ $k ] = "<$m[1]>$x</$m[1]>" : null; } // o propozitie care e toata un link
 	// „Vază Sferă - Alb”: ajunge sa se stie o bucata. „Culoare: Alb”: macar eticheta. La virgula, toate, ca o fraza sa nu iasa pe jumatate tradusa.

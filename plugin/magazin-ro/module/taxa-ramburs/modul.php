@@ -19,7 +19,7 @@ return array(
 	'porneste' => function () {
 		$taxa = fn( WC_Cart $c ): float => mro_ramburs_taxa( $c, mro_livrare_aleasa() );
 		add_action( 'woocommerce_cart_calculate_fees', function ( $c ) use ( $taxa ) {
-			if ( is_admin() && ! wp_doing_ajax() || 'cod' !== ( WC()->session ? WC()->session->get( 'chosen_payment_method' ) : '' ) || ! is_checkout() && ! wp_doing_ajax() && ! defined( 'WC_DOING_AJAX' ) || ! $taxa( $c ) ) {
+			if ( is_admin() && ! wp_doing_ajax() || 'cod' !== ( WC()->session ? WC()->session->get( 'chosen_payment_method' ) : '' ) || ! is_checkout() && ! wp_doing_ajax() && ! defined( 'WC_DOING_AJAX' ) || ! $taxa( $c ) || apply_filters( 'mro_ramburs_oprit', false ) ) {
 				return;
 			}
 			mro_taxa( $c, 'Taxă ramburs', $taxa( $c ) );

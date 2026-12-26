@@ -1,6 +1,6 @@
 # Magazin WordPress, șablon
 
-WordPress + WooCommerce, cu 86 de funcții care se opresc dintr-un comutator. Pentru un client nou schimbi aspectul și scoți ce nu îi trebuie.
+WordPress + WooCommerce, cu 90 de funcții care se opresc dintr-un comutator. Pentru un client nou schimbi aspectul și scoți ce nu îi trebuie.
 
 ## Pornire
 
@@ -61,8 +61,8 @@ Pagina Magazin > Funcții e împărțită pe grupurile de mai jos și are căuta
 | `confirmare-legala` | Confirmarea comenzii, cu textele legale | Primul email despre comandă cuprinde tot ce cere OUG 34/2014: vânzătorul, plata, livrarea, dreptul de retragere cu formularul-tip, garanția, reclamațiile și textul întreg din Termeni, Retur și Livrare. Textele se iau din paginile magazinului. |
 | `cookies` | Cookies, consimțământ și Tag Manager | Banner cu „Accept” și „Refuz” la fel de vizibile, alegere pe categorii, Consent Mode v2. Încarcă GTM doar după acord. Când clientul se răzgândește, cookie-urile de statistică și de marketing se șterg. |
 | `date-firma` | Datele firmei | Denumire, CUI, sediu și contact, scrise o singură dată. Apar în subsol, în paginile legale și în emailuri. |
-| `gdpr` | Cereri GDPR din cont | Clientul cere din contul lui o copie a datelor sau ștergerea contului și confirmă pe email. Cererile apar în Magazin > Cereri GDPR și în „De făcut azi”, cu termenul de o lună. La ștergere dispar contul, abonarea, mesajele, coșurile și punctele; comenzile rămân. |
-| `garantie` | Garanția legală și eticheta GARAN | Notificarea europeană despre garanția legală, obligatorie din 27 septembrie 2026, pe pagina „Garanția legală” și pe fiecare produs. La o garanție a producătorului mai lungă de 2 ani, eticheta oficială GARAN. |
+| `gdpr` | Cereri GDPR din cont | Clientul cere din contul lui o copie a datelor sau ștergerea contului și confirmă pe email. Cererile apar în Magazin > Cereri GDPR și în „De făcut azi”, cu termenul de o lună. La ștergere dispar contul, abonarea, mesajele, coșurile, punctele și istoricul coletelor refuzate; comenzile rămân. |
+| `garantie` | Garanția legală și eticheta GARAN | Notificarea europeană despre garanția legală, obligatorie din 27 septembrie 2026, pe pagina „Garanția legală” și pe fiecare produs, în limba paginii. La o garanție a producătorului mai lungă de 2 ani, eticheta oficială GARAN. |
 | `plata-livrare` | Cum plătești și unde livrăm | Metodele de plată, țările și prețurile de livrare în subsol, în coș și la începutul comenzii. Pe produs: cât costă livrarea, de la cât e gratuită, câte zile de retur, cum plătești. Se iau singure din setările de livrare, cu zonele lor, deci sunt aceleași și pe pagina Livrare. Oriunde altundeva: `[preturi_livrare]`, `[plata_livrare]`. |
 | `pret-30-zile` | Cel mai mic preț din 30 de zile | Ține istoricul prețurilor. Prețul tăiat și procentul pornesc de la cel mai mic preț din cele 30 de zile dinaintea reducerii, cum cere legea. Dacă prețul nou nu e mai mic decât acela, produsul nu apare ca redus. |
 | `retragere` | Buton de retragere din contract | Obligatoriu din 19 iunie 2026. Pune „Retrageți-vă din contract aici” în subsol, în cont și în emailul de comandă; clientul primește confirmarea cu data și ora. Formularul-tip din lege apare pe pagina „Retur și rambursare”. Un produs care nu se poate returna (făcut la comandă, igienă, perisabil) se bifează pe produs, iar clientul vede asta înainte să comande. Ce urmează după cerere ține de `retururi`. |
@@ -77,9 +77,12 @@ Pagina Magazin > Funcții e împărțită pe grupurile de mai jos și are căuta
 | `awb` | AWB și urmărire colet | Scrii curierul și AWB-ul în comandă: comanda trece în „Expediată”, iar clientul primește linkul de urmărire. Cu contul Sameday conectat, AWB-ul se face din butonul „Generează AWB”, iar câmpurile rămân pentru alt curier. |
 | `stari-comanda` | Starea comenzii după colet | Stări noi: Expediată, Refuzată, Returnată. Magazinul întreabă Sameday de fiecare colet și schimbă singur starea. Opțional, AWB-ul se face singur. Vezi „Drumul unei comenzi”. |
 | `sameday` | Sameday și easybox | Livrare la adresă sau la easybox ales pe hartă, prin pluginul oficial Sameday. Aici pui prețurile finale; transportul gratuit se aplică și la easybox. Easybox apare doar când coletul încape într-un sertar; altfel, clientul vede de ce. Formularul de AWB e în română. |
+| `awb-retur` | AWB de retur, prin easybox | Când accepți un retur sau un schimb, magazinul face AWB-ul prin Sameday, iar clientul lasă coletul în orice easybox, cu un cod și fără etichetă. Poți scrie și un AWB făcut de tine, la orice curier. Vezi „Comenzile cu probleme”. |
 | `checkout-simplu` | Checkout scurt pentru România | Scoate câmpurile care nu se folosesc, pune județul înaintea localității și verifică numărul de telefon. |
+| `colete-refuzate` | Ramburs oprit după colete refuzate | După două colete refuzate, plata la livrare dispare pentru acel număr de telefon; clientul poate comanda cu altă plată. Dacă vrei, comenzile cu ramburs se confirmă întâi din email. Vezi „Comenzile cu probleme”. |
 | `comanda-minima` | Comandă minimă și cantități | Valoare minimă a comenzii, plus cantitate minimă, maximă și multiplu pe produs (fila Inventar). |
 | `comanda-telefonica` | Comandă telefonică | Când scrii tu o comandă în panou, alegi livrarea, easybox-ul pe hartă și plata, iar transportul și taxa de ramburs se calculează ca pe site. Merge și la o comandă care încă nu a plecat și nu e plătită. |
+| `comenzi-duble` | Comenzi duble, unite într-un colet | Când același client comandă de două ori într-o zi, te anunță. Dintr-un buton, a doua comandă intră în prima: un colet, o livrare, stocul și totalul corecte. Vezi „Comenzile cu probleme”. |
 | `comenzi-false` | Protecție la comenzi false | Oprește comenzile trimise de roboți și prea multe comenzi la rând: 5 pe oră cu același telefon sau email, 15 pe oră de la aceeași adresă de internet. Comanda prin API e închisă; o pornești doar pentru butoanele Apple Pay sau Google Pay. |
 | `cos-lateral` | Coș lateral | Coșul se deschide în lateral când adaugi un produs. Cantitățile se schimbă pe loc. |
 | `firma-checkout` | Facturare pe firmă | Persoană fizică sau firmă la comandă. Verifică CUI-ul și completează datele firmei din ANAF. Dacă clientul se răzgândește și comandă ca persoană fizică, datele firmei nu ajung nici în comandă, nici în cont. CUI-ul și datele firmei se corectează direct în comandă, lângă adresa de facturare. |
@@ -89,6 +92,7 @@ Pagina Magazin > Funcții e împărțită pe grupurile de mai jos și are căuta
 | `plata-card` | Plata cu cardul | Stripe, PayU sau Netopia. O plată refuzată nu pierde comanda: clientul o reia pe loc sau din email, cu alt card ori în alt fel. Cât timp banca nu a răspuns, vede că așteptăm confirmarea. Vezi „Plata cu cardul”. |
 | `ridicare` | Ridicare personală | Clientul vede de unde și din ce zi poate lua comanda. Când e gata, îl anunți dintr-un clic și primește emailul „Comanda te așteaptă”, cu adresa, programul și ziua până la care o păstrezi. Cele nepreluate apar în „De făcut azi”. |
 | `retururi` | Retururi, de la cerere la bani | Clientul bifează produsele din comanda lui și, dacă a plătit la livrare, lasă IBAN-ul. Tu accepți, primești produsele și dai banii din caseta „Retur”; clientul primește email la fiecare pas. Vezi „Retururile”. |
+| `schimb-produs` | Schimb de produs | La retur, clientul poate alege în loc de bani altă mărime sau altă culoare. Când accepți, magazinul face comanda nouă și pune produsele deoparte. Vezi „Comenzile cu probleme”. |
 | `taxa-ramburs` | Taxă de ramburs | Adaugă o taxă când clientul plătește la livrare, cu TVA-ul ei în comandă. Suma se vede lângă metoda de plată. Se poate anula peste o valoare a coșului. La ridicarea personală nu se pune. |
 | `transfer-termen` | Termen la transferul bancar | Clientul vede până când poate plăti și primește un memento. Dacă banii nu ajung, comanda se anulează și produsele revin în stoc. Implicit: termen de 5 zile lucrătoare, memento după 2. |
 | `transport-gratuit` | Bară transport gratuit | „Mai adaugă X lei pentru transport gratuit”, în coș, în coșul lateral și la comandă. Pragul vine din metoda de livrare gratuită. |
@@ -181,7 +185,7 @@ Pagina Magazin > Funcții e împărțită pe grupurile de mai jos și are căuta
 | În procesare | Ramburs sau plătită | O pregătești și faci AWB-ul. |
 | Expediată | Curierul a ridicat coletul | Emailul „a plecat”, cu linkul de urmărire. Pleacă și factura. |
 | Finalizată | Coletul a ajuns | Emailul „a ajuns”, punctele, cererea de recenzie. |
-| Refuzată | Clientul nu l-a primit | Nu mai contează ca vânzare, iar cuponul se poate folosi din nou. Produsele nu sunt încă în stoc. |
+| Refuzată | Clientul nu l-a primit | Nu mai contează ca vânzare, iar cuponul se poate folosi din nou. Produsele nu sunt încă în stoc. La ramburs, refuzul se numără la telefonul clientului. |
 | Returnată | Coletul e înapoi la tine | Produsele revin în stoc. Dacă era plătită, apare în „De făcut azi” până dai banii înapoi. Factura unui ramburs neîncasat se stornează singură. |
 
 - **Cu Sameday**, de la „Expediată” încolo stările se schimbă singure, cam la o oră după ce se mișcă coletul. Un colet pierdut sau deteriorat apare în „De făcut azi”; starea o hotărăști tu.
@@ -223,7 +227,7 @@ Legătura cu Sameday e testată doar cu răspunsuri simulate, după documentați
 ### Retururile
 
 1. **Cererea.** Din cont sau din email, clientul ajunge direct la comanda lui, cu produsele de bifat. Din subsol scrie întâi numărul comenzii și emailul. Cererea pleacă și fără IBAN; i-l cerem din nou pe email.
-2. **Tu.** Cererea apare în „De făcut azi”, cu data până la care trebuie dați banii: 14 zile de când a cerut. În comandă, caseta „Retur” are un singur buton pentru pasul la care ești: „Acceptă returul”, „Am primit produsele”, apoi banii.
+2. **Tu.** Cererea apare în „De făcut azi”, cu data până la care trebuie dați banii: 14 zile de când a cerut. În comandă, caseta „Retur” are un singur buton pentru pasul la care ești: „Acceptă returul”, „Am primit produsele”, apoi banii. Când accepți, poți face și AWB-ul de retur.
 3. **Banii.** Pe card, prin Stripe sau PayU, îi dă magazinul. Altfel copiezi IBAN-ul în aplicația băncii și apeși „Am trimis banii”. Stornoul pleacă singur, dacă ai pornit facturile.
 
 - **Adresa de retur** e sediul. Alta se scrie la `firma.retur` în fișierul clientului.
@@ -232,6 +236,38 @@ Legătura cu Sameday e testată doar cu răspunsuri simulate, după documentați
 - **Livrarea**: la un retur întreg se dă înapoi mereu. La unul parțial, bifa pornește goală; ce scrie legea despre cazul ăsta nu am găsit, deci întreabă un jurist. Ce alegi se pune la „Retururi” în Magazin > Funcții.
 - **IBAN-ul** se vede întreg doar în casetă. După ce ai dat banii rămân ultimele 4 caractere.
 - Un colet venit înapoi („Returnată”) sau o comandă anulată cu returul deschis trece direct la bani.
+
+### Comenzile cu probleme
+
+**Colete refuzate.** Se numără comenzile cu ramburs trecute în „Refuzată”, după telefon, oricum ar fi scris. La al doilea refuz în 12 luni, plata la livrare nu mai apare pentru numărul acela, iar pagina de comandă îi spune clientului ce poate face. Ambele cifre se schimbă din Magazin > Funcții.
+
+- **O greșeală** se corectează în Magazin > Colete refuzate: scoți un refuz de la socoteală sau permiți din nou rambursul. Tot acolo oprești tu un număr, de exemplu după o comandă falsă.
+- **La ridicarea personală** plata pe loc nu se oprește: niciun curier nu face drumul degeaba.
+- **Confirmarea din email** vine oprită. Cu `"confirmare": "refuz"` o cer doar cei care au mai refuzat un colet, cu `"toate"` toți cei cu ramburs. Până apasă butonul, comanda stă în „De făcut azi” și AWB-ul automat așteaptă.
+- **Istoricul e dată personală.** Se șterge singur la termen, intră în copia și în ștergerea cerute din cont, chiar dacă ai oprit funcția între timp, iar politica de confidențialitate spune ce se ține, cât și de ce. Dacă politica e scrisă de altcineva, Magazin > Verificare îți spune ce lipsește din ea.
+
+**Comenzi duble.** Magazinul caută după telefon și email comenzile neplecate făcute la mai puțin de 24 de ore una de alta. Pe amândouă scrie care e cealaltă, iar caseta „Altă comandă a clientului” are butonul potrivit:
+
+- **Ambele neplătite**: „Unește” mută produsele într-o singură comandă, cu un singur transport și o singură taxă de ramburs. Vezi totalul înainte să apeși, iar clientul primește un email cu el. Dacă aveau deja facturi, se stornează și se face una nouă.
+- **Una e plătită**: rămân două comenzi, fiecare cu factura ei, dar „Pune-le în același colet” le trimite cu un singur AWB. Curierul cere doar banii comenzii neplătite.
+- **Sunt chiar două comenzi**: spui asta o dată și nu mai întreabă.
+
+**Schimbul de produs.** În formularul de retur, lângă fiecare produs, clientul poate alege altă variantă în loc de bani: la același preț și aflată în stoc. Nu îi trebuie IBAN.
+
+1. Când accepți, magazinul face o comandă nouă, fără plată, și pune produsele deoparte.
+2. Când primești produsele vechi, comanda nouă trece singură în lucru. Cu `"schimb-produs": { "cand": "acum" }` pleacă imediat ce accepți, dacă cea veche e încasată.
+3. În rapoarte, produsul vechi iese din comanda lui și intră cel nou, deci vânzarea nu se numără de două ori. Cu facturile pornite, cel vechi se stornează, iar cel nou are factura lui.
+
+Clientul poate cere în aceeași cerere bani pentru un produs și schimb pentru altul. Dacă produsele vechi nu vin în 14 zile, schimbul apare în „De făcut azi”.
+
+**AWB-ul de retur.** Pe contul Sameday al clientului trebuie să fie serviciul „Locker Retur”: îl ceri de la ei, apoi actualizezi lista de servicii din setările pluginului lor. De atunci, la „Acceptă returul” apare bifa „Fă AWB-ul prin Sameday”.
+
+- **Clientul** primește un cod prin email și îl scrie pe ecranul oricărui easybox. Coletul trebuie să aibă cel mult 20 kg și să încapă într-un sertar.
+- **Drumul** îl plătești tu. Dacă vrei să îl plătească cel care returnează, `"awb-retur": { "cost": 14.99 }` scade suma din banii înapoi; clientul o vede în email și poate trimite coletul și altfel. La un schimb nu se scade nimic.
+- **Când ajunge coletul**, apare în „De făcut azi”. La fel dacă se pierde sau se strică.
+- **La alt curier**, faci AWB-ul în contul lui și îl scrii în aceeași casetă.
+
+Ce nu e probat: numele serviciului „Locker Retur” și codul pentru easybox sunt luate din descrieri publice, nu dintr-un cont adevărat. La primul client cu serviciul pornit, fă un retur de probă până la capăt.
 
 ### Comanda telefonică
 
@@ -323,10 +359,11 @@ Eticheta GARAN apare doar când scrii o garanție a producătorului de cel puți
 - **Engleza** are deja traduse textele șablonului, paginile legale și emailurile. La altă limbă le traduci și pe ele.
 - **Ce traduci tu**: produsele, categoriile, paginile scrise de tine, meniul. În Magazin > Traduceri scrii direct sau descarci un Excel pe care îl poți trimite unui traducător.
 - **Ce nu e tradus apare în română**, deci din pagină nu lipsește nimic. Dacă schimbi un text în română, traducerea veche nu mai apare și îl găsești din nou pe listă.
+- **Un text nou scris de tine în plugin** primește și un rând în `plugin/magazin-ro/module/limbi/texte/en.php`. Scrie propoziția întreagă la un loc, nu lipită din bucăți: se traduce propoziție cu propoziție.
 - **WordPress și WooCommerce** au traducerile lor. Dacă lipsesc pentru o limbă, Magazin > Traduceri le descarcă de pe wordpress.org.
 - **Google** primește adresele din fiecare limbă, legate între ele, și harta site-ului cu toate.
 - **Paginile legale în engleză** sunt traducerea fidelă a celor românești, nu texte pentru legea altei țări.
-- **Notificarea europeană despre garanție** se publică nemodificată, deci pe paginile în engleză apare tot cea în română. Versiunea oficială în engleză se ia de pe commission.europa.eu și se pune la `plugin/magazin-ro/module/garantie/notificare-en.svg`.
+- **Notificarea europeană despre garanție** nu o traduci: șablonul are fișierul oficial în fiecare limbă. Ucraineana și rusa nu sunt limbi ale Uniunii, deci acolo apare cea în engleză.
 
 **Monedele.** Se schimbă doar ce scrie în pagină, la cursul BNR al zilei. Coșul se socotește în lei, iar comanda, plata și factura rămân în lei:
 
@@ -483,12 +520,15 @@ Ce nu poate vedea verificarea:
 - [ ] Textele legale citite de un avocat: sunt un punct de plecare, nu consultanță
 - [ ] Magazin și în engleză: Magazin > Traduceri fără texte netraduse, o comandă de probă făcută în engleză, iar paginile legale traduse citite și ele de avocat
 - [ ] Livrare în alte țări: cotele de TVA și pragul pentru vânzări în UE lămurite cu contabilul
+- [ ] Retur prin easybox, dacă îl vrei: serviciul „Locker Retur” cerut de la Sameday și un retur de probă, de la codul din email până la „Finalizată”
+- [ ] Drumul returului plătit de magazin, dacă așa e: scris și în pagina „Retur și rambursare”, unde implicit îl plătește clientul
 - [ ] Avertismentele de pe ambalaj, la produsele care le au
 - [ ] Garanție a producătorului mai lungă de 2 ani, dacă există: anii și marca pe produs, ca să apară eticheta GARAN
 - [ ] Comandă de probă cu fiecare metodă de plată, inclusiv rambursare și factură
 - [ ] Întreabă contabilul cum se facturează cardurile cadou: aici se aplică la comandă ca reducere, nu ca metodă de plată
 - [ ] Arată-i un raport din Magazin > Raport contabil: după ce dată vrea luna și ce coloane îi lipsesc
-- [ ] Tot el confirmă: la ce stare pleacă factura, dacă se trece ca încasată, stornoul parțial din SmartBill (o factură cu cantități negative) și numele cotei, dacă ai produse cu TVA 0%
+- [ ] Tot el confirmă schimbul de produs: stornoul celui vechi și factura nouă pentru cel trimis în loc
+- [ ] Și restul facturării: la ce stare pleacă factura, dacă se trece ca încasată, stornoul parțial din SmartBill (o factură cu cantități negative) și numele cotei, dacă ai produse cu TVA 0%
 
 **Ai rămas pe dinafară, fiindcă nu mai vin emailurile cu codul?** Scrie în `wp-config.php` `define( 'MRO_FARA_DOI_PASI', true );`, intri doar cu parola, repari emailul, apoi ștergi rândul.
 

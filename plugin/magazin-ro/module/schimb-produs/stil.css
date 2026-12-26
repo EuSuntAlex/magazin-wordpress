@@ -1,0 +1,5 @@
+/* „Ce vrei in loc”, sub produsul bifat, aliniat cu numele lui */
+.mro-retur-rand:has(.mro-schimb){flex-wrap:wrap}.mro-retur-rand:has(.mro-schimb)>label:first-child{flex-basis:0}
+.mro-retur-form .mro-schimb{flex:1 1 100%;display:flex;align-items:center;flex-wrap:wrap;gap:.3rem .9rem;margin:0;padding-left:calc(20px + 56px + 1.8rem)}.mro-schimb .mro-camp{width:auto;max-width:100%}
+.mro-retur-rand:not(:has(input[type=checkbox]:checked)) .mro-schimb{display:none}
+@media(max-width:560px){.mro-retur-form .mro-schimb{padding-left:0}.mro-schimb .mro-camp{flex:1 1 10rem}}

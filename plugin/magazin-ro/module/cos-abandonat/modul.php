@@ -42,7 +42,7 @@ return array(
 		} );
 		// Cosul iese din lista cand comanda merge mai departe. Cat timp clientul e la banca nu s-a terminat nimic: daca pleaca de acolo, il mai ajuta linkul catre cos.
 		add_action( 'woocommerce_order_status_changed', function ( $id, $din, $in, $o ) {
-			$merge = in_array( $in, array( 'processing', 'on-hold', 'completed' ), true ); if ( ! in_array( $din, array( 'pending', 'failed', 'cancelled', 'checkout-draft' ), true ) || ! $merge && ( 'failed' !== $in || 'cancelled' === $din ) ) { return; }
+			$merge = in_array( $in, array( 'processing', 'on-hold', 'completed' ), true ); if ( mro_e_schimb( $o ) || ! in_array( $din, array( 'pending', 'failed', 'cancelled', 'checkout-draft' ), true ) || ! $merge && ( 'failed' !== $in || 'cancelled' === $din ) ) { return; }
 			global $wpdb; $t = $wpdb->prefix . 'mro_cosuri'; $e = $o->get_billing_email();
 			// Sterge cosurile fara email trimis; pe cele recuperate prin email le leaga de comanda. La o plata refuzata pleaca alt email, deci cel despre cos nu mai urmeaza.
 			$wpdb->query( $wpdb->prepare( "DELETE FROM $t WHERE email=%s AND trimise=0", $e ) ); // phpcs:ignore

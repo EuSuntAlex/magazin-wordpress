@@ -54,7 +54,7 @@ if ( ! function_exists( 'mro_sameday_etape' ) ) {
 
 	/** Ultima veste despre coletul comenzii, daca e despre AWB-ul de acum. */
 	function mro_colet( WC_Order $o ): array {
-		$c = $o->get_meta( '_mro_colet' ); $n = function_exists( 'mro_awb_al' ) ? mro_awb_al( $o )[0] : '';
+		$c = apply_filters( 'mro_colet', $o->get_meta( '_mro_colet' ), $o ); $n = function_exists( 'mro_awb_al' ) ? mro_awb_al( $o )[0] : '';
 		return is_array( $c ) && ( '' === $n || $n === $c['awb'] ) ? $c : array();
 	}
 	/** Sameday isi scrie vestile doar in romana. In alta limba, clientul vede etapa coletului, spusa de noi. */
@@ -130,10 +130,17 @@ if ( ! function_exists( 'mro_sameday_etape' ) ) {
 	}
 
 	function mro_sameday_awb( int $id ): string { global $wpdb; return (string) $wpdb->get_var( $wpdb->prepare( "SELECT awb_number FROM {$wpdb->prefix}sameday_awb WHERE order_id=%d ORDER BY id DESC LIMIT 1", $id ) ); }
+	/** Programeaza AWB-ul automat peste $minute, daca functia e pornita si comanda merge cu Sameday. */
+	function mro_awb_programeaza( WC_Order $o, int $minute ): void {
+		if ( $minute < 1 || (int) mro_set( 'stari-comanda', 'awb_auto' ) < 1 || ! $o->has_status( 'processing' ) || ! array_filter( $o->get_shipping_methods(), fn( $x ) => 'samedaycourier' === $x->get_method_id() ) ) { return; }
+		if ( ! as_has_scheduled_action( 'mro_awb_singur', array( $o->get_id() ) ) ) { as_schedule_single_action( time() + $minute * MINUTE_IN_SECONDS, 'mro_awb_singur', array( $o->get_id() ), 'magazin-ro' ); }
+	}
 	/** AWB-ul facut singur, cu aceleasi reguli ca butonul „Generează AWB” din plugin. O nereusita ramane scrisa in comanda si nu se reia singura, ca sa nu iasa doua AWB-uri. */
 	function mro_awb_singur( int $id ): void {
 		$o = wc_get_order( $id ); $n = '\SamedayCourier\Shipping\\';
 		if ( ! $o instanceof WC_Order || mro_local() || ! $o->has_status( 'processing' ) || 'yes' === $o->get_meta( '_order_withdrawal_requested' ) || $o->get_meta( '_mro_awb' ) || mro_sameday_awb( $id ) ) { return; }
+		// O comanda neconfirmata de client sau de unit cu alta isi asteapta raspunsul. Functia care o tine pe loc o porneste apoi, cu mro_awb_programeaza().
+		if ( apply_filters( 'mro_awb_asteapta', false, $o ) ) { return; }
 		// In vacanta nu e cine sa dea coletul curierului: AWB-ul se face in dimineata in care te intorci.
 		if ( function_exists( 'mro_in_vacanta' ) && mro_activ( 'vacanta' ) && mro_in_vacanta() ) { as_schedule_single_action( mro_vacanta_din()->getTimestamp(), 'mro_awb_singur', array( $id ), 'magazin-ro' ); return; }
 		$err = 'Lipsește pluginul Sameday sau versiunea lui nu e cunoscută.';

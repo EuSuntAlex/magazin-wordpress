@@ -2,12 +2,21 @@
 /**
  * Retururile unei comenzi. Stau pe comanda, in _mro_retururi. Cel deschis isi arata pasul in _mro_retur (cerut, acceptat, primit), ca sa se numere in
  * „De făcut azi”. Se inchide ca platit, refuzat sau inchis (nu era nimic de dat inapoi). Sumele sunt in bani, cu TVA inclus.
+ *
+ * Un rand poate fi cerut in schimbul altui produs, nu pe bani: [rand => varianta], in „schimb”. De el se ocupa functia „Schimb de produs”, chiar daca ai
+ * oprit-o intre timp; fara folderul ei, tot ce se returneaza e pe bani. Un retur doar cu schimburi se inchide ca schimbat sau renuntat.
  */
 defined( 'ABSPATH' ) || exit;
 if ( function_exists( 'mro_retururi' ) ) { return; }
 
 function mro_retururi( WC_Order $o ): array { $l = $o->get_meta( '_mro_retururi' ); return is_array( $l ) ? array_values( $l ) : array(); }
 function mro_retur_deschis( WC_Order $o ): ?array { foreach ( array_reverse( mro_retururi( $o ) ) as $r ) { if ( in_array( $r['pas'], array( 'cerut', 'acceptat', 'primit' ), true ) ) { return $r; } } return null; }
+/** Randurile returului, dupa ultimul pas: ce a ajuns, altfel ce ai acceptat, altfel ce a cerut clientul. */
+function mro_retur_q( array $r ): array { return $r['pri'] ?: ( $r['acc'] ?: $r['q'] ); }
+/** Dintre randuri, cele pentru care clientul vrea banii. */
+function mro_retur_pe_bani( array $r, array $q ): array { return function_exists( 'mro_schimb_noua' ) ? array_diff_key( $q, $r['schimb'] ?? array() ) : $q; }
+/** Returul are numai produse schimbate cu altele? Atunci nu e o retragere din contract si nu asteapta nimeni bani. */
+function mro_retur_doar_schimb( array $r ): bool { return ! empty( $r['schimb'] ) && ! mro_retur_pe_bani( $r, mro_retur_q( $r ) ); }
 /** Legea da 14 zile de la cerere, si pentru trimiterea produselor, si pentru bani. */
 function mro_retur_pana( array $r ): int { return ( new DateTimeImmutable( '@' . $r['cerut'] ) )->setTimezone( wp_timezone() )->modify( '+14 days' )->setTime( 23, 59 )->getTimestamp(); }
 /** „8 ianuarie”, cu anul doar cand nu e cel de acum. */
@@ -19,12 +28,13 @@ function mro_retur_bani( $lei ): int { return (int) round( (float) $lei * 100 );
 /** Functia lucreaza acum: rambursarea si starea pe care le schimba ea nu mai inchid o data returul. */
 function mro_retur_lucreaza( ?bool $da = null ): bool { static $x = false; if ( null !== $da ) { $x = $da; } return $x; }
 
-/** Pastreaza returul pe comanda si, daca e deschis, pasul si termenul lui. Un retur inchis lasa loc altei cereri pentru produsele ramase. */
+/** Pastreaza returul pe comanda si, daca e deschis, pasul si termenul lui (doar cand sunt bani de dat). Un retur inchis lasa loc altei cereri pentru produsele ramase. */
 function mro_retur_salveaza( WC_Order $o, array $r, string $ce ): void {
 	$l = mro_retururi( $o ); $k = array_search( $r['nr'], array_column( $l, 'nr' ), true ); $r['drum'][] = array( time(), $ce ); $l[ false === $k ? count( $l ) : $k ] = $r; $o->update_meta_data( '_mro_retururi', $l ); $d = mro_retur_deschis( $o );
-	if ( $d ) { $o->update_meta_data( '_mro_retur', $d['pas'] ); $o->update_meta_data( '_mro_retur_pana', mro_retur_pana( $d ) ); $o->update_meta_data( '_order_withdrawal_requested', 'yes' ); }
-	else { foreach ( array( '_mro_retur', '_mro_retur_pana', '_order_withdrawal_requested' ) as $m ) { $o->delete_meta_data( $m ); } }
-	$o->save(); $o->add_order_note( "Retur: $ce", 0, (bool) get_current_user_id() );
+	$semne = $d ? array( '_mro_retur' => $d['pas'] ) + ( mro_retur_doar_schimb( $d ) ? array() : array( '_mro_retur_pana' => mro_retur_pana( $d ), '_order_withdrawal_requested' => 'yes' ) ) : array();
+	foreach ( array( '_mro_retur', '_mro_retur_pana', '_order_withdrawal_requested' ) as $m ) { if ( isset( $semne[ $m ] ) ) { $o->update_meta_data( $m, $semne[ $m ] ); } else { $o->delete_meta_data( $m ); } }
+	$o->save(); $o->add_order_note( ( mro_retur_doar_schimb( $r ) ? 'Schimb: ' : 'Retur: ' ) . $ce, 0, (bool) get_current_user_id() );
+	do_action( 'mro_retur_salvat', $o, $r ); // ce tine de el in alte functii: comanda cu produsele noi, AWB-ul de retur
 }
 
 /** Cate bucati se mai pot intoarce din fiecare rand: cele cumparate, fara cele pentru care ai dat deja banii. */
@@ -34,8 +44,10 @@ function mro_retur_ales( WC_Order $o, $cerut ): array {
 	$r = array(); $ram = mro_retur_ramase( $o ); foreach ( is_array( $cerut ) ? $cerut : array() as $id => $n ) { $n = min( is_scalar( $n ) ? (int) $n : 0, (int) ( $ram[ (int) $id ] ?? 0 ) ); if ( $n > 0 ) { $r[ (int) $id ] = $n; } } return $r;
 }
 function mro_retur_tot( WC_Order $o, array $q ): bool { foreach ( mro_retur_ramase( $o ) as $id => $n ) { if ( ( $q[ $id ] ?? 0 ) < $n ) { return false; } } return true; }
-/** „Cană de dimineață × 2”, cate un text de fiecare rand. Randul poate fi sters intre timp din comanda. */
-function mro_retur_lista( WC_Order $o, array $q ): array { $l = array(); foreach ( $q as $id => $n ) { $i = $o->get_item( $id ); $l[] = html_entity_decode( wp_strip_all_tags( $i ? $i->get_name() : 'Produs' ), ENT_QUOTES, 'UTF-8' ) . " × $n"; } return $l; }
+/** „Cană de dimineață × 2”, cate un text de fiecare rand; la un schimb, si ce primeste in loc. Randul poate fi sters intre timp din comanda. */
+function mro_retur_lista( WC_Order $o, array $q, array $schimb = array() ): array {
+	$l = array(); foreach ( $q as $id => $n ) { $i = $o->get_item( $id ); $l[] = html_entity_decode( wp_strip_all_tags( $i ? $i->get_name() : 'Produs' ), ENT_QUOTES, 'UTF-8' ) . " × $n" . ( isset( $schimb[ $id ] ) && function_exists( 'mro_schimb_nume' ) ? ', în schimb: ' . mro_schimb_nume( (int) $schimb[ $id ] ) : '' ); } return $l;
+}
 
 /** Cat s-a dat deja inapoi pe fiecare rand al comenzii: [rand => bani]. */
 function mro_retur_dat( WC_Order $o ): array {
@@ -43,13 +55,13 @@ function mro_retur_dat( WC_Order $o ): array {
 }
 /**
  * Socoteala: [produse => [rand => bani], taxe => [livrarea si taxele ramase], max => cat a mai ramas de dat din comanda, tot => se intoarce tot ce a ramas].
- * Ultima bucata de pe un rand ia si restul de la rotunjiri.
+ * Ultima bucata de pe un rand ia si restul de la rotunjiri. O comanda din care s-a schimbat un produs nu se mai intoarce toata: clientul a ramas cu cel nou.
  */
 function mro_retur_socoteala( WC_Order $o, array $q ): array {
 	$dat = mro_retur_dat( $o ); $ram = mro_retur_ramase( $o ); $p = array(); $t = array(); $suma = fn( $i ) => mro_retur_bani( (float) $i->get_total() + (float) $i->get_total_tax() );
 	foreach ( $q as $id => $n ) { $i = $o->get_item( $id ); if ( ! $i ) { continue; } $rest = max( 0, $suma( $i ) - ( $dat[ $id ] ?? 0 ) ); $p[ $id ] = $n >= ( $ram[ $id ] ?? 0 ) ? $rest : min( $rest, (int) round( $suma( $i ) * $n / $i->get_quantity() ) ); }
 	foreach ( $o->get_items( array( 'shipping', 'fee' ) ) as $id => $i ) { $v = $suma( $i ) - ( $dat[ $id ] ?? 0 ); if ( $v ) { $t[ $id ] = $v; } }
-	return array( 'produse' => $p, 'taxe' => $t, 'max' => $o->get_date_paid() ? mro_retur_bani( $o->get_remaining_refund_amount() ) : 0, 'tot' => mro_retur_tot( $o, $q ) );
+	return array( 'produse' => $p, 'taxe' => $t, 'max' => $o->get_date_paid() ? mro_retur_bani( $o->get_remaining_refund_amount() ) : 0, 'tot' => mro_retur_tot( $o, $q ) && ! mro_schimbata( $o ) );
 }
 /** Cat se da inapoi, in bani. La un retur intreg, cu livrarea, se da tot ce a mai ramas din comanda. */
 function mro_retur_suma( array $s, bool $cu_livrarea ): int { return $s['tot'] && $cu_livrarea ? $s['max'] : min( $s['max'], array_sum( $s['produse'] ) + ( $cu_livrarea ? array_sum( $s['taxe'] ) : 0 ) ); }
@@ -74,7 +86,10 @@ function mro_retur_unde( WC_Order $o, array $r ): string {
 	if ( 'card' === ( $r['bani'] ?? mro_retur_cale( $o ) ) ) { return 'pe cardul cu care ai plătit'; } return $r['iban'] ? 'în contul care se termină în ' . substr( $r['iban'], -4 ) : ( 'bacs' === $o->get_payment_method() ? 'în contul din care ai plătit' : 'prin transfer bancar' );
 }
 /** Pasul returului, pentru lista de comenzi. */
-function mro_retur_text( WC_Order $o ): string { $r = mro_retur_deschis( $o ); return $r ? array( 'cerut' => 'Retur de verificat', 'acceptat' => 'Retur pe drum', 'primit' => 'Retur ajuns, de dat banii' )[ $r['pas'] ] . ', până ' . wp_date( 'j M', mro_retur_pana( $r ) ) : ''; }
+function mro_retur_text( WC_Order $o ): string {
+	$r = mro_retur_deschis( $o ); if ( ! $r ) { return ''; } if ( mro_retur_doar_schimb( $r ) ) { return 'cerut' === $r['pas'] ? 'Schimb de verificat' : 'Schimb pe drum'; }
+	return array( 'cerut' => 'Retur de verificat', 'acceptat' => 'Retur pe drum', 'primit' => 'Retur ajuns, de dat banii' )[ $r['pas'] ] . ', până ' . wp_date( 'j M', mro_retur_pana( $r ) );
+}
 /** Cel mai apropiat termen dintre returururile aflate la un pas, pentru „De făcut azi”. */
 function mro_retur_termen( string $pas ): string {
 	$l = wc_get_orders( array( 'type' => 'shop_order', 'limit' => 1, 'orderby' => 'meta_value_num', 'order' => 'ASC', 'meta_key' => '_mro_retur_pana', 'meta_query' => array( mro_semn_comanda( '_mro_retur', $pas ) ) ) ); if ( ! $l ) { return ''; } // phpcs:ignore

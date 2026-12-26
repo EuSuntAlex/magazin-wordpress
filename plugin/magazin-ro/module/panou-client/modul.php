@@ -28,7 +28,7 @@ return array(
 				// Numar, la singular, la plural, link. Alte functii isi pot adauga randul cu filtrul mro_de_facut.
 				$l = array_filter( apply_filters( 'mro_de_facut', array(
 					array( max( 0, wc_orders_count( 'processing' ) - mro_numara_comenzi( '_mro_de_ridicat' ) ), 'comandă de pregătit', 'comenzi de pregătit', 'admin.php?page=wc-orders&status=wc-processing' ),
-					array( wc_orders_count( 'on-hold' ), 'comandă care așteaptă plata', 'comenzi care așteaptă plata', 'admin.php?page=wc-orders&status=wc-on-hold' ),
+					array( max( 0, wc_orders_count( 'on-hold' ) - mro_schimburi_in_asteptare() ), 'comandă care așteaptă plata', 'comenzi care așteaptă plata', 'admin.php?page=wc-orders&status=wc-on-hold' ),
 					// Un produs cu variante nu se numara si el, pe langa variantele lui.
 					array( (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}wc_product_meta_lookup l JOIN {$wpdb->posts} p ON p.ID=l.product_id AND p.post_status='publish' WHERE l.stock_status='outofstock' AND NOT EXISTS (SELECT 1 FROM {$wpdb->posts} v WHERE v.post_parent=p.ID AND v.post_type='product_variation' AND v.post_status='publish')" ), 'produs sau variantă fără stoc', 'produse sau variante fără stoc', 'admin.php?page=wc-admin&path=%2Fanalytics%2Fstock&type=outofstock' ),
 					array( (int) get_comments( array( 'status' => 'hold', 'type' => 'review', 'count' => true ) ), 'recenzie de aprobat', 'recenzii de aprobat', 'edit.php?post_type=product&page=product-reviews&comment_status=moderated' ),

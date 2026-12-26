@@ -35,7 +35,7 @@ return array(
 			foreach ( $comenzi as $o ) {
 				echo '<section><h1>Comanda ' . esc_html( $o->get_order_number() ) . '</h1><p>' . wp_kses_post( $o->get_formatted_shipping_address() ?: $o->get_formatted_billing_address() ) . '<br>' . esc_html( $o->get_billing_phone() ) . '</p><p>' . esc_html( $o->get_shipping_method() ) . ', ' . esc_html( $o->get_payment_method_title() ) . ', ' . wp_kses_post( $o->get_formatted_order_total() ) . '</p><table><tr><th></th><th>Buc.</th><th>Produs</th><th>SKU</th></tr>';
 				foreach ( $o->get_items() as $i ) { $p = $i->get_product(); echo '<tr><td><i></i></td><td><strong>' . (int) $i->get_quantity() . '</strong></td><td>' . esc_html( $i->get_name() ) . '</td><td>' . esc_html( $p ? $p->get_sku() : '' ) . '</td></tr>'; } echo '</table>';
-				if ( $o->get_meta( '_mro_cadou' ) ) { echo '<p><strong>Ambalaj cadou.</strong> ' . nl2br( esc_html( $o->get_meta( '_mro_cadou_mesaj' ) ) ) . '</p>'; } if ( $o->get_customer_note() ) { echo '<p><strong>Observații:</strong> ' . esc_html( $o->get_customer_note() ) . '</p>'; } echo '</section>';
+				if ( $o->get_meta( '_mro_cadou' ) ) { echo '<p><strong>Ambalaj cadou.</strong> ' . nl2br( esc_html( $o->get_meta( '_mro_cadou_mesaj' ) ) ) . '</p>'; } if ( $o->get_customer_note() ) { echo '<p><strong>Observații:</strong> ' . esc_html( $o->get_customer_note() ) . '</p>'; } foreach ( apply_filters( 'mro_pregatire_note', array(), $o ) as $x ) { echo '<p><strong>' . esc_html( $x ) . '</strong></p>'; } echo '</section>';
 			}
 			exit;
 		} );

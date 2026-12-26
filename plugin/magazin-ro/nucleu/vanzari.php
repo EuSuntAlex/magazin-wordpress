@@ -56,9 +56,24 @@ function mro_vanzare_documente( WC_Order $o ): array {
 	foreach ( $ret as $r ) { $c = mro_vanzare_retur( $r, $o, $rest ); $rest = mro_cote_aduna( $rest, $c ); $l[] = array( 'retur', $r->get_id(), $r->get_date_created(), $c ); } return $l;
 }
 
+/**
+ * Un produs schimbat cu altul iese din comanda lui ca rambursare fara bani, cu semnul _mro_schimb, iar cel nou pleaca intr-o comanda facuta de magazin, cu
+ * semnul _mro_schimb_din. Impreuna fac zero. Semnele se citesc de aici, ca socotelile sa ramana bune si dupa ce functia „Schimb de produs” e oprita sau stearsa.
+ */
+function mro_e_schimb( ?WC_Order $o ): bool { return $o && $o->get_meta( '_mro_schimb_din' ); }
+/** Comanda din schimb e facuta, dar produsul vechi nu a ajuns: banii ei sunt inca in comanda veche. */
+function mro_schimb_neincheiat( WC_Order $o ): bool { return mro_e_schimb( $o ) && ! $o->get_meta( '_mro_schimb_gata' ); }
+/** Cate comenzi asteapta produsele vechi; cu $zile, doar cele care asteapta de mai mult. In lista stau „în așteptare”, dar nu au nimic de platit. */
+function mro_schimburi_in_asteptare( int $zile = 0 ): int { return (int) wc_get_orders( array( 'type' => 'shop_order', 'status' => 'on-hold', 'limit' => 1, 'paginate' => true, 'return' => 'ids', 'meta_query' => array( mro_semn_comanda( '_mro_schimb_din' ) ) ) + ( $zile ? array( 'date_created' => '<' . ( time() - $zile * DAY_IN_SECONDS ) ) : array() ) )->total; } // phpcs:ignore
+function mro_rambursare_schimb( $r ): bool { $r = $r instanceof WC_Order_Refund || ! $r ? $r : wc_get_order( $r ); return $r instanceof WC_Order_Refund && $r->get_meta( '_mro_schimb' ); }
+/** Din comanda s-a schimbat vreun produs? */
+function mro_schimbata( WC_Order $o ): bool { return (bool) array_filter( $o->get_refunds(), 'mro_rambursare_schimb' ); }
+/** Cat s-a dat inapoi in bani, fara produsele schimbate cu altele. */
+function mro_dat_inapoi( WC_Order $o ): float { $s = 0.0; foreach ( $o->get_refunds() as $r ) { $s += mro_rambursare_schimb( $r ) ? 0 : (float) $r->get_amount(); } return $s; }
+
 /** Au venit banii? Un ramburs trecut ca livrat si apoi refuzat are data platii, dar curierul n-a luat nimic. */
 function mro_vanzare_incasata( WC_Order $o ): bool {
-	return $o->get_date_paid() && ! $o->has_status( array( 'pending', 'failed', 'on-hold' ) ) && ! ( 'cod' === $o->get_payment_method() && $o->has_status( array( 'cancelled', 'refuzata', 'returnata' ) ) && ! $o->get_refunds() && ! $o->get_meta( '_mro_ramburs_primit' ) );
+	return $o->get_date_paid() && ! $o->has_status( array( 'pending', 'failed', 'on-hold' ) ) && ! mro_schimb_neincheiat( $o ) && ! ( 'cod' === $o->get_payment_method() && $o->has_status( array( 'cancelled', 'refuzata', 'returnata' ) ) && ! $o->get_refunds() && ! $o->get_meta( '_mro_ramburs_primit' ) );
 }
 
 /** Pe pagina de multumire: vanzarea e buna de numarat? Nu si cand plata n-a mers ori banca nu a confirmat-o inca. */

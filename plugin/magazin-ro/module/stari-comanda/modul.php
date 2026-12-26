@@ -25,16 +25,13 @@ return array(
 		add_filter( 'mro_awb_scris', function ( $facut, $o ) { if ( $facut || ! $o->has_status( array( 'processing', 'on-hold' ) ) ) { return $facut; } $o->update_status( 'expediata', 'Ai scris AWB-ul.' ); return true; }, 10, 2 );
 
 		// AWB facut singur, dupa minutele din setari. Se programeaza la fiecare intrare in „In procesare”; daca are deja unul, nu face nimic.
-		add_action( 'woocommerce_order_status_processing', function ( $id, $o ) {
-			$m = (int) mro_set( 'stari-comanda', 'awb_auto' ); $sameday = array_filter( $o->get_shipping_methods(), fn( $x ) => 'samedaycourier' === $x->get_method_id() );
-			if ( $m > 0 && $sameday && ! as_has_scheduled_action( 'mro_awb_singur', array( $id ) ) ) { as_schedule_single_action( time() + $m * MINUTE_IN_SECONDS, 'mro_awb_singur', array( $id ), 'magazin-ro' ); }
-		}, 20, 2 );
+		add_action( 'woocommerce_order_status_processing', fn( $id, $o ) => mro_awb_programeaza( $o, (int) mro_set( 'stari-comanda', 'awb_auto' ) ), 20, 2 );
 		add_action( 'mro_awb_singur', 'mro_awb_singur' );
 
 		// Ce ramane de facut la o comanda. Semnele se sterg cand schimbi starea, adica dupa ce te-ai ocupat de ea.
 		add_action( 'woocommerce_order_status_changed', function ( $id, $din, $in, $o ) {
 			$semne = array_filter( array( '_mro_colet_problema', '_mro_de_rambursat' ), fn( $k ) => '' !== $o->get_meta( $k ) );
-			$datorie = in_array( $in, array( 'returnata', 'cancelled' ), true ) && 'cod' !== $o->get_payment_method() && $o->get_date_paid() && (float) $o->get_total() - (float) $o->get_total_refunded() > 0;
+			$datorie = in_array( $in, array( 'returnata', 'cancelled' ), true ) && 'cod' !== $o->get_payment_method() && $o->get_date_paid() && (float) $o->get_total() - (float) $o->get_total_refunded() > 0 && ! mro_schimb_neincheiat( $o );
 			foreach ( $semne as $k ) { $o->delete_meta_data( $k ); } if ( $datorie ) { $o->update_meta_data( '_mro_de_rambursat', 1 ); } if ( $semne || $datorie ) { $o->save(); }
 		}, 20, 4 );
 		add_action( 'woocommerce_order_refunded', function ( $id ) { $o = wc_get_order( $id ); if ( $o && $o->get_meta( '_mro_de_rambursat' ) ) { $o->delete_meta_data( '_mro_de_rambursat' ); $o->save(); } } );

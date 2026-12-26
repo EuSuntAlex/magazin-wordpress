@@ -31,16 +31,16 @@ function mro_contabil_comanda( WC_Order $o ): array {
 /** Raportul unei luni („2026-11”): randurile, in ordinea zilelor, comenzile incasate fara factura si cele la care TVA-ul nu se potriveste cu baza. */
 function mro_contabil_luna( string $luna, string $dupa ): array {
 	$l = $fara = $stramb = array(); $cu = mro_contabil_cu_facturi();
-	$pune = function ( WC_Order $o, string $zi, string $fel, string $factura, array $cote ) use ( &$l, &$stramb ) {
+	$pune = function ( WC_Order $o, string $zi, string $fel, string $factura, array $cote, bool $schimb ) use ( &$l, &$stramb ) {
 		$n = 2 + count( $o->get_items( array( 'line_item', 'shipping', 'fee' ) ) ); foreach ( $cote as $c => $x ) { if ( abs( $x[0] * $c / 100 - $x[1] ) > $n ) { $stramb[ $o->get_id() ] = $o->get_order_number(); } }
-		$l[] = array( 'zi' => $zi, 'fel' => $fel, 'factura' => $factura, 'cote' => $cote, 'tva' => array_sum( array_column( $cote, 1 ) ), 'total' => array_sum( mro_cote_brut( $cote ) ) ) + mro_contabil_comanda( $o );
+		$l[] = array( 'zi' => $zi, 'fel' => $fel, 'factura' => $factura, 'cote' => $cote, 'tva' => array_sum( array_column( $cote, 1 ) ), 'total' => array_sum( mro_cote_brut( $cote ) ) ) + ( $schimb ? array( 'plata' => 'Schimb' ) : array() ) + mro_contabil_comanda( $o ); // un produs dat la schimb nu scade din banii primiti
 	};
 	foreach ( mro_vanzari_luna( $luna ) as list( $o, $fel, $id, $zi, $cote ) ) {
 		$f = mro_contabil_facturi( $o ); if ( $cu && 'vanzare' === $fel && ! $f && (float) $o->get_total() > (float) $o->get_total_refunded() ) { $fara[ $o->get_id() ] = $o->get_order_number(); } if ( 'factura' === $dupa || ! $cote ) { continue; }
-		$f = array_filter( $f, fn( $x ) => 'retur' === $fel ? 'storno' === $x['fel'] && in_array( $id, array_map( 'intval', (array) $x['ramb'] ), true ) : 'factura' === $x['fel'] ); $pune( $o, $zi, 'retur' === $fel ? 'Retur' : 'Vânzare', implode( ', ', array_map( fn( $x ) => trim( "{$x['serie']} {$x['numar']}" ), $f ) ), $cote );
+		$f = array_filter( $f, fn( $x ) => 'retur' === $fel ? 'storno' === $x['fel'] && in_array( $id, array_map( 'intval', (array) $x['ramb'] ), true ) : 'factura' === $x['fel'] ); $pune( $o, $zi, 'retur' === $fel ? 'Retur' : 'Vânzare', implode( ', ', array_map( fn( $x ) => trim( "{$x['serie']} {$x['numar']}" ), $f ) ), $cote, 'retur' === $fel && mro_rambursare_schimb( $id ) );
 	}
 	foreach ( 'factura' === $dupa ? mro_comenzi_cauta( array( 'meta_query' => array( array( 'key' => '_mro_facturi', 'value' => "\"$luna-", 'compare' => 'LIKE' ) ) ) ) : array() as $o ) { // phpcs:ignore — luna sta scrisa in lista de documente a comenzii
-		foreach ( mro_contabil_din_facturi( $o ) as list( $d, $c ) ) { if ( str_starts_with( $d['data'], "$luna-" ) ) { $pune( $o, $d['data'], 'storno' === $d['fel'] ? 'Storno' : 'Factură', trim( "{$d['serie']} {$d['numar']}" ), $c ); } }
+		foreach ( mro_contabil_din_facturi( $o ) as list( $d, $c ) ) { if ( str_starts_with( $d['data'], "$luna-" ) ) { $pune( $o, $d['data'], 'storno' === $d['fel'] ? 'Storno' : 'Factură', trim( "{$d['serie']} {$d['numar']}" ), $c, 'storno' === $d['fel'] && 1 === count( (array) $d['ramb'] ) && mro_rambursare_schimb( (int) current( (array) $d['ramb'] ) ) ); } }
 	}
 	usort( $l, fn( $a, $b ) => array( $a['zi'], $a['id'], $b['total'] ) <=> array( $b['zi'], $b['id'], $a['total'] ) ); return array( $l, $fara, $stramb );
 }
