@@ -116,7 +116,7 @@ return array(
 
 		// Banii inapoi: unele procesatoare nu primesc cererea din comanda, iar „Rambursează” ar parea ca a facut-o.
 		add_action( 'woocommerce_order_item_add_action_buttons', function ( $o ) {
-			$g = mro_plata_online( $o ) && $o->get_date_paid() && (float) $o->get_remaining_refund_amount() > 0 ? wc_get_payment_gateway_by_order( $o ) : null; if ( ! $g || $g->supports( 'refunds' ) ) { return; }
+			$g = 'card' === mro_fel_plata( $o ) && $o->get_date_paid() && (float) $o->get_remaining_refund_amount() > 0 ? wc_get_payment_gateway_by_order( $o ) : null; if ( ! $g || $g->supports( 'refunds' ) ) { return; }
 			$p = mro_procesator(); $p = $p && str_starts_with( $g->id, $p['ale_lui'] ) ? $p : array( 'nume' => $g->get_method_title(), 'rambursare' => '' );
 			echo '<span class="mro-inapoi" style="display:block;clear:both;padding:10px 0 0;text-align:left;max-width:70ch;color:#8a2424"><strong>Banii se dau înapoi doar din contul ' . esc_html( $p['nume'] ) . '.</strong> „Rambursează” de aici nu îi trimite clientului. ' . esc_html( $p['rambursare'] ?: 'Dă-i întâi de acolo, apoi scrie rambursarea aici, ca să apară în comandă, în stoc și în emailul către client.' ) . '</span>';
 		} );

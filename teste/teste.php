@@ -218,7 +218,7 @@ require __DIR__ . '/plata.php';
 require __DIR__ . '/retur.php'; require __DIR__ . '/telefon.php'; require __DIR__ . '/livrare.php'; require __DIR__ . '/oameni.php';
 require __DIR__ . '/catalog.php'; require __DIR__ . '/foi.php'; require __DIR__ . '/import.php'; require __DIR__ . '/furnizori.php'; require __DIR__ . '/redirectionari.php';
 require __DIR__ . '/contabil.php'; require __DIR__ . '/borderou.php'; require __DIR__ . '/profit.php'; require __DIR__ . '/feeduri.php'; require __DIR__ . '/masurare.php'; require __DIR__ . '/limbi.php'; require __DIR__ . '/monede.php';
-require __DIR__ . '/refuzuri.php'; require __DIR__ . '/duble.php'; require __DIR__ . '/schimb.php'; require __DIR__ . '/tipuri.php'; require __DIR__ . '/personalizare.php'; require __DIR__ . '/firme.php'; require __DIR__ . '/campanii.php';
+require __DIR__ . '/refuzuri.php'; require __DIR__ . '/duble.php'; require __DIR__ . '/schimb.php'; require __DIR__ . '/tipuri.php'; require __DIR__ . '/personalizare.php'; require __DIR__ . '/firme.php'; require __DIR__ . '/campanii.php'; require __DIR__ . '/rate.php';
 
 echo "Legaturile dintre foldere\n"; $def = array(); $cod = array(); $fise = fn( $x ) => glob( $x, GLOB_BRACE ) ?: array();
 foreach ( $fise( MRO_DIR . 'module/*/*.php' ) as $f ) { $m = basename( dirname( $f ) ); $cod[ $f ] = array( $m, (string) file_get_contents( $f ) ); preg_match_all( '/function\s+(mro_\w+)\s*\(/', $cod[ $f ][1], $y ); $def += array_fill_keys( $y[1], $m ); }

@@ -62,7 +62,7 @@ class MRO_CLI {
 	/** Alege procesatorul din fisier. Contul si cheile lui se scriu in panou. */
 	private function card( array $plati ): void {
 		$c = $this->procesatoare( $plati ); $l = function_exists( 'mro_procesatoare' ) ? mro_procesatoare() : array();
-		foreach ( array_diff( $plati, array( 'ramburs', 'transfer' ), array_keys( $l ) ) as $x ) { WP_CLI::warning( "Plata necunoscuta in fisier: $x. Se pot scrie: " . implode( ', ', array_merge( array( 'ramburs', 'transfer' ), array_keys( $l ) ) ) . '.' ); }
+		foreach ( array_diff( $plati, array( 'ramburs', 'transfer' ), array_keys( $l ) ) as $x ) { WP_CLI::warning( "Plata necunoscuta in fisier: $x. Se pot scrie: " . implode( ', ', array_merge( array( 'ramburs', 'transfer' ), array_keys( $l ) ) ) . '.' . ( str_contains( $x, 'tbi' ) ? ' Pentru tbi bank porneste functia „rate”, cu "tbi": 1.' : '' ) ); }
 		if ( count( $c ) > 1 ) { WP_CLI::warning( "Un magazin are un singur procesator de card: am pastrat {$l[ $c[0] ]['nume']}." ); }
 		$acum = (string) ( get_option( 'mro_setari', array() )['plata-card']['procesator'] ?? '' );
 		// O plata cu cardul care merge nu se opreste doar pentru ca fisierul nu o pomeneste.

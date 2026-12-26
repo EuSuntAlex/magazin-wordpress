@@ -42,6 +42,6 @@ function mro_retur_email_scrie( WC_Order $o, array $r, string $fel, string $mesa
 /** Ce scrie in emailul de rambursare: pentru ce, cat, unde au ajuns banii si, daca e cazul, de ce sunt mai putini. */
 function mro_retur_dat_text( WC_Order $o, bool $text = false ): string {
 	$r = mro_retur_acum(); if ( ! $r ) { return ''; } $lei = fn( $b ) => mro_lei( $b / 100, $o->get_currency() );
-	$l = array_filter( array( $r['suma'] ? 'Am trimis ' . $lei( $r['suma'] ) . ' ' . mro_retur_unde( $o, $r ) . '.' . ( 'cont' === $r['bani'] ? ' Banii ajung în una, două zile lucrătoare.' : ' Banca îi arată în câteva zile.' ) : '', $r['cadou'] ? 'Am pus ' . $lei( $r['cadou'] ) . ' înapoi pe cardul cadou.' : '', $r['minus'] ? 'Am reținut ' . $lei( $r['minus'] ) . ": {$r['motiv']}." : '' ) );
+	$l = array_filter( array( $r['suma'] ? 'Am trimis ' . $lei( $r['suma'] ) . ' ' . mro_retur_unde( $o, $r ) . '.' . ( array( 'cont' => ' Banii ajung în una, două zile lucrătoare.', 'credit' => ' Banca îți închide creditul sau îți micșorează ratele.' )[ $r['bani'] ] ?? ' Banca îi arată în câteva zile.' ) : '', $r['cadou'] ? 'Am pus ' . $lei( $r['cadou'] ) . ' înapoi pe cardul cadou.' : '', $r['minus'] ? 'Am reținut ' . $lei( $r['minus'] ) . ": {$r['motiv']}." : '' ) );
 	$p = mro_retur_lista( $o, mro_retur_pe_bani( $r, $r['pri'] ) ); return $text ? 'Produsele returnate: ' . implode( ', ', $p ) . "\n" . implode( "\n", $l ) . "\n\n" : '<p>' . esc_html( implode( ' ', $l ) ) . '</p><p>Produsele returnate:</p>' . mro_retur_ul( $p );
 }

@@ -9,7 +9,7 @@ if ( ! function_exists( 'mro_plati' ) ) {
 	function mro_plati( bool $virtual = false ): array {
 		$l = array(); $t = mro_activ( 'taxa-ramburs' ) ? (float) mro_set( 'taxa-ramburs', 'suma' ) : 0;
 		foreach ( WC()->payment_gateways()->payment_gateways() as $g ) { if ( 'yes' === $g->enabled && ! ( $virtual && 'cod' === $g->id ) ) { $l[ $g->id ] = wp_strip_all_tags( $g->get_title() ) . ( 'cod' === $g->id && $t > 0 ? ' (+' . mro_lei( $t ) . ')' : '' ); } }
-		return $l;
+		return (array) apply_filters( 'mro_plati', $l );
 	}
 	/** Metodele unei zone, cu pretul final: [ [nume, lei sau null daca pretul e o formula, felul: local_pickup, flat_rate, easybox, acasa…], … ] si pragul de transport gratuit. */
 	function mro_zona_livrari( array $metode ): array {

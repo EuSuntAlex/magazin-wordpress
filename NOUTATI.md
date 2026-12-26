@@ -2,6 +2,11 @@
 
 Ce scrii aici apare în panoul magazinelor lansate, la „Vezi detaliile versiunii”. Scrie pentru cel care are magazinul: ce poate face acum, nu ce s-a schimbat în cod. O funcție nouă vine oprită în magazinele lansate, deci spune și unde se pornește.
 
+## 1.17.0
+
+- Rate: pe produs, în coș și la comandă apare cât ar plăti clientul pe lună, împreună cu dobânda, DAE și totalul, cum cere legea. Merge cu cardurile care au rate fără dobândă, prin PayU sau Netopia, și cu tbi bank. Pentru amândouă ai nevoie de contract cu ei. Se pornește din Magazin > Funcții.
+- La o comandă plătită prin tbi bank, produsele sunt puse deoparte până răspunde banca. Când creditul e aprobat, comanda pornește singură; dacă nu, clientul primește un link ca să plătească altfel.
+
 ## 1.16.0
 
 - Campanii pe email și SMS: abonații care au confirmat ajung singuri în Brevo sau MailPoet, de unde trimiți mesajele. Cine se dezabonează acolo iese și din magazin, și invers. Cu Brevo poți cere la comandă și acordul pentru oferte pe SMS. Alegi serviciul în Magazin > Funcții, iar starea o vezi în Magazin > Campanii.

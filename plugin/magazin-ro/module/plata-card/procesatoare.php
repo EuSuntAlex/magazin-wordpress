@@ -19,12 +19,13 @@ if ( function_exists( 'mro_procesatoare' ) ) { return; }
  * texte      ce spune pluginul in engleza sau fara diacritice, clientului ori in notele comenzii
  * porneste   ce mai trebuie potrivit in pluginul lui, la fiecare pagina
  * rambursare ce scrie in comanda, daca banii nu se pot da inapoi din ea
+ * rate       false: nu are rate cu cardurile din Romania, deci functia „Rate” nu le arata
  */
 function mro_procesatoare(): array {
 	$o = fn( string $k ): array => (array) get_option( $k, array() ); $gol = fn( array $s, array $chei ): array => array_values( array_filter( $chei, fn( $k ) => '' === trim( (string) ( $s[ $k ] ?? '' ) ), ARRAY_FILTER_USE_KEY ) );
 	return (array) apply_filters( 'mro_procesatoare', array(
 		'stripe'  => array(
-			'nume' => 'Stripe', 'plugin' => 'woocommerce-gateway-stripe', 'metoda' => 'stripe', 'ale_lui' => 'stripe', 'rambursare' => '',
+			'nume' => 'Stripe', 'plugin' => 'woocommerce-gateway-stripe', 'metoda' => 'stripe', 'ale_lui' => 'stripe', 'rambursare' => '', 'rate' => false,
 			'cookies' => '__stripe_mid (1 an) și __stripe_sid (30 de minute): le pune Stripe pe pagina de comandă, ca să recunoască încercările de fraudă.',
 			'test'     => fn() => 'no' !== ( $o( 'woocommerce_stripe_settings' )['testmode'] ?? 'yes' ),
 			'lipsa'    => function ( bool $test ) use ( $o, $gol ) { $t = $test ? 'test_' : ''; return $gol( $o( 'woocommerce_stripe_settings' ), array( "{$t}publishable_key" => 'cheia publicabilă', "{$t}secret_key" => 'cheia secretă' ) ); },

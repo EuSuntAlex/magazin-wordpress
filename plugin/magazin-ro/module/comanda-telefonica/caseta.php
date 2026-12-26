@@ -4,7 +4,7 @@ defined( 'ABSPATH' ) || exit;
 if ( function_exists( 'mro_tel_optiuni' ) ) { return; }
 
 /** Felurile de plata pornite: [id => nume]. */
-function mro_tel_plati(): array { $r = array(); foreach ( WC()->payment_gateways()->payment_gateways() as $id => $g ) { if ( 'yes' === $g->enabled ) { $r[ $id ] = wp_strip_all_tags( $g->get_title() ); } } return $r; }
+function mro_tel_plati(): array { $r = array(); foreach ( WC()->payment_gateways()->payment_gateways() as $id => $g ) { if ( 'yes' === $g->enabled ) { $r[ $id ] = wp_strip_all_tags( $g->get_title() ); } } return (array) apply_filters( 'mro_plati_telefon', $r ); }
 
 /** Optiunile, cu preturi si total. $livrare si $plata sunt cele alese acum; null = inca nu s-a ales nimic. */
 function mro_tel_optiuni( WC_Order $o, array $adresa, ?string $livrare, ?string $plata ): string {

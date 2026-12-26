@@ -42,7 +42,7 @@ function mro_retur_caseta( WC_Order $o ): void {
 		echo '<ul>';
 		foreach ( $gata as $x ) {
 			$ce = match ( $x['pas'] ) {
-				'platit' => 'Ai dat înapoi ' . mro_lei( ( $x['suma'] ?? 0 ) / 100 ) . ' ' . str_replace( 'cu care ai plătit', 'clientului', mro_retur_unde( $o, $x ) ) . '.', 'refuzat' => ( mro_retur_doar_schimb( $x ) ? 'Schimb refuzat: ' : 'Închis fără bani înapoi: ' ) . ( $x['motiv'] ?? '' ),
+				'platit' => 'Ai dat înapoi ' . mro_lei( ( $x['suma'] ?? 0 ) / 100 ) . ' ' . strtr( mro_retur_unde( $o, $x ), array( 'cu care ai plătit' => 'clientului', 'creditului tău' => 'creditului clientului' ) ) . '.', 'refuzat' => ( mro_retur_doar_schimb( $x ) ? 'Schimb refuzat: ' : 'Închis fără bani înapoi: ' ) . ( $x['motiv'] ?? '' ),
 				'renuntat' => 'Clientul a renunțat la schimb.', 'schimbat' => 'Produsele vechi au ajuns.', default => 'Închis, nu era nimic de dat înapoi.',
 			};
 			echo '<li><strong>' . $e( mro_retur_zi( $x['cerut'] ) ) . '</strong>: ' . $e( implode( '; ', $x['lista'] ?? mro_retur_lista( $o, mro_retur_q( $x ), $x['schimb'] ?? array() ) ) ) . '. ' . $e( $ce ) . ( ! empty( $x['schimb'] ) && function_exists( 'mro_schimb_unde' ) ? ' ' . mro_schimb_unde( $x ) : '' ) . '</li>'; // phpcs:ignore
@@ -74,9 +74,10 @@ function mro_retur_caseta_bani( WC_Order $o, array $r, callable $camp, callable 
 		echo '<p><label><input type="radio" name="mro_retur[prin]" value="card" checked> Magazinul dă banii înapoi pe card, prin ' . $e( wc_get_payment_gateway_by_order( $o )->get_method_title() ?: $o->get_payment_method_title() ) . '</label><br><label><input type="radio" name="mro_retur[prin]" value="mana"> I-am dat eu, altfel</label></p><p class="mro-r-butoane">', $but( 'plateste', 'Dă banii înapoi', 'button-primary', 'Dai înapoi {suma}. Continui?' ), '</p>'; // phpcs:ignore
 	} else {
 		if ( 'card' === $cale ) { echo '<p>Plata a venit prin ' . $e( $o->get_payment_method_title() ) . ', care nu primește rambursări de aici. Dă banii înapoi din contul tău de la procesator, apoi apasă butonul.</p>'; } // phpcs:ignore
+		elseif ( 'credit' === $cale ) { echo '<p>Comanda e plătită prin tbi bank. Spune-le că produsele s-au întors și cu cât scade creditul. Clientului nu îi trimiți tu bani. Apoi apasă butonul.</p>'; }
 		elseif ( $r['iban'] ) { echo '<p>Trimite banii din aplicația băncii, apoi apasă butonul.</p><p><span class="mro-r-iban">' . $e( mro_retur_iban_scris( $r['iban'] ) ) . '</span> <button type="button" class="button" data-copiaza="' . esc_attr( $r['iban'] ) . '">Copiază</button><br>' . $e( $r['titular'] ) . '<br><span class="mro-r-nota">Detaliile plății: retur comanda ' . $e( $o->get_order_number() ) . '</span></p>'; } // phpcs:ignore
 		else { echo mro_retur_camp_iban( $o, $camp ); if ( 'bacs' === $o->get_payment_method() ) { echo '<p class="mro-r-nota">Clientul nu a scris un IBAN, deci banii se întorc în contul din care a plătit. Îl vezi în extrasul tău de cont.</p>'; } elseif ( $o->get_billing_email() ) { echo '<p class="mro-r-nota">Clientul nu a scris încă IBAN-ul. I l-am cerut pe email. ', $but( 'cere_iban', 'Cere-l din nou', 'button-link' ), '</p>'; } } // phpcs:ignore
-		echo '<p class="mro-r-butoane">', $but( 'plateste', 'Am trimis banii', 'button-primary', 'Ai trimis deja {suma} clientului? Returul se închide, iar clientul primește email.' ), '</p>'; // phpcs:ignore
+		echo '<p class="mro-r-butoane">', 'credit' === $cale ? $but( 'plateste', 'Am anunțat tbi bank', 'button-primary', 'Ai anunțat deja tbi bank că {suma} se întorc? Returul se închide, iar clientul primește email.' ) : $but( 'plateste', 'Am trimis banii', 'button-primary', 'Ai trimis deja {suma} clientului? Returul se închide, iar clientul primește email.' ), '</p>'; // phpcs:ignore
 	}
 	echo $refuza( 'Închide fără bani înapoi' ); // phpcs:ignore
 }

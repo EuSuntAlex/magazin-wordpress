@@ -9,7 +9,7 @@
   "tva": { "platitor": true, "cota": 21, "cota_redusa": 11 },
   "livrare": { "sameday": { "acasa": 19.99, "easybox": 12.99 }, "gratuit_de_la": 300, "ridicare": "", "tari": ["RO"], "zone": [] },
   "plati": ["ramburs", "transfer"],
-  "module": { "cerere-oferta": 0, "preturi-firme": 0, "campanii": 0, "pret-euro": 0, "limbi": 0, "monede": 0 },
+  "module": { "cerere-oferta": 0, "preturi-firme": 0, "campanii": 0, "rate": 0, "pret-euro": 0, "limbi": 0, "monede": 0 },
   "setari": {
     "taxa-ramburs": { "suma": 5 },
     "livrare-estimata": { "ora": 14, "min": 1, "max": 2 },
@@ -23,6 +23,7 @@
     "anunt": { "text": "Transport gratuit la comenzi peste 300 lei" },
     "newsletter": { "reducere": 10, "minim": 100 },
     "campanii": { "serviciu": "", "lista": "Abonați magazin", "sms": 0 },
+    "rate": { "carduri": "", "tbi": 0, "exemplu": "" },
     "limbi": { "en": 1 },
     "monede": { "eur": 1 },
     "whatsapp": { "numar": "40700000000" },

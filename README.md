@@ -1,6 +1,6 @@
 # Magazin WordPress, șablon
 
-WordPress + WooCommerce, cu 98 de funcții care se opresc dintr-un comutator. Pentru un client nou schimbi aspectul și scoți ce nu îi trebuie.
+WordPress + WooCommerce, cu 99 de funcții care se opresc dintr-un comutator. Pentru un client nou schimbi aspectul și scoți ce nu îi trebuie.
 
 ## Pornire
 
@@ -140,6 +140,7 @@ Pagina Magazin > Funcții e împărțită pe grupurile de mai jos și are căuta
 | `preturi-firme` (oprit) | Prețuri pentru firme | Revânzătorii, firmele sau colaboratorii văd prețurile lor, cu și fără TVA, după ce intră în cont. Reducerile se scriu pe tip de client. Vezi „Prețuri pentru firme și oferte”. |
 | `promotii` | Promoții pe categorii | Reducere procentuală pe o categorie sau pe tot magazinul, cu dată de început și de sfârșit. Dacă produsul are deja un preț redus, rămâne cel mai mic. |
 | `puncte` | Puncte de fidelitate | Clienții cu cont strâng puncte la fiecare comandă finalizată și le folosesc la următoarea. La anulare sau retur, punctele se întorc; la un retur parțial se scad cele primite pentru suma dată înapoi. |
+| `rate` (oprit) | Rate | Rata lunară scrisă pe produs, în coș și la comandă, cu dobânda, DAE și totalul cerute de lege. Carduri cu rate fără dobândă, prin PayU sau Netopia, și credit prin tbi bank. Vezi „Rate”. |
 | `reducere-cantitate` | Reducere la cantitate | Preț mai mic de la un număr de bucăți în sus. Regula generală se pune aici, iar pe produs se poate schimba (fila General). |
 
 ### Marketing și SEO
@@ -439,6 +440,8 @@ Se trec în `integrari` în fișierul clientului și se instalează singure. Ce 
 | Pentru | Nume în `integrari` | Îți trebuie de la client |
 |---|---|---|
 | Card, prin Stripe, PayU sau Netopia | nimic: se scrie în `plati`, vezi „Plata cu cardul” | contul de comerciant și cheile lui |
+| Rate cu cardul, prin PayU sau Netopia | nimic: e funcția `rate`, vezi „Rate” | ratele activate în contractul de plăți și lista cardurilor |
+| Rate, tbi bank | nimic: se instalează singur când fișierul pune `tbi` la `rate` | contract, codul și cheia de comerciant, exemplul de calcul |
 | Facturi, SmartBill sau Oblio | nimic: e funcția `facturi`, vezi „Facturile” | emailul contului, cheia API, seria de facturi |
 | Curier Sameday și easybox | `samedaycourier-shipping` (deja în exemplu) | utilizator și parolă API |
 | Curier Cargus | `cargus` | cheie API, utilizator |
@@ -491,13 +494,40 @@ Ce se întâmplă cu o comandă:
 
 **Banii înapoi**: la Stripe și PayU, cu „Rambursează” din comandă. La Netopia se dau doar din contul lor; comanda o spune scris lângă buton. La PayU, ce dai înapoi din contul lor nu apare și în comandă, deci folosește butonul.
 
-La PayU, în contul lor lași pornită încasarea automată: altfel fiecare plată așteaptă să o aprobi acolo. Reclama lor la rate pornește oprită; o pornești din setările pluginului, dacă ai contract de rate.
+La PayU, în contul lor lași pornită încasarea automată: altfel fiecare plată așteaptă să o aprobi acolo. Reclama lor la rate rămâne oprită: după documentația lor, merge doar în zloți și coroane. Ratele cu carduri românești le arată funcția `rate`.
 
 Apple Pay și Google Pay au nevoie de comenzi prin API, oprite de „Protecție la comenzi false”. Dacă le vrei, pornești „Permite comenzi prin API” acolo, apoi butoanele în Stripe. Dacă te conectezi cu butonul Stripe, contul lor le pornește singur; cât timp API-ul e oprit, clienții nu le văd.
 
 Pe calculatorul tău metoda se vede doar pe modul de test, ca să nu ia bani adevărați.
 
 Totul e încercat cu pluginurile adevărate (Stripe 11.3.0, PayU 2.12.4, Netopia 1.4.4, WooCommerce 11.4.1), dar cu răspunsurile băncii simulate pe calculator, nu cu un cont de test. La primul client, pe modul de test: o plată reușită, una refuzată, una reluată din email și o rambursare, cu ochii pe starea comenzii, stoc și emailuri. PayU și Netopia confirmă plata printr-o cerere către magazin, deci se probează doar pe găzduire; Stripe merge și de pe calculator.
+
+### Rate
+
+Sunt două feluri, separate; un magazin le poate avea pe amândouă. În fișierul clientului: `"module": { "rate": 1 }` și
+
+```json
+"rate": { "carduri": "CardAvantaj | 12 | 300\nStar BT | 6", "tbi": 1, "exemplu": "…" }
+```
+
+| | Cu cardul, fără dobândă | Prin tbi bank |
+|---|---|---|
+| Cine dă ratele | banca de la care clientul are cardul | tbi bank, printr-un credit |
+| Ce îți trebuie | PayU sau Netopia, cu ratele activate în contract | contract cu tbi bank și pluginul lor, care se instalează singur |
+| Ce scrii tu | cardurile, câte rate și de la ce sumă | exemplul de calcul primit de la ei |
+| Unde apare rata | sub preț, în coș și la „Card online” | în butonul lor, sub „Adaugă în coș” și în coș |
+| La retur | banii se întorc pe card | anunți tbi bank, iar creditul scade |
+
+- **Lângă orice rată** stau dobânda, DAE, totalul și avertismentul „Atenție! Banii împrumutați costă bani.”, cu litere la fel de mari. Le cere Directiva (UE) 2023/2225. Când am scris funcția, legea românească ce o aplică era încă proiect, deci textele se arată unui avocat. Totalul și avertismentul nu se pot scoate din setări.
+- **Rata cu cardul** e prețul împărțit la numărul de rate, rotunjit în sus. Nu apare la produse epuizate, sub suma aleasă, când clientul se uită în altă monedă sau când plata cu cardul e oprită. Pentru Stripe nu am găsit rate cu carduri românești, deci cu el nu apare nimic.
+- **O comandă prin tbi bank** stă „În așteptare” până răspunde banca, cu produsele puse deoparte. Aprobată, pornește singură. Respinsă sau fără răspuns în 3 zile, produsele revin în stoc, iar clientul primește linkul din care plătește altfel. Pluginul lor doar notează răspunsul; starea comenzii o schimbă șablonul.
+- **Un răspuns venit prea târziu**, ca o aprobare la o comandă anulată, nu schimbă nimic singur: comanda apare în „De făcut azi”.
+- **Factura** unei comenzi prin tbi nu se trece ca încasată: banii vin mai târziu, de la bancă.
+- **tbi nu se oferă** la comenzile pe firmă, la cele telefonice și la plata unei comenzi vechi din email. În ultimul caz, pluginul lor ar trimite băncii coșul de acum, nu comanda.
+
+Din codul public al pluginului lor (3.3) mai știm că cere rata de la serverul băncii la fiecare afișare a produsului; șablonul o ține minte 6 ore, ca pagina să nu aștepte. Fontul pe care îl ia de la Google e scos. Fereastra lor de pe produs pune cheia de comerciant în pagină, unde o poate citi oricine: întreabă-i dacă e în regulă.
+
+**Neprobat:** ratele PayU sau Netopia pe un cont care le are și tbi bank cu un cont adevărat. Legătura cu tbi e încercată cu un înlocuitor făcut după codul lor, iar cumpărarea direct din fereastra lor de pe produs nu e încercată deloc. La primul client, pe modul lor de test: o comandă aprobată, una respinsă și un retur.
 
 ### Facturile
 
@@ -594,6 +624,7 @@ Pe găzduire, în ordinea asta:
 - [ ] Parola de admin din `gata/<site>/parola-admin.txt` (exportul pune singur una nouă, nu „admin”)
 - [ ] Facturile: cheia scrisă în Magazin > Funcții > Facturi, apoi „Probează legătura” din Magazin > Verificare
 - [ ] Plata cu cardul: cheile reale în WooCommerce > Setări > Plăți, modul de test oprit, apoi o comandă mică plătită cu un card adevărat și rambursată
+- [ ] Rate, dacă le are: cardurile, numărul de rate și textul despre dobândă sunt cele din contractul cu procesatorul, iar exemplul de calcul e cel primit de la tbi bank; apoi o comandă prin tbi dusă până la aprobare și una respinsă
 - [ ] Google, Meta, TikTok: rândurile lor din Magazin > Verificare în regulă, apoi o comandă de probă cu bannerul acceptat, care apare o singură dată în fiecare cont
 - [ ] Campanii, dacă le are: cheia Brevo scrisă în Magazin > Funcții, apoi „Verifică și trimite acum” din Magazin > Campanii; un abonat de probă, dezabonat din mesajul primit, trebuie să iasă și din Magazin > Abonați
 - [ ] Adresa versiunilor: rândul „Versiunea magazinului” din Magazin > Verificare trebuie să fie în regulă

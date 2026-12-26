@@ -74,8 +74,8 @@ function mro_retur_card_parte( WC_Order $o, array $q ): array { return function_
 function mro_retur_card_pune( WC_Order $o, array $parte ): void { if ( $parte && function_exists( 'mro_card_inapoi' ) && mro_activ( 'card-cadou' ) ) { mro_card_inapoi( $o, $parte ); } }
 function mro_retur_card_cadou( WC_Order $o, array $q ): int { return (int) array_sum( mro_retur_card_parte( $o, $q ) ); }
 
-/** Cum se intorc banii: „cont” (transfer facut de tine) sau „card” (prin procesatorul care a luat plata). */
-function mro_retur_cale( WC_Order $o ): string { return in_array( $o->get_payment_method(), array( 'cod', 'bacs', 'cheque', 'other', '' ), true ) ? 'cont' : 'card'; }
+/** Cum se intorc banii: „cont” (transfer facut de tine), „card” (prin procesatorul care a luat plata) sau „credit” (ajung la banca, iar datoria clientului scade). */
+function mro_retur_cale( WC_Order $o ): string { $f = mro_fel_plata( $o ); return in_array( $f, array( 'card', 'credit' ), true ) ? $f : 'cont'; }
 /** Procesatorul poate da banii inapoi chiar din comanda? */
 function mro_retur_automat( WC_Order $o ): bool { $g = 'card' === mro_retur_cale( $o ) ? wc_get_payment_gateway_by_order( $o ) : null; return $g && $g->can_refund_order( $o ); }
 /** Comanda nu a plecat inca de la noi? La „În procesare”, un AWB facut inseamna ca probabil a plecat. */
@@ -87,7 +87,7 @@ function mro_retur_iban_curat( string $x ): string { return strtoupper( preg_rep
 function mro_retur_iban_scris( string $x ): string { return trim( chunk_split( $x, 4, ' ' ) ); }
 /** „în contul care se termină în 1234” sau „pe cardul cu care ai plătit”: asa apare in emailuri si pe site, unde nu punem IBAN-ul intreg. */
 function mro_retur_unde( WC_Order $o, array $r ): string {
-	if ( 'card' === ( $r['bani'] ?? mro_retur_cale( $o ) ) ) { return 'pe cardul cu care ai plătit'; } return $r['iban'] ? 'în contul care se termină în ' . substr( $r['iban'], -4 ) : ( 'bacs' === $o->get_payment_method() ? 'în contul din care ai plătit' : 'prin transfer bancar' );
+	$c = $r['bani'] ?? mro_retur_cale( $o ); if ( 'card' === $c ) { return 'pe cardul cu care ai plătit'; } if ( 'credit' === $c ) { return 'la tbi bank, în contul creditului tău'; } return $r['iban'] ? 'în contul care se termină în ' . substr( $r['iban'], -4 ) : ( 'bacs' === $o->get_payment_method() ? 'în contul din care ai plătit' : 'prin transfer bancar' );
 }
 /** Pasul returului, pentru lista de comenzi. */
 function mro_retur_text( WC_Order $o ): string {

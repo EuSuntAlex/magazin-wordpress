@@ -7,10 +7,10 @@ if ( function_exists( 'mro_ghid_teme' ) ) { return; }
 function mro_ghid_teme(): array {
 	$a = fn( string $u, string $t ) => '<a href="' . esc_url( str_starts_with( $u, '#' ) ? $u : admin_url( $u ) ) . '">' . $t . '</a>'; $l = array();
 	$sameday = function_exists( 'mro_sameday_cont' ) && mro_activ( 'sameday' ) && mro_sameday_e() && mro_sameday_cont(); $stari = mro_activ( 'stari-comanda' ); $awb = mro_activ( 'awb' ); $liste = mro_activ( 'lista-pregatire' ); $facturi = function_exists( 'mro_facturi_merg' ) && mro_activ( 'facturi' ) && mro_facturi_merg(); $ridicare = function_exists( 'mro_ridicare_exista' ) && mro_activ( 'ridicare' ) && mro_ridicare_exista();
-	$bani = ! ( function_exists( 'mro_angajat_fara_bani' ) && mro_activ( 'angajati' ) ) || ! mro_angajat_fara_bani(); $produse = current_user_can( 'edit_products' ); $sef = current_user_can( 'manage_woocommerce' ); $comenzi = 'admin.php?page=wc-orders'; $singur = $sameday && $stari && mro_set( 'stari-comanda', 'sameday' );
+	$bani = ! ( function_exists( 'mro_angajat_fara_bani' ) && mro_activ( 'angajati' ) ) || ! mro_angajat_fara_bani(); $produse = current_user_can( 'edit_products' ); $sef = current_user_can( 'manage_woocommerce' ); $comenzi = 'admin.php?page=wc-orders'; $singur = $sameday && $stari && mro_set( 'stari-comanda', 'sameday' ); $tbi = function_exists( 'mro_tbi_e' ) && mro_activ( 'rate' ) && mro_set( 'rate', 'tbi' );
 
 	$l['comanda'] = array( 'Pregătești o comandă', array(
-		'De pregătit sunt comenzile <b>În procesare</b>. Cele <b>În așteptare</b> își așteaptă banii prin transfer: când îi vezi în cont, treci comanda în <b>În procesare</b>.',
+		'De pregătit sunt comenzile <b>În procesare</b>. Cele <b>În așteptare</b> își așteaptă banii prin transfer: când îi vezi în cont, treci comanda în <b>În procesare</b>.' . ( $tbi ? ' Pe cele în rate nu le muta: ' . $a( '#ghid-rate', 'trec singure' ) . ' când răspunde banca.' : '' ),
 		$liste ? 'Bifează comenzile. În <b>Acțiuni în masă</b> alege <b>Listă de cules (total pe produse)</b> și apasă <b>Aplică</b>: vezi câte bucăți iei din fiecare produs.' : 'Deschide comanda: vezi produsele, adresa și ce a scris clientul.',
 		$liste ? 'La fel, <b>Listă de pregătire (pe comenzi)</b> îți dă o foaie pentru fiecare colet, cu adresa, produsele, mesajul de cadou și ce a scris clientul.' : '',
 		'Pune produsele în cutie și ' . $a( '#ghid-awb', 'fă AWB-ul' ) . '.' . ( $facturi ? ( mro_set( 'facturi', 'trimite' ) ? ' Factura nu o pui în colet: clientul o primește pe email.' : ' Factura e în comandă, în caseta <b>Factura</b>.' ) : '' ),
@@ -41,6 +41,13 @@ function mro_ghid_teme(): array {
 		$l['bani'] = array( 'Dai banii înapoi', $bani ? array(
 			'Deschide comanda și, sub produse, apasă <b>Rambursează</b>.', 'Scrie câte bucăți se întorc. Lasă bifat <b>Reaprovizionează articolele rambursate</b> dacă le mai poți vinde.', 'La plata cu cardul, alege butonul care are numele procesatorului: trimite el banii pe card. Altfel, trimite întâi banii din aplicația băncii, apoi apasă butonul „manual”.',
 		) : array( 'La <b>Note comandă</b> scrie o <b>Notă privată</b>: ce produse s-au întors și în ce stare sunt.', 'Banii îi dă înapoi cine administrează magazinul. Spune-i că returul a ajuns.' ), array( $bani ? $storno : '' ), array( $comenzi, 'Deschide comenzile' ) );
+	}
+
+	if ( $tbi ) {
+		$l['rate'] = array( 'Clientul plătește în rate, prin tbi bank', array(
+			'Cât timp banca nu a răspuns, comanda stă în <b>În așteptare</b>, cu produsele puse deoparte. Nu trimite nimic încă.', 'Când aprobă creditul, comanda trece singură în <b>În procesare</b>. De aici o pregătești ca pe oricare.', 'Dacă nu îl aprobă, comanda devine <b>Eșuată</b>, produsele revin în stoc, iar clientul primește un link ca să plătească altfel.',
+			$bani && mro_activ( 'retururi' ) ? 'La un retur, clientului nu îi trimiți tu bani. Spune-le celor de la tbi bank cu cât scade creditul, apoi apasă <b>Am anunțat tbi bank</b> în caseta <b>Retur</b>.' : '',
+		), array( 'Banca s-a răzgândit după ce comanda a pornit? O găsești în <b>De făcut azi</b>, iar pe ea scrie ce ai de făcut.' ), array( "$comenzi&status=wc-on-hold", 'Deschide comenzile care așteaptă' ) );
 	}
 
 	if ( $ridicare ) {
