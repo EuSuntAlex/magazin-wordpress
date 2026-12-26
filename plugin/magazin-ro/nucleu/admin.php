@@ -11,7 +11,7 @@ add_action( 'admin_menu', function () {
 	add_submenu_page( 'magazin-ro', 'Verificare înainte de lansare', 'Verificare', 'manage_options', 'mro-verificare', 'mro_admin_verificare' );
 	foreach ( mro_module() as $slug => $d ) {
 		if ( ! empty( $d['lista'] ) && mro_activ( $slug ) ) {
-			add_submenu_page( 'magazin-ro', $d['lista']['titlu'], $d['lista']['titlu'], 'manage_woocommerce', 'mro-' . $d['lista']['tabel'], fn() => mro_admin_lista( $d['lista'] ) );
+			add_submenu_page( 'magazin-ro', $d['lista']['titlu'], $d['lista']['titlu'], 'manage_woocommerce', 'mro-' . $d['lista']['tabel'], fn() => isset( $d['lista']['pagina'] ) ? $d['lista']['pagina']( $d['lista'] ) : mro_admin_lista( $d['lista'] ) );
 		}
 	}
 } );

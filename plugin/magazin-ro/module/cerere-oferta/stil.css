@@ -1,1 +1,16 @@
-.mro-oferta{display:grid;gap:.8rem;justify-items:start}.mro-oferta h2{font-size:1.4rem;margin:0}.mro-oferta label{display:grid;gap:.3rem;flex:1 1 160px;width:100%}.mro-oferta .mro-rand{width:100%}
+.mro-oferta{display:grid;gap:.8rem;justify-items:start}.mro-oferta[hidden],.mro-oferta [hidden]{display:none}
+.mro-oferta h2{font-size:1.4rem;margin:0}.mro-oferta p{margin:0}.mro-oferta label{display:grid;gap:.3rem;flex:1 1 160px;width:100%}.mro-oferta .mro-rand{width:100%;align-items:start}
+.mro-oferta .mro-oferta__cate{width:8rem}.mro-oferta__date{display:grid;gap:.8rem;justify-items:start;width:100%;border-top:1px solid var(--mro-linie);padding-top:1rem;margin-top:.4rem}
+.mro-cerere-bara{background:var(--mro-primar);color:var(--mro-pe-primar);text-align:center;font-size:.94rem}.mro-cerere-bara a{display:block;padding:.5rem 1rem;color:inherit;text-decoration:none}.mro-cerere-bara a:hover span{text-decoration:underline}
+.mro-cerere-bara[hidden]{display:none}
+.mro-cerere__lista ul{list-style:none;margin:0 0 2rem;padding:0;border-top:1px solid var(--mro-linie)}
+.mro-cerere__lista li{display:grid;grid-template-columns:72px minmax(0,1fr) 6.5rem 44px;gap:.4rem 1rem;align-items:center;padding:.8rem 0;border-bottom:1px solid var(--mro-linie)}
+.mro-cerere__lista li p{margin:0;font-weight:600}.mro-cerere__lista li p a{color:inherit;text-decoration:none}.mro-cerere__poza img{display:block;width:72px;height:72px;object-fit:cover}
+.mro-cerere__gata{font-size:1.15rem}
+.mro-oferta-pag{max-width:56rem}.mro-oferta-pag__cui{color:var(--mro-slab)}.mro-oferta-pag__nu,.mro-oferta-pag__nota{padding:.9rem 1.1rem;background:var(--mro-suprafata)}
+.mro-oferta-pag .mro-tabel th:not(:first-child),.mro-oferta-pag .mro-tabel td:not(:first-child){text-align:right;font-variant-numeric:tabular-nums}.mro-oferta-pag tfoot th{text-align:right;font-weight:400}
+.mro-oferta-pag td div div{color:var(--mro-slab);font-size:.84em}.mro-oferta-pag__produs img{width:56px;height:56px;object-fit:cover;float:left;margin-right:.9rem}.mro-oferta-pag__produs a{color:inherit;font-weight:600;text-decoration:none}
+.mro-oferta-pag tfoot .mro-oferta-pag__total :is(th,td){font-weight:700;font-size:1.15em;padding-right:.7em}
+@media(max-width:600px){.mro-cerere__lista li{grid-template-columns:56px minmax(0,1fr) 44px}.mro-cerere__lista li label{grid-column:2;grid-row:2;width:6.5rem}.mro-cerere__lista [data-scoate]{grid-column:3;grid-row:1}.mro-cerere__poza{grid-row:1/3;align-self:start}.mro-cerere__poza img{width:56px;height:56px}
+.mro-oferta-pag thead{display:none}.mro-oferta-pag :is(table,tbody,tfoot){display:block}.mro-oferta-pag tfoot tr{display:flex;justify-content:space-between;border-bottom:1px solid var(--mro-linie)}.mro-oferta-pag tbody tr{display:block;padding:.8rem 0;border-bottom:1px solid var(--mro-linie)}.mro-oferta-pag tbody td{display:flex;justify-content:space-between;gap:1rem;border:0;padding:.2rem 0}.mro-oferta-pag tbody .mro-oferta-pag__produs{display:block;overflow:hidden;padding-bottom:.4rem}.mro-oferta-pag tbody td[data-e]::before{content:attr(data-e);color:var(--mro-slab)}.mro-oferta-pag tfoot tr>:is(th,td),.mro-oferta-pag tfoot .mro-oferta-pag__total>:is(th,td){padding:.5rem 0;border:0}}
+@media print{body:has(.mro-oferta-pag) :is(header,footer,.mro-zona,.mro-oferta-pag__jos,.mro-wa){display:none!important}}

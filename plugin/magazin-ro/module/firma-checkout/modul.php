@@ -81,19 +81,10 @@ return array(
 				if ( mro_prea_des( 'anaf', 10, 10 * MINUTE_IN_SECONDS ) ) {
 					return new WP_Error( 'des', 'Completează datele firmei de mână.' );
 				}
-				$h = wp_remote_post( 'https://webservicesp.anaf.ro/api/PlatitorTvaRest/v9/tva', array( 'timeout' => 6, 'headers' => array( 'Content-Type' => 'application/json' ), 'body' => wp_json_encode( array( array( 'cui' => (int) $cui, 'data' => wp_date( 'Y-m-d' ) ) ) ) ) );
-				$j = is_wp_error( $h ) ? null : json_decode( wp_remote_retrieve_body( $h ), true );
-				$g = $j['found'][0]['date_generale'] ?? null;
-				if ( ! $g ) {
+				$r = mro_firma_anaf( $cui );
+				if ( ! $r ) {
 					return new WP_Error( 'anaf', 'Nu am găsit firma la ANAF. Completează datele de mână.' );
 				}
-				$s = $j['found'][0]['adresa_sediu_social'] ?? array();
-				$r = array(
-					'denumire' => $g['denumire'] ?? '', 'reg_com' => $g['nrRegCom'] ?? '', 'tva' => ! empty( $j['found'][0]['inregistrare_scop_Tva']['scpTVA'] ),
-					'judet' => $s['scod_JudetAuto'] ?? '', 'oras' => trim( preg_replace( '/^(Mun\.|Orș\.|Orş\.|Com\.|Sat)\s*/u', '', (string) ( $s['sdenumire_Localitate'] ?? '' ) ) ),
-					'strada' => trim( $s['sdenumire_Strada'] ?? '' ), 'numar' => trim( $s['snumar_Strada'] ?? '' ), 'cod' => $s['scod_Postal'] ?? '',
-				);
-				set_transient( "mro_anaf2_$cui", $r, DAY_IN_SECONDS );
 			}
 			// Localitatea, scrisa ca in lista curierului, si codul ei postal cand ANAF nu il are.
 			if ( function_exists( 'mro_loc_cauta' ) && mro_activ( 'localitati' ) ) { $x = mro_loc_cauta( (string) $r['judet'], (string) $r['oras'], '', (string) $r['cod'] ); if ( isset( $x['nume'] ) ) { $r['oras'] = $x['nume']; $r['cod'] = $r['cod'] ?: $x['cod']; } }

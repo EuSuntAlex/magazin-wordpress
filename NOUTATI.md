@@ -2,6 +2,12 @@
 
 Ce scrii aici apare în panoul magazinelor lansate, la „Vezi detaliile versiunii”. Scrie pentru cel care are magazinul: ce poate face acum, nu ce s-a schimbat în cod. O funcție nouă vine oprită în magazinele lansate, deci spune și unde se pornește.
 
+## 1.15.0
+
+- Prețuri pentru firme: revânzătorii și firmele cu care lucrezi văd prețurile lor, cu și fără TVA, după ce intră în cont. Scrii reducerea o singură dată, pe tip de client, iar un produs poate avea și un preț al lui. După ce pornești funcția din Magazin > Funcții, firmele își cer singure contul, iar tu le răspunzi în Magazin > Clienți firme.
+- Cereri de ofertă pe mai multe produse: clientul le adună într-o singură cerere, tu pui prețurile, transportul și termenul în Magazin > Cereri de ofertă, iar el acceptă din email și comandă la prețurile tale. Se pornește din Magazin > Funcții.
+- La produsele cu „Preț la cerere”, prețul nu mai apare nici în filtre, nici în Google, nici în feeduri.
+
 ## 1.14.0
 
 - Produse personalizate: clientul scrie textul gravat, alege din lista ta sau trimite o poză, cu sau fără preț în plus. Cu text sau poză, produsul nu se mai poate returna, iar clientul vede asta înainte să comande. După ce pornești funcția din Magazin > Funcții, câmpurile se pun pe produs, în fila „Personalizare”.

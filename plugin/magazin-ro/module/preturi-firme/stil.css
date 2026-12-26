@@ -1,0 +1,7 @@
+.mro-fara-tva{display:block;font-size:.82em;font-weight:400;color:var(--mro-slab);margin-top:.15em}
+.mro-pret-tip{margin:.2rem 0 0;font-size:.95rem;color:var(--mro-slab)}
+.mro-cont-firma{max-width:44rem}
+.mro-cont-firma__forma{display:grid;gap:.9rem;justify-items:start}
+.mro-cont-firma__forma label{display:grid;gap:.3rem;width:100%;flex:1 1 220px}
+.mro-cont-firma__forma .mro-rand{width:100%;align-items:start}
+.mro-cont-tip{padding:.9rem 1.1rem;background:var(--mro-suprafata);margin:0 0 1.2rem}

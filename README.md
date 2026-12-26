@@ -1,6 +1,6 @@
 # Magazin WordPress, șablon
 
-WordPress + WooCommerce, cu 96 de funcții care se opresc dintr-un comutator. Pentru un client nou schimbi aspectul și scoți ce nu îi trebuie.
+WordPress + WooCommerce, cu 97 de funcții care se opresc dintr-un comutator. Pentru un client nou schimbi aspectul și scoți ce nu îi trebuie.
 
 ## Pornire
 
@@ -130,13 +130,14 @@ Pagina Magazin > Funcții e împărțită pe grupurile de mai jos și are căuta
 | Folder | Funcție | Ce face |
 |---|---|---|
 | `card-cadou` | Carduri cadou | Clientul cumpără un card, scrie cui îl trimite și un mesaj. Destinatarul primește codul pe email. Soldul nefolosit rămâne pe card. |
-| `cerere-oferta` (oprit) | Cerere de ofertă | Pentru B2B sau produse la comandă: în loc de coș apare „Cere ofertă”. Se aplică la tot magazinul, la produsele fără preț sau doar la cele bifate. |
+| `cerere-oferta` (oprit) | Cerere de ofertă | Pentru firme sau produse la comandă: în loc de coș apare „Cere ofertă”. Clientul strânge mai multe produse într-o cerere, tu îi răspunzi cu prețuri din panou, iar oferta acceptată devine comandă. Vezi „Prețuri pentru firme și oferte”. |
 | `cos-abandonat` | Recuperare coș abandonat | Două emailuri către cine a început comanda și nu a terminat-o, cu link care reface coșul. Opțional, reducere în al doilea. |
 | `cumparate-impreuna` | Cumpărate împreună | Pe pagina produsului, un set de produse care se adaugă în coș dintr-un clic, cu reducere opțională. Se alege pe produs, în fila Produse legate. |
 | `limbi` (oprit) | Mai multe limbi | Magazinul întreg și în engleză, la adresele care încep cu `/en/`, cu emailurile comenzii în limba clientului. Textele șablonului vin traduse; produsele, paginile și meniul le traduci în Magazin > Traduceri. Vezi „Mai multe limbi și monede”. |
 | `monede` (oprit) | Prețuri și în alte monede | Clientul alege moneda și vede prețurile la cursul BNR al zilei, iar în coș și la comandă și suma exactă în lei. Comanda, plata și factura rămân în lei. Vezi „Mai multe limbi și monede”. |
 | `newsletter` | Newsletter cu cupon de bun venit | Formular [newsletter], bifă la comandă și fereastră opțională. Abonarea se confirmă pe email, apoi vine cuponul. Lista se exportă în CSV. |
 | `numaratoare` | Numărătoare la promoții | Arată cât mai ține reducerea, din data reală de sfârșit pusă pe produs. Fără dată de sfârșit, nu apare. |
+| `preturi-firme` (oprit) | Prețuri pentru firme | Revânzătorii, firmele sau colaboratorii văd prețurile lor, cu și fără TVA, după ce intră în cont. Reducerile se scriu pe tip de client. Vezi „Prețuri pentru firme și oferte”. |
 | `promotii` | Promoții pe categorii | Reducere procentuală pe o categorie sau pe tot magazinul, cu dată de început și de sfârșit. Dacă produsul are deja un preț redus, rămâne cel mai mic. |
 | `puncte` | Puncte de fidelitate | Clienții cu cont strâng puncte la fiecare comandă finalizată și le folosesc la următoarea. La anulare sau retur, punctele se întorc; la un retur parțial se scad cele primite pentru suma dată înapoi. |
 | `reducere-cantitate` | Reducere la cantitate | Preț mai mic de la un număr de bucăți în sus. Regula generală se pune aici, iar pe produs se poate schimba (fila General). |
@@ -279,7 +280,34 @@ Ce nu e probat: numele serviciului „Locker Retur” și codul pentru easybox s
 
 WooCommerce > Comenzi > Adaugă comandă. Adaugi produsele, scrii adresa, apoi alegi livrarea și plata în caseta „Livrare și plată”. Dacă lipsește easybox-ul sau telefonul clientului, comanda rămâne în așteptare și nu pleacă niciun email. Un preț de transport scris de tine în rândul lui rămâne cel scris.
 
-Regulile care țin de coș nu se aplică aici: reducerea la cantitate, comanda minimă, punctele. Un cupon se pune din butonul „Aplică cuponul”.
+Regulile care țin de coș nu se aplică aici: reducerea la cantitate, comanda minimă, punctele. Un cupon se pune din butonul „Aplică cuponul”. Prețurile pentru firme se aplică, dacă alegi clientul înaintea produselor.
+
+### Prețuri pentru firme și oferte
+
+Două funcții care merg împreună sau separat. În fișierul clientului: `"module": { "preturi-firme": 1, "cerere-oferta": 1 }`.
+
+**Prețuri pentru firme.** Tipurile de client și reducerile lor se scriu câte una pe rând, în Magazin > Funcții sau în fișier:
+
+```
+"preturi-firme": { "reguli": "Revânzători | toate | 15\nRevânzători | vaze | 20\nHoteluri | toate | 10" }
+```
+
+- **Regula unei categorii** o înlocuiește pe cea generală. Cu `0`, tipul nu are reducere acolo.
+- **Un preț anume** pentru un tip îl scrii pe produs, în Generale, sau în fișierul Excel, în coloana „Preț pentru Revânzători”. Trece înaintea regulilor.
+- **Doar clientul intrat în cont** își vede prețul: în listă, pe produs, în coș și la comandă, cu valoarea fără TVA dedesubt. Vizitatorii, Google și feedurile văd prețul din magazin.
+- **Reducerile nu se adună.** Dacă o promoție e mai bună decât prețul lui, clientul o plătește pe ea. Reducerea la cantitate și cupoanele nu scad și din prețul de firmă; pentru cupoane se poate schimba, cu `"cupoane": 1`. Cardurile cadou merg oricum.
+- **Cine vrea un astfel de cont** îl cere din pagina „Prețuri pentru firme”. Răspunzi în Magazin > Clienți firme, unde vezi și ce spune ANAF despre CUI. Tot acolo adaugi un client după email.
+
+**Oferte.** Setarea `unde` spune la ce produse apare „Cere ofertă”: `"fara_pret"` (cele fără preț și cele bifate), `"toate"` sau `"firme"`, pentru un magazin en-gros: vizitatorii cer ofertă, iar firmele cu cont văd prețurile lor și cumpără. Cu `"cos": 1` apare și în coș „Cere ofertă pentru coș”.
+
+1. Clientul adună produsele dintr-o pagină în alta și trimite o singură cerere.
+2. În Magazin > Cereri de ofertă pui prețurile, cu sau fără TVA, transportul, termenul și un mesaj. „Trimite oferta pe email” îi dă un link.
+3. Din link, clientul acceptă și comandă ca de obicei. Prețurile și cantitățile din ofertă rămân cele convenite, iar cupoanele nu se aplică la ele.
+4. Dacă acceptă la telefon, „Fă comanda acum” face comanda din panou.
+
+- **O ofertă se comandă o singură dată și doar până la termen.** Comanda anulată o redeschide.
+- **Stocul nu oprește o ofertă trimisă**, fiindcă ai promis-o. Când răspunzi, panoul îți spune dacă nu ai destule bucăți.
+- **La produsele cu „Preț la cerere”**, prețul nu apare nicăieri: nici în filtre, nici în datele pentru Google, nici în feeduri.
 
 ### Banii: curier, contabil, profit
 
@@ -553,6 +581,8 @@ Ce nu poate vedea verificarea:
 - [ ] Drumul returului plătit de magazin, dacă așa e: scris și în pagina „Retur și rambursare”, unde implicit îl plătește clientul
 - [ ] Alimente, electrice, băuturi, cosmetice: rândul fiecăruia din Magazin > Verificare fără produse incomplete, apoi câteva produse comparate cu eticheta lor
 - [ ] Băuturi cu garanție SGR: contabilul spune ce cotă de 0% se trece la garanție pe factură; numele ei se scrie la `bauturi`, în Magazin > Funcții
+- [ ] Prețuri pentru firme: intri cu câte un cont de probă din fiecare tip și compari trei produse cu lista de prețuri a clientului
+- [ ] Cereri de ofertă: una trimisă de probă, cu răspuns din panou, dusă până la comandă
 - [ ] Aparate electrice: cine ridică aparatul vechi și cum, scris în setarea lui `electrice`
 - [ ] Produse cu poză de la client: o poză mare, de pe telefon, trimisă de probă. Dacă nu trece, limita e a găzduirii (`upload_max_filesize` și `post_max_size`)
 - [ ] Politica de confidențialitate spune de pozele trimise de clienți, dacă vinzi produse personalizate: `[personalizare]`

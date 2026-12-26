@@ -37,7 +37,7 @@ return array(
 			return ( $azi ? 'Comandă până la ' . $ora() . ':00 și ajunge ' : 'Ajunge ' ) . $i;
 		};
 		add_action( 'mro_zona_produs-pret', function ( $p ) use ( $text ) {
-			if ( $p && $p->is_in_stock() && ! $p->is_virtual() && ! $p->is_type( 'external' ) && ! mro_comenzi_oprite() ) {
+			if ( $p && $p->is_in_stock() && $p->is_purchasable() && ! $p->is_virtual() && ! $p->is_type( 'external' ) && ! mro_comenzi_oprite() ) {
 				$m = $p->get_meta( '_mro_pregatire' );
 				echo '<p class="mro-livrare">' . mro_icon( 'camion' ) . '<span>' . $text( '' === $m ? (int) mro_set( 'livrare-estimata', 'pregatire' ) : (int) $m ) . '</span></p>'; // phpcs:ignore
 			}

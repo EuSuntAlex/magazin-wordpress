@@ -40,7 +40,7 @@ function mro_pers_arata( array $v, bool $panou = false ): string { return 'poza'
 function mro_pers_porneste_cosul(): void {
 	// Aici trece orice adaugare in cos: formularul, butonul din lista, un link direct, un set. Eroarea ajunge la client ca mesaj.
 	add_filter( 'woocommerce_add_cart_item_data', function ( $d, $id ) {
-		$p = wc_get_product( $id ); if ( ! $p || ! mro_pers_campuri( $p ) ) { return $d; }
+		$p = wc_get_product( $id ); if ( ! $p || ! mro_pers_campuri( $p ) || ! empty( $d['mro_oferta'] ) ) { return $d; } // la o oferta, textul se stabileste cu magazinul
 		if ( empty( $d['mro_pers'] ) ) { $v = mro_pers_primit( $p ); if ( is_wp_error( $v ) ) { throw new Exception( esc_html( $v->get_error_message() ) ); } if ( $v ) { $d['mro_pers'] = $v; } } return $d;
 	}, 10, 2 );
 	foreach ( array( 'woocommerce_add_cart_item', 'woocommerce_get_cart_item_from_session', 'woocommerce_add_order_again_cart_item' ) as $h ) { add_filter( $h, 'mro_pers_linie' ); }

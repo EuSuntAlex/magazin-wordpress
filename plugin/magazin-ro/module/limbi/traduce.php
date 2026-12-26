@@ -142,7 +142,7 @@ function mro_limbi_gaseste( string $t, string $l, bool $fraza = false ): ?string
 	// „Vază Sferă - Alb”: ajunge sa se stie o bucata. „Culoare: Alb”: macar eticheta. La virgula, toate, ca o fraza sa nu iasa pe jumatate tradusa.
 	list( $s, $p ) = mro_limbi_bucati_text( $t ); $bun = $lipsa = 0;
 	foreach ( $p as $i => $x ) { if ( $i % 2 || mro_limbi_neutru( mro_limbi_cheie( $x ) ) ) { continue; } $y = mro_limbi_gaseste( $x, $l ); if ( null === $y ) { ++$lipsa; if ( ':' === $s && 0 === $i ) { $bun = 0; break; } } else { ++$bun; $p[ $i ] = $y; } }
-	return $g[ $k ] = $bun && ( ! $lipsa || ( ',' !== $s && empty( $GLOBALS['mro_limbi_strict'] ) ) ) ? implode( '', $p ) : mro_limbi_cu_nume( $t, $k, $l );
+	return $g[ $k ] = $bun && ! $lipsa ? implode( '', $p ) : ( mro_limbi_cu_nume( $t, $k, $l ) ?? ( $bun && ',' !== $s && empty( $GLOBALS['mro_limbi_strict'] ) ? implode( '', $p ) : null ) );
 }
 /**
  * WooCommerce pune numele produsului in frazele lui: „Remove Vază Sferă from cart”. Fraza e deja in limba clientului, deci se schimba doar numele aflate in cererea

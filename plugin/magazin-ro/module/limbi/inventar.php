@@ -53,6 +53,7 @@ function mro_limbi_texte_magazin(): array {
 	foreach ( array_merge( array_column( WC_Shipping_Zones::get_zones(), 'shipping_methods' ), array( WC_Shipping_Zones::get_zone( 0 )->get_shipping_methods() ) ) as $z ) { foreach ( $z as $m ) { $pune( $m->get_title(), 'Livrare: ' . $m->get_method_title(), false ); } }
 	foreach ( array( 'woocommerce_checkout_privacy_policy_text', 'woocommerce_registration_privacy_policy_text', 'woocommerce_checkout_terms_and_conditions_checkbox_text', 'woocommerce_demo_store_notice', 'woocommerce_price_display_suffix', 'woocommerce_email_footer_text', 'blogdescription' ) as $o ) { $pune( get_option( $o ), 'Setările WooCommerce' ); }
 	foreach ( WC()->mailer()->get_emails() as $e ) { if ( $e->is_customer_email() ) { $s = (array) get_option( $e->get_option_key(), array() ); foreach ( array( 'subject', 'heading', 'additional_content' ) as $k ) { $pune( $s[ $k ] ?? '', 'Email: ' . $e->get_title() ); } } }
+	foreach ( (array) apply_filters( 'mro_texte_magazin', array() ) as $x => $u ) { $pune( (string) $x, (string) $u, false ); } // text => unde e
 	global $wpdb; foreach ( $wpdb->get_col( "SELECT DISTINCT tax_rate_name FROM {$wpdb->prefix}woocommerce_tax_rates" ) as $x ) { $pune( $x, 'Taxe', false ); } return $r;
 }
 /** Meniul, sabloanele si modelele temei, cu ce s-a schimbat in editor. */

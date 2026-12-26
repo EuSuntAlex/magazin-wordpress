@@ -85,6 +85,19 @@ function mro_ghid_teme(): array {
 			), array( 'Vrei să schimbi produse pe care le ai deja? Bifează <b>Actualizează produsele existente</b> înainte de <b>Continuă</b>. Fără bifă, ele rămân cum sunt.' ), array( 'edit.php?post_type=product&page=product_importer', 'Importă produse' ) );
 		}
 	}
+	if ( $sef && mro_activ( 'cerere-oferta' ) ) {
+		$l['oferta'] = array( 'Răspunzi la o cerere de ofertă', array(
+			'Cererea apare în <b>De făcut azi</b>, pe prima pagină. O deschizi de acolo sau din pagina de mai jos.', 'Scrie prețul pe bucată la fiecare produs. Dacă dai aceeași reducere la tot, scrie-o la <b>Reducere la toate, din prețul din magazin (%)</b> și apasă <b>Pune</b>.',
+			'Alege transportul și ziua până la care ții prețurile. La <b>Mesaj pentru client</b> scrii ce mai trebuie să știe. Apoi apasă <b>Trimite oferta pe email</b>.', 'Clientul acceptă din linkul primit și comandă ca de obicei, cu prețurile tale. Comanda intră în listă, cu numărul ofertei pe ea.',
+		), array( 'A acceptat la telefon? Apasă <b>Fă comanda acum</b>: comanda se face cu prețurile din ofertă și așteaptă plata.', 'Vrei să schimbi un preț după ce ai trimis-o? Deschide cererea, schimbă-l și trimite din nou. Linkul clientului rămâne același.' ), array( 'admin.php?page=mro-oferte', 'Deschide cererile de ofertă' ) );
+	}
+	if ( $sef && mro_activ( 'preturi-firme' ) ) {
+		$cer = (bool) mro_set( 'preturi-firme', 'cerere' );
+		$l['firme'] = array( 'Dai prețuri de firmă unui client', $cer ? array(
+			'Cererea firmei apare în <b>De făcut azi</b>. În pagina de mai jos vezi CUI-ul ei și ce a găsit magazinul la ANAF.', 'La <b>Îi dau prețurile pentru</b> alege tipul de client și apasă <b>Acceptă</b>. Clientul primește un email și își vede prețurile de cum intră în cont.', 'Nu vrei? Scrie de ce, dacă e cazul, și apasă <b>Refuză</b>.',
+		) : array( 'Clientul trebuie să aibă cont în magazin.', 'Deschide pagina de mai jos. La <b>Adaugă un client</b> scrie emailul contului, alege tipul și apasă <b>Adaugă</b>. Își vede prețurile de cum intră în cont.' ),
+		array( $cer ? 'Nu a cerut nimic, dar are cont? La <b>Adaugă un client</b> scrie emailul contului și alege tipul.' : '', 'Reducerile se scriu o singură dată, pe tip de client: apasă <b>Schimbă regulile</b>. Un produs poate avea și un preț al lui, scris pe produs, în <b>Generale</b>.', mro_activ( 'comanda-telefonica' ) ? 'La o comandă scrisă de tine, alege întâi clientul, apoi produsele: intră direct cu prețurile lui.' : '' ), array( 'admin.php?page=mro-firme', 'Deschide clienții firme' ) );
+	}
 	if ( $sef && mro_activ( 'furnizori' ) ) {
 		$l['furnizor'] = array( 'Iei prețurile și stocul de la furnizor', array(
 			'Scrie numele furnizorului, încarcă lista lui, în Excel sau CSV, și apasă <b>Mai departe</b>.', 'Alege ce e în fiecare coloană. La <b>Adaosul meu, în %</b> scrii cât pui peste prețul de cumpărare; lăsat gol, prețurile tale nu se schimbă.', 'Apasă <b>Vezi ce se schimbă</b>. Dacă lista e bună, apasă <b>Aplică în magazin</b>.',

@@ -12,6 +12,19 @@ function mro_firma_cui( string $x, string $tara = 'RO' ): string {
 	$c = mro_cui_valid( $x ); return $c ? ( preg_match( '/^\s*RO/i', $x ) ? 'RO' : '' ) . $c : '';
 }
 
+/** Datele firmei de la ANAF, tinute minte o zi; gol daca nu o gaseste sau nu raspunde. */
+function mro_firma_anaf( string $cui ): array {
+	$r = get_transient( "mro_anaf2_$cui" ); if ( is_array( $r ) ) { return $r; }
+	$h = wp_remote_post( 'https://webservicesp.anaf.ro/api/PlatitorTvaRest/v9/tva', array( 'timeout' => 6, 'headers' => array( 'Content-Type' => 'application/json' ), 'body' => wp_json_encode( array( array( 'cui' => (int) $cui, 'data' => wp_date( 'Y-m-d' ) ) ) ) ) );
+	$x = ( is_wp_error( $h ) ? array() : (array) json_decode( wp_remote_retrieve_body( $h ), true ) )['found'][0] ?? array(); $g = $x['date_generale'] ?? null; if ( ! $g ) { return array(); } $s = $x['adresa_sediu_social'] ?? array();
+	$r = array(
+		'denumire' => $g['denumire'] ?? '', 'reg_com' => $g['nrRegCom'] ?? '', 'tva' => ! empty( $x['inregistrare_scop_Tva']['scpTVA'] ),
+		'judet' => $s['scod_JudetAuto'] ?? '', 'oras' => trim( preg_replace( '/^(Mun\.|Orș\.|Orş\.|Com\.|Sat)\s*/u', '', (string) ( $s['sdenumire_Localitate'] ?? '' ) ) ),
+		'strada' => trim( $s['sdenumire_Strada'] ?? '' ), 'numar' => trim( $s['snumar_Strada'] ?? '' ), 'cod' => $s['scod_Postal'] ?? '',
+	);
+	set_transient( "mro_anaf2_$cui", $r, DAY_IN_SECONDS ); return $r;
+}
+
 /** Aceleasi date, in campurile citite de pluginul oficial SmartBill. */
 function mro_firma_smartbill( WC_Order $o, bool $pj, string $cui, string $reg ): void {
 	$o->update_meta_data( 'smartbill_billing_type', $pj ? 'pj' : 'pf' );
