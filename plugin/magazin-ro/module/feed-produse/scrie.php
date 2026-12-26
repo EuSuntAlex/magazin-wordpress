@@ -25,8 +25,9 @@ function mro_feed_categorie( WC_Product $b ): string {
 /** Cat costa livrarea in tara magazinului, daca se cumpara doar produsul asta: [numele livrarii => lei, cu TVA]. Goala cand nu se stie sau nu se livreaza. */
 function mro_feed_livrari( WC_Product $p, float $pret ): array {
 	$z = function_exists( 'mro_livrari' ) && $p->needs_shipping() ? array_values( array_filter( mro_livrari(), fn( $x ) => $x[3] ) )[0] ?? null : null; if ( ! $z ) { return array(); }
-	if ( $z[2] > 0 && $pret >= $z[2] ) { return array( 'Livrare gratuită' => 0.0 ); } $l = array();
-	foreach ( $z[1] as list( $nume, $lei, $fel ) ) { if ( null !== $lei && 'local_pickup' !== $fel && ! ( 'easybox' === $fel && function_exists( 'mro_sameday_nu_incape' ) && mro_sameday_nu_incape( array( array( 'data' => $p, 'quantity' => 1 ) ) ) ) ) { $l[ mro_feed_text( $nume ) ] = $lei; } } return $l;
+	if ( $z[2] > 0 && $pret >= $z[2] ) { return array( 'Livrare gratuită' => 0.0 ); } $l = array(); $cos = array( array( 'data' => $p, 'quantity' => 1 ) );
+	$mare = function ( string $fel ) use ( $cos ): bool { if ( 'easybox' === $fel ) { return function_exists( 'mro_sameday_nu_incape' ) && '' !== mro_sameday_nu_incape( $cos ); } $c = str_ends_with( $fel, ':punct' ) ? mro_curieri_legati()[ strtok( $fel, ':' ) ] ?? null : null; return $c && '' !== $c->nu_incape( $cos ); };
+	foreach ( $z[1] as list( $nume, $lei, $fel ) ) { if ( null !== $lei && 'local_pickup' !== $fel && ! $mare( $fel ) ) { $l[ mro_feed_text( $nume ) ] = $lei; } } return $l;
 }
 /** Cat tine pretul redus: „inceput/sfarsit”, cum il cere Google. '' cand nu are sfarsit. */
 function mro_feed_perioada( WC_Product $p ): string {

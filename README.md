@@ -1,6 +1,6 @@
 # Magazin WordPress, șablon
 
-WordPress + WooCommerce, cu 99 de funcții care se opresc dintr-un comutator. Pentru un client nou schimbi aspectul și scoți ce nu îi trebuie.
+WordPress + WooCommerce, cu 103 funcții care se opresc dintr-un comutator. Pentru un client nou schimbi aspectul și scoți ce nu îi trebuie.
 
 ## Pornire
 
@@ -74,14 +74,18 @@ Pagina Magazin > Funcții e împărțită pe grupurile de mai jos și are căuta
 | Folder | Funcție | Ce face |
 |---|---|---|
 | `ambalaj-cadou` | Ambalaj cadou | Bifă la comandă pentru ambalaj cadou, cu preț și mesaj pentru destinatar. |
-| `awb` | AWB și urmărire colet | Scrii curierul și AWB-ul în comandă: comanda trece în „Expediată”, iar clientul primește linkul de urmărire. Cu contul Sameday conectat, AWB-ul se face din butonul „Generează AWB”, iar câmpurile rămân pentru alt curier. |
-| `stari-comanda` | Starea comenzii după colet | Stări noi: Expediată, Refuzată, Returnată. Magazinul întreabă Sameday de fiecare colet și schimbă singur starea. Opțional, AWB-ul se face singur. Vezi „Drumul unei comenzi”. |
+| `awb` | AWB și urmărire colet | Scrii curierul și AWB-ul în comandă: comanda trece în „Expediată”, iar clientul primește linkul de urmărire. Cu contul curierului conectat, AWB-ul se face din butonul „Generează AWB”, iar câmpurile rămân pentru alt curier. |
+| `stari-comanda` | Starea comenzii după colet | Stări noi: Expediată, Refuzată, Returnată. Magazinul întreabă curierul de fiecare colet și schimbă singur starea. Opțional, AWB-ul se face singur. Vezi „Drumul unei comenzi”. |
 | `sameday` | Sameday și easybox | Livrare la adresă sau la easybox ales pe hartă, prin pluginul oficial Sameday. Aici pui prețurile finale; transportul gratuit se aplică și la easybox. Easybox apare doar când coletul încape într-un sertar; altfel, clientul vede de ce. Formularul de AWB e în română. |
+| `cargus` | Cargus | Livrare la adresă sau la un punct Ship & Go, prin pluginul oficial, cu prețurile și stările magazinului. AWB-ul se face din comandă. Vezi „Cargus, GLS, Packeta, FAN Courier”. |
+| `fan` | FAN Courier | Livrare la adresă sau la un FANbox ales din listă, direct cu contul selfAWB, fără alt plugin. AWB-ul, eticheta și chemarea curierului se fac din comenzi. |
+| `gls` | GLS | Livrare la adresă, la locker sau la un magazin partener, prin pluginul oficial, cu prețurile și stările magazinului. |
+| `packeta` | Packeta | Livrare la un punct Packeta, la un Z-BOX sau la adresă, prin pluginul oficial, cu prețurile și stările magazinului. |
 | `awb-retur` | AWB de retur, prin easybox | Când accepți un retur sau un schimb, magazinul face AWB-ul prin Sameday, iar clientul lasă coletul în orice easybox, cu un cod și fără etichetă. Poți scrie și un AWB făcut de tine, la orice curier. Vezi „Comenzile cu probleme”. |
 | `checkout-simplu` | Checkout scurt pentru România | Scoate câmpurile care nu se folosesc, pune județul înaintea localității și verifică numărul de telefon. |
 | `colete-refuzate` | Ramburs oprit după colete refuzate | După două colete refuzate, plata la livrare dispare pentru acel număr de telefon; clientul poate comanda cu altă plată. Dacă vrei, comenzile cu ramburs se confirmă întâi din email. Vezi „Comenzile cu probleme”. |
 | `comanda-minima` | Comandă minimă și cantități | Valoare minimă a comenzii, plus cantitate minimă, maximă și multiplu pe produs (fila Inventar). |
-| `comanda-telefonica` | Comandă telefonică | Când scrii tu o comandă în panou, alegi livrarea, easybox-ul pe hartă și plata, iar transportul și taxa de ramburs se calculează ca pe site. Merge și la o comandă care încă nu a plecat și nu e plătită. |
+| `comanda-telefonica` | Comandă telefonică | Când scrii tu o comandă în panou, alegi livrarea, easybox-ul pe hartă sau FANbox-ul din listă și plata, iar transportul și taxa de ramburs se calculează ca pe site. Merge și la o comandă care încă nu a plecat și nu e plătită. |
 | `comenzi-duble` | Comenzi duble, unite într-un colet | Când același client comandă de două ori într-o zi, te anunță. Dintr-un buton, a doua comandă intră în prima: un colet, o livrare, stocul și totalul corecte. Vezi „Comenzile cu probleme”. |
 | `comenzi-false` | Protecție la comenzi false | Oprește comenzile trimise de roboți și prea multe comenzi la rând: 5 pe oră cu același telefon sau email, 15 pe oră de la aceeași adresă de internet. Comanda prin API e închisă; o pornești doar pentru butoanele Apple Pay sau Google Pay. |
 | `cos-lateral` | Coș lateral | Coșul se deschide în lateral când adaugi un produs. Cantitățile se schimbă pe loc. |
@@ -222,7 +226,8 @@ Legătura cu Sameday e testată doar cu răspunsuri simulate, după documentați
 ```
 
 - Toate prețurile sunt finale, cu TVA. Județele se scriu cu codul sau cu numele. `coduri` primește coduri poștale: `"400001"`, `"40*"` sau `"400000-400999"`.
-- O zonă din țară ia de sus ce nu scrii la ea: pragul, ridicarea și, dacă nu scrii nici `sameday`, nici `curier`, livrările. `"gratuit_de_la": 0` oprește transportul gratuit acolo, iar `"ridicare": false` ridicarea.
+- În loc de `sameday` sau pe lângă el poți scrie `cargus`, `gls`, `packeta` și `fan`: vezi „Cargus, GLS, Packeta, FAN Courier”.
+- O zonă din țară ia de sus ce nu scrii la ea: pragul, ridicarea și, dacă nu scrii niciun curier, livrările. `"gratuit_de_la": 0` oprește transportul gratuit acolo, iar `"ridicare": false` ridicarea.
 - O zonă din altă țară are doar ce scrii la ea. Cotele de TVA rămân cele din România: întreabă contabilul ce pui pentru țara aceea.
 - Fișierul se aplică din nou oricând, cu `wp magazin livrare`. Un județ greșit sau o zonă fără niciun preț se vede ca avertisment. Prețurile Sameday pe zone se schimbă și din WooCommerce > Setări > Livrare, la zonă.
 - Dacă bara de anunț promite transport gratuit de la o sumă, iar o zonă are alt prag, apare în Magazin > Verificare.
@@ -395,7 +400,7 @@ Eticheta GARAN apare doar când scrii o garanție a producătorului de cel puți
 - **Alimente.** Alergenii bifați se îngroașă singuri în lista de ingrediente. Valorile nutriționale se pot scrie și la vrac, și la produsele făcute în cantități mici, dar nu ți le cere.
 - **Electrice.** Timbrul verde e deja în preț: scrii doar cât din el este. Eticheta energetică e poza de la furnizor sau pagina din registrul european (numărul EPREL).
 - **Băuturi.** Garanția SGR e 0,50 lei pe ambalaj, pentru toate felurile de ambalaj. Pe produs scrii câte ambalaje are: 1 la o sticlă, 6 la un bax. Se adună o singură dată, sub produse, fără TVA, și se dă înapoi cu produsul returnat. La un schimb nu se cere încă o dată.
-- **Peste 18 ani.** Alcoolul de peste 1,2% și energizantele cer bifa de vârstă la comandă. Poți porni și întrebarea de la intrarea în magazin sau poți scoate easybox-ul la aceste produse.
+- **Peste 18 ani.** Alcoolul de peste 1,2% și energizantele cer bifa de vârstă la comandă. Poți porni și întrebarea de la intrarea în magazin sau poți scoate la aceste produse easybox-ul și celelalte puncte de ridicare, unde coletul îl ia oricine are codul.
 - **Cosmetice.** Avertismentele și firma responsabilă se scriu la „Producător și siguranță”.
 
 Textele de lege citite: Regulamentul (UE) 1169/2011, anexele despre eticheta energetică, HG 1074/2021 (SGR), OUG 5/2015. Pentru HG 947/2000 (prețul pe unitate) și pentru cosmetice am avut doar surse secundare, iar că garanția SGR nu are TVA o confirmă contabilul. Încărcătorul comun (pictograma de la telefoane, tablete, laptopuri) nu e făcut: îl pui în pozele produsului.
@@ -444,7 +449,10 @@ Se trec în `integrari` în fișierul clientului și se instalează singure. Ce 
 | Rate, tbi bank | nimic: se instalează singur când fișierul pune `tbi` la `rate` | contract, codul și cheia de comerciant, exemplul de calcul |
 | Facturi, SmartBill sau Oblio | nimic: e funcția `facturi`, vezi „Facturile” | emailul contului, cheia API, seria de facturi |
 | Curier Sameday și easybox | `samedaycourier-shipping` (deja în exemplu) | utilizator și parolă API |
-| Curier Cargus | `cargus` | cheie API, utilizator |
+| Curier Cargus | nimic: se instalează singur când `cargus` e scris la `livrare` | cheie API, utilizator și parolă |
+| Curier GLS | nimic: la fel, cu `gls` | numărul de client, utilizator și parolă MyGLS |
+| Curier Packeta | nimic: la fel, cu `packeta` | parola API și expeditorul |
+| Curier FAN | nimic: e funcția `fan`, fără plugin | ID-ul de client, utilizator și parolă selfAWB |
 | Google: Analytics, Ads, Merchant Center | nimic: codul GTM se scrie la `cookies` | containerul Tag Manager, contul Merchant Center |
 | Meta (Facebook, Instagram) | `facebook-for-woocommerce` | contul de Business, cu pixelul lui |
 | TikTok | `tiktok-for-business` | contul de reclame |
@@ -454,7 +462,7 @@ Se trec în `integrari` în fișierul clientului și se instalează singure. Ce 
 | Copii de siguranță | `updraftplus` (deja în exemplu) | cont Google Drive sau Dropbox |
 | Autentificare în doi pași | `two-factor` (deja în exemplu) | nimic |
 
-Pentru EuPlătesc, FGO și FAN Courier nu am găsit plugin oficial pe wordpress.org; se iau de la furnizor.
+Pentru EuPlătesc și FGO nu am găsit plugin oficial pe wordpress.org; se iau de la furnizor.
 
 Coșul și comanda folosesc varianta clasică WooCommerce, nu cea cu blocuri, pentru că pluginul Cargus se leagă doar de ea. Comenzile se scriu și în tabelele vechi, pentru pluginurile care încă le citesc de acolo.
 
@@ -472,6 +480,38 @@ Când ai contul clientului:
 **Când apare easybox.** Dimensiunile și greutatea produselor din coș se compară cu cel mai mare sertar (47 × 44,5 × 39 cm, 20 kg). În setări am lăsat loc de ambalaj: 45 × 42 × 37 cm și 19 kg. Dacă produsele tale se împachetează gros, micșorează-le. Produsele fără dimensiuni nu pot fi verificate: la ele, easybox apare la cel mult 5 produse diferite în coș. Completează deci lungimea, lățimea, înălțimea și greutatea la fiecare produs (fila Livrare).
 
 Prețurile se schimbă din Magazin > Funcții > Sameday, nu din pluginul Sameday: ce scrii acolo se suprascrie. Dacă magazinul livrează doar cu alt curier, scoți `sameday` din `livrare` și pui `"curier": { "nume": "Curier la adresă", "pret": 19.99 }`.
+
+### Cargus, GLS, Packeta, FAN Courier
+
+În fișierul clientului, lângă `sameday` sau în locul lui, cu prețuri finale:
+
+```json
+"livrare": {
+  "cargus":  { "acasa": 21.99, "punct": 14.99 },
+  "fan":     { "acasa": 20.99, "punct": 9.99 },
+  "gratuit_de_la": 300,
+  "zone": [ { "nume": "Ilfov", "judete": ["IF"], "cargus": { "acasa": 17.5, "punct": 14.99 } } ]
+}
+```
+
+Așa se pornește funcția și se instalează pluginul. Merg și mai mulți deodată: clientul alege. `punct` înseamnă Ship & Go la Cargus, locker la GLS, punct sau Z-BOX la Packeta și FANbox la FAN. Un preț 0 sau lipsă înseamnă că nu se livrează așa.
+
+| | Contul | AWB-ul | Punctul de ridicare |
+|---|---|---|---|
+| Cargus | WooCommerce > Setări > Livrare > Cargus | din comandă, la „Expediere” | pe harta lor |
+| GLS | același loc, la GLS | din caseta GLS a comenzii | pe harta lor |
+| Packeta | meniul Packeta | din caseta Packeta a comenzii | pe harta lor |
+| FAN Courier | Magazin > Funcții > FAN Courier | din comandă, la „Expediere”, sau pentru mai multe din listă | din lista magazinului, fără hartă |
+
+- **Prețul, numele și pragul** sunt ale magazinului, ca la Sameday; ce scrii la prețuri în plugin nu se mai folosește. Prețul unei zone se schimbă din WooCommerce > Setări > Livrare, la zonă.
+- **Punctul de ridicare** apare doar când coletul încape; altfel, clientul vede de ce. La GLS și Packeta am pus limite prudente: cele adevărate sunt în contractul clientului și se scriu în Magazin > Funcții.
+- **Starea comenzii** se schimbă după colet, ca la Sameday. La Packeta, pluginul lor întreabă de câteva ori pe zi, deci vestea vine mai târziu.
+- **Cargus** nu are o listă publică de stări, doar texte. Unul necunoscut nu schimbă nimic și apare în Magazin > Verificare; în setări scrii ce înseamnă.
+- **FAN Courier**: AWB-ul nu aduce singur curierul. Fără ridicare zilnică în contract, îl chemi din lista de comenzi. Dacă serverul lor nu răspunde la timp, magazinul caută întâi AWB-ul la ei, ca să nu iasă două. Pe calculatorul tău nu face AWB-uri.
+- **Comanda telefonică**: punctele de pe hartă le poate alege doar clientul, pe site. FANbox-ul îl alegi și tu, din listă.
+- **AWB-ul de retur** făcut de magazin merge doar prin Sameday; la ceilalți îl faci în contul curierului și îi scrii numărul.
+
+Nimic de aici nu e probat cu un cont adevărat. Pluginurile lor le-am citit, nu le-am rulat: testele folosesc înlocuitori scriși de noi și răspunsuri după manualele GLS și FAN. La primul client cu fiecare curier, fă drumul întreg din „Înainte de lansare”.
 
 ### Plata cu cardul
 
@@ -637,6 +677,9 @@ Ce nu poate vedea verificarea:
 - [ ] Taxa de ramburs nu trece de cât te costă pe tine rambursul la curier (OUG 34/2014, art. 19¹)
 - [ ] Dimensiuni și greutate la toate produsele, dacă livrezi la easybox
 - [ ] Câte o comandă de probă din fiecare zonă de livrare și una cu ridicare personală, dacă le ai
+- [ ] Cargus, GLS, Packeta sau FAN: contul scris, apoi, la fiecare, o comandă la adresă și una la punct, AWB-ul, eticheta și anularea lui. Urmărește primele colete până la „Finalizată” și compară suma încasată cu cea din comandă
+- [ ] Locker GLS sau punct Packeta: dimensiunile și greutatea maximă din contract, scrise în Magazin > Funcții
+- [ ] Cargus: după primele colete, textele necunoscute din Magazin > Verificare, lămurite în setări
 - [ ] Produsele care nu se pot returna (făcute la comandă, igienă, perisabile): alese pe produs, la „Se poate returna?”
 - [ ] Magazin mutat de pe alt site: istoricul prețurilor pornește de la zero. În primele 30 de zile, prețul obișnuit trebuie să fie cel mai mic preț practicat înainte de reducere
 - [ ] Textele legale citite de un avocat: sunt un punct de plecare, nu consultanță

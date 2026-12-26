@@ -52,7 +52,7 @@ return array(
 	),
 	'activare' => 'mro_sameday_potriveste',
 	'porneste' => function () {
-		if ( ! mro_sameday_e() ) { return; }
+		mro_curier_sterge_datele( array( '_sameday_shipping_hd_address', '_sameday_shipping_locker_id' ) ); if ( ! mro_sameday_e() ) { return; }
 		require_once __DIR__ . '/colet.php';
 		add_action( 'admin_init', fn() => wp_doing_ajax() || ! current_user_can( 'manage_woocommerce' ) ? null : mro_sameday_potriveste() );
 		add_action( 'admin_notices', function () {

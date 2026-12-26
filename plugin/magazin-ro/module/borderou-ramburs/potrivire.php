@@ -41,6 +41,7 @@ function mro_borderou_cauta( array $awb ): array {
 	foreach ( array_chunk( array_map( 'strval', array_keys( $caut ) ), 300 ) as $l ) {
 		$in = $wpdb->prepare( implode( ',', array_fill( 0, count( $l ), '%s' ) ), $l ); // phpcs:ignore
 		foreach ( $wpdb->get_results( "SELECT $k AS id, meta_value AS a FROM $t WHERE meta_key IN ('_mro_awb','_mro_ramburs_awb') AND meta_value IN ($in)" ) as $x ) { $pune( $x->a, $x->id ); } if ( $sameday ) { foreach ( $wpdb->get_results( "SELECT order_id AS id, awb_number AS a FROM $s WHERE awb_number IN ($in)" ) as $x ) { $pune( $x->a, $x->id ); } } // phpcs:ignore
+		foreach ( apply_filters( 'mro_awb_cauta', array(), $l ) as $id => $a ) { $pune( $a, $id ); }
 	}
 	$scrise ??= $wpdb->get_results( "SELECT $k AS id, meta_value AS a FROM $t WHERE meta_key='_mro_awb' AND meta_value REGEXP '[^A-Za-z0-9]|^0'" ); foreach ( $scrise as $x ) { $pune( $x->a, $x->id ); } return $r; // phpcs:ignore — scrise de om cu spatii, puncte sau zero in fata
 }

@@ -11,13 +11,14 @@ if ( ! function_exists( 'mro_plati' ) ) {
 		foreach ( WC()->payment_gateways()->payment_gateways() as $g ) { if ( 'yes' === $g->enabled && ! ( $virtual && 'cod' === $g->id ) ) { $l[ $g->id ] = wp_strip_all_tags( $g->get_title() ) . ( 'cod' === $g->id && $t > 0 ? ' (+' . mro_lei( $t ) . ')' : '' ); } }
 		return (array) apply_filters( 'mro_plati', $l );
 	}
-	/** Metodele unei zone, cu pretul final: [ [nume, lei sau null daca pretul e o formula, felul: local_pickup, flat_rate, easybox, acasa…], … ] si pragul de transport gratuit. */
+	/** Metodele unei zone, cu pretul final: [ [nume, lei sau null daca pretul e o formula, felul: local_pickup, flat_rate, easybox, acasa, cargus:punct…], … ] si pragul de transport gratuit. */
 	function mro_zona_livrari( array $metode ): array {
 		$l = array(); $gratis = 0.0; $cote = WC_Tax::get_base_tax_rates();
 		foreach ( $metode as $m ) {
 			if ( 'yes' !== $m->enabled ) { continue; }
 			if ( 'free_shipping' === $m->id ) { if ( in_array( $m->requires, array( 'min_amount', 'either' ), true ) ) { $gratis = (float) $m->min_amount; } elseif ( ! $m->requires ) { $l[] = array( $m->title, 0.0, $m->id ); } continue; }
 			if ( 'samedaycourier' === $m->id && function_exists( 'mro_sameday_pret' ) && mro_activ( 'sameday' ) ) { foreach ( mro_sameday_servicii() as $s ) { $p = mro_sameday_pret( $s[0], (int) $m->instance_id ); if ( $p > 0 ) { $l[] = array( mro_set( 'sameday', "nume_{$s[0]}" ), $p, $s[0] ); } } continue; }
+			$k = mro_curier_ales( (string) $m->id ); if ( $k && $k->e() ) { $fel = $k->fel( $m->id ); $p = $k->apare( $fel ) ? $k->pret( $m->id, (int) $m->instance_id ) : 0; if ( $p > 0 ) { $l[] = array( $k->numele( $m->id ), $p, "$k->cheie:$fel" ); } continue; }
 			$c = $m->get_option( 'cost' ); $c = '' === $c && 'local_pickup' === $m->id ? 0.0 : ( is_numeric( $c ) ? (float) $c : null ); if ( $c && 'taxable' === $m->tax_status && wc_tax_enabled() ) { $c = round( $c + array_sum( WC_Tax::calc_shipping_tax( $c, $cote ) ), 2 ); }
 			$l[] = array( $m->title, $c, $m->id );
 		}
@@ -38,23 +39,28 @@ if ( ! function_exists( 'mro_plati' ) ) {
 	/** Livrarile, pe zone: [ [nume, metode, prag, e zona tarii intregi], … ]. Se tin minte pana schimbi ceva la livrare. */
 	function mro_livrari(): array { return mro_in_limba( 'ro', 'mro_livrari_ia' ); } // se tin minte in romana; pagina le traduce la iesire
 	function mro_livrari_ia(): array {
-		$k = 'mro_livrari_' . md5( MRO_VERSIUNE . WC_Cache_Helper::get_transient_version( 'shipping' ) . wp_json_encode( array( get_option( 'mro_setari' )['sameday'] ?? '', mro_activ( 'sameday' ) ) ) ); $r = get_transient( $k ); if ( is_array( $r ) ) { return $r; }
+		$k = 'mro_livrari_' . md5( MRO_VERSIUNE . WC_Cache_Helper::get_transient_version( 'shipping' ) . wp_json_encode( array( get_option( 'mro_setari' )['sameday'] ?? '', mro_activ( 'sameday' ), array_map( fn( $c ) => array( get_option( 'mro_setari' )[ $c->cheie ] ?? '', $c->e(), $c->apare( 'punct' ) ), mro_curieri_legati() ) ) ) ); $r = get_transient( $k ); if ( is_array( $r ) ) { return $r; }
 		$z = array_values( WC_Shipping_Zones::get_zones() ); $r = array(); $zero = WC_Shipping_Zones::get_zone( 0 );
 		foreach ( $z as $x ) { list( $m, $g ) = mro_zona_livrari( $x['shipping_methods'] ); if ( $m ) { $r[] = array( mro_zona_nume( $x, count( $z ) > 1 ), $m, $g, 'România' === $x['zone_name'] || array_filter( $x['zone_locations'], fn( $y ) => 'country' === $y->type && $y->code === WC()->countries->get_base_country() ) && ! array_filter( $x['zone_locations'], fn( $y ) => 'postcode' === $y->type ) ); } }
 		list( $m, $g ) = $zero ? mro_zona_livrari( $zero->get_shipping_methods() ) : array( array(), 0 ); if ( $m ) { $r[] = array( 'În alte locuri', $m, $g, ! $z ); }
 		set_transient( $k, $r, DAY_IN_SECONDS ); return $r;
 	}
 	function mro_tari_livrare(): string { $t = array_values( WC()->countries->get_shipping_countries() ); return ( 1 === count( $t ) ? 'doar în ' : '' ) . ( count( $t ) > 6 ? mro_cate( count( $t ), 'țară', 'țări' ) : implode( ', ', $t ) ); }
+	/** La mai mult de patru feluri de livrare, randul scurt le strange in doua: acasa si la un punct de ridicare. Raspuns: [ numele livrarii => numele grupei ]. Lista intreaga e pe pagina Livrare. */
+	function mro_livrari_grupe( array $z ): array {
+		$n = array(); foreach ( $z as $x ) { foreach ( $x[1] as $m ) { $n[ $m[0] ] = preg_match( '/(?:^|:)(acasa|easybox|punct)$/', (string) $m[2], $y ) ? ( 'acasa' === $y[1] ? 'Curier la adresă' : 'Locker sau punct de ridicare' ) : ''; } }
+		$n = count( $n ) > 4 ? array_filter( $n ) : array(); $c = array_count_values( $n ); return array_filter( $n, fn( $g ) => $c[ $g ] > 1 );
+	}
 	/** Toate zonele intr-un rand: ce se poate alege in toata tara, cu „de la” unde pretul difera, apoi pragul si ce e mereu gratuit. Curierul unei singure zone apare pe pagina Livrare. */
 	function mro_livrari_rand(): array {
-		$z = mro_livrari(); $tara = array_filter( $z, fn( $x ) => $x[3] ); $p = array(); $l = array(); $gratis = array(); foreach ( $z as $x ) { foreach ( $x[1] as $m ) { $p[ $m[0] ][] = $m[1]; } }
-		if ( $tara ) { $p = array_intersect_key( $p, array_flip( array_merge( ...array_map( fn( $x ) => array_column( $x[1], 0 ), array_values( $tara ) ) ) ) ); }
+		$z = mro_livrari(); $tara = array_filter( $z, fn( $x ) => $x[3] ); $p = array(); $l = array(); $gratis = array(); $gr = mro_livrari_grupe( $z ); foreach ( $z as $x ) { foreach ( $x[1] as $m ) { $p[ $gr[ $m[0] ] ?? $m[0] ][] = $m[1]; } }
+		if ( $tara ) { $p = array_intersect_key( $p, array_flip( array_map( fn( $n ) => $gr[ $n ] ?? $n, array_merge( ...array_map( fn( $x ) => array_column( $x[1], 0 ), array_values( $tara ) ) ) ) ) ); }
 		foreach ( $p as $n => $v ) { $v = array_filter( $v, fn( $x ) => null !== $x ); $de = $v ? min( $v ) : 0; if ( $v && ! $de ) { $gratis[] = $n . ( max( $v ) > 0 ? ', gratuit în unele zone' : ', gratuit' ); } else { $l[] = $n . ( ! $v ? '' : ( $de === max( $v ) ? ' ' : ' de la ' ) . mro_lei( $de ) ); } }
 		$g = array_filter( array_column( $z, 2 ) ); if ( $g ) { $l[] = count( $g ) < count( $z ) ? 'gratuit de la ' . mro_lei( min( $g ) ) . ' în unele zone' : ( min( $g ) === max( $g ) ? 'gratuit de la ' . mro_lei( min( $g ) ) : 'gratuit de la ' . mro_lei( min( $g ) ) . '–' . mro_lei( max( $g ) ) . ', după zonă' ); }
 		return array_merge( $l, $gratis );
 	}
-	/** Linkul catre pagina Livrare, cand preturile difera de la o zona la alta. */
-	function mro_livrari_link(): string { $u = count( mro_livrari() ) > 1 ? mro_pagina_url( 'livrare' ) : ''; return $u ? ' <a href="' . esc_url( $u ) . '">Prețurile pe zone</a>' : ''; }
+	/** Linkul catre pagina Livrare, cand preturile difera de la o zona la alta sau randul e strans. */
+	function mro_livrari_link(): string { $z = mro_livrari(); $t = count( $z ) > 1 ? 'Prețurile pe zone' : ( mro_livrari_grupe( $z ) ? 'Toate prețurile' : '' ); $u = $t ? mro_pagina_url( 'livrare' ) : ''; return $u ? ' <a href="' . esc_url( $u ) . "\">$t</a>" : ''; }
 	function mro_plata_livrare( string $unde = '' ): string {
 		$p = mro_plati(); $m = mro_livrari_rand(); if ( ! $p && ! $m ) { return ''; }
 		return '<div class="mro-pl' . ( $unde ? " mro-pl--$unde" : '' ) . '">' . ( $p ? '<p><strong>Cum plătești:</strong> ' . esc_html( implode( ' · ', $p ) ) . '</p>' : '' )

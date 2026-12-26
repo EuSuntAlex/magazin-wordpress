@@ -185,8 +185,8 @@ class MRO_CLI {
 			// O zona fara niciun loc s-ar potrivi oricui, deci ar schimba pretul pentru toata lumea.
 			if ( ! $jud && ! $alte && ( ! $cod || ! empty( $z['judete'] ) || ! empty( $z['tari'] ) ) ) { WP_CLI::warning( "Zona „{$n}” nu are niciun judet, nicio tara si niciun cod postal bun. Am sarit-o." ); continue; }
 			$locuri = array_merge( array_map( fn( $x ) => array( $x, 'state' ), $jud ), array_map( fn( $x ) => array( $x, 'country' ), $alte ), ! $jud && ! $alte ? array( array( 'RO', 'country' ) ) : array(), array_map( fn( $x ) => array( str_replace( array( '–', '-' ), '...', $x ), 'postcode' ), $cod ) );
-			// O zona din tara ia de sus ce nu scrii la ea: pragul, ridicarea si, daca nu scrii nici „sameday”, nici „curier”, livrarile. Una din alta tara are doar ce scrii.
-			$iau = $alte && ! $jud ? array() : array_merge( array( 'gratuit_de_la', 'ridicare' ), isset( $z['sameday'] ) || isset( $z['curier'] ) ? array() : array( 'sameday', 'curier' ) );
+			// O zona din tara ia de sus ce nu scrii la ea: pragul, ridicarea si, daca nu scrii niciun curier, livrarile. Una din alta tara are doar ce scrii.
+			$liv = array( 'sameday', 'curier', ...self::CURIERI ); $iau = $alte && ! $jud ? array() : array_merge( array( 'gratuit_de_la', 'ridicare' ), array_filter( $liv, fn( $k ) => isset( $z[ $k ] ) ) ? array() : $liv );
 			$zone[] = array( $n, $locuri, $z + array_intersect_key( $l, array_flip( $iau ) ) ); $tari = array_merge( $tari, $alte );
 		}
 		$zone[] = array( 'România', array( array( 'RO', 'country' ) ), $l );
@@ -199,6 +199,7 @@ class MRO_CLI {
 				mro_comuta( 'sameday', true ); update_option( 'woocommerce_samedaycourier_settings', get_option( 'woocommerce_samedaycourier_settings', array() ) + array( 'enabled' => 'yes', 'title' => 'Sameday', 'lockers_map' => 'yes', 'locker_max_items' => 5, 'estimated_cost' => 'no', 'host_country' => 'RO', 'is_testing' => 0, 'user' => '', 'password' => '' ) );
 			} else { WP_CLI::warning( 'livrare.sameday cere pluginul: adauga samedaycourier-shipping la integrari.' ); foreach ( $zone as $i => $z ) { if ( ! empty( $z[2]['sameday'] ) && ! isset( $z[2]['curier'] ) ) { $zone[ $i ][2]['curier'] = array( 'pret' => $z[2]['sameday']['acasa'] ?? 0 ); } unset( $zone[ $i ][2]['sameday'] ); } }
 		}
+		$legati = $this->curieri( $zone, $l );
 		// Ridicarea: un nume sau { nume, adresa, program, pastrare, plata }.
 		$rid = $l['ridicare'] ?? ''; if ( is_array( $rid ) ) { $s = get_option( 'mro_setari', array() ); $s['ridicare'] = array_intersect_key( $rid, array_flip( array( 'adresa', 'program', 'pastrare', 'plata' ) ) ) + ( $s['ridicare'] ?? array() ); update_option( 'mro_setari', $s ); }
 		$general = ( is_array( $rid ) ? (string) ( $rid['nume'] ?? '' ) : ( is_string( $rid ) ? $rid : '' ) ) ?: 'Ridicare personală'; $numele = fn( $r ) => is_array( $r ) && ! empty( $r['nume'] ) ? $r['nume'] : ( is_string( $r ) && '' !== $r ? $r : $general );
@@ -207,6 +208,11 @@ class MRO_CLI {
 		foreach ( $zone as $i => list( $n, $locuri, $x ) ) {
 			$z = new WC_Shipping_Zone(); $z->set_zone_name( $n ); $z->set_zone_order( $i + ( $i === $toate - 1 ? count( $mici ) : 0 ) ); foreach ( $locuri as $o ) { $z->add_location( $o[0], $o[1] ); } $z->save(); $ids[] = $z->get_id(); $met = array(); $sd = $x['sameday'] ?? null;
 			if ( $sd ) { $met[] = array( 'samedaycourier', $i === $toate - 1 ? array() : array_combine( array( 'pret_acasa', 'pret_easybox' ), array_map( fn( $c ) => (string) ( $sd[ $c ] ?? ( empty( $l['sameday'] ) ? 0 : '' ) ), array( 'acasa', 'easybox' ) ) ) ); } // gol = pretul general
+			foreach ( $legati as $k => $c ) { foreach ( empty( $x[ $k ] ) ? array() : array( 'acasa', 'punct' ) as $fel ) {
+				// Zona care ia preturile de sus le ia si cand le schimbi din panou: campul ei ramane gol. Una cu preturile ei nu are livrarea pe care n-o scrii, daca nici sus nu e.
+				$sus = (float) ( $l[ $k ][ $fel ] ?? 0 ); $ale_ei = $i === $toate - 1 || $x[ $k ] === ( $l[ $k ] ?? null ) ? '' : (string) ( $x[ $k ][ $fel ] ?? '' ); if ( ( '' === $ale_ei ? $sus : (float) $ale_ei ) <= 0 ) { continue; }
+				$m = $c->metoda( $fel ); if ( '' === $m ) { WP_CLI::warning( "Zona „{$n}”: livrarea la adresa prin {$c->nume} se poate adauga abia dupa ce pluginul lui descarca lista de curieri. Aplica apoi fisierul din nou." ); continue; } $met[] = array( $m, array( 'mro_pret' => $ale_ei ) + $c->instanta( $fel, (float) $net( '' === $ale_ei ? $sus : $ale_ei ) ) );
+			} }
 			if ( ! empty( $x['curier'] ) ) { $met[] = array( 'flat_rate', array( 'title' => $x['curier']['nume'] ?? 'Curier la adresă', 'cost' => $net( $x['curier']['pret'] ?? 0 ), 'tax_status' => 'taxable' ) ); }
 			if ( ! empty( $x['gratuit_de_la'] ) ) { $met[] = array( 'free_shipping', array( 'title' => 'Transport gratuit', 'requires' => 'min_amount', 'min_amount' => (string) $x['gratuit_de_la'], 'ignore_discounts' => 'no' ) ); }
 			if ( ! empty( $x['ridicare'] ) ) { $met[] = array( 'local_pickup', array( 'title' => $numele( $x['ridicare'] ), 'cost' => '', 'tax_status' => 'none' ) ); }
@@ -215,10 +221,27 @@ class MRO_CLI {
 		}
 		foreach ( $mici as $i => $id ) { $z = new WC_Shipping_Zone( $id ); $z->set_zone_order( $toate - 1 + $i ); $z->save(); } foreach ( $mari as $i => $id ) { $z = new WC_Shipping_Zone( $id ); $z->set_zone_order( $toate + count( $mici ) + $i ); $z->save(); }
 		update_option( 'mro_zone', $ids, false ); $tari = array_values( array_unique( $tari ) ); $this->pune( array( 'woocommerce_specific_allowed_countries' => $tari ) );
-		WC_Cache_Helper::get_transient_version( 'shipping', true ); if ( function_exists( 'mro_sameday_potriveste' ) ) { mro_sameday_potriveste(); }
+		WC_Cache_Helper::get_transient_version( 'shipping', true ); if ( function_exists( 'mro_sameday_potriveste' ) ) { mro_sameday_potriveste(); } foreach ( $legati as $c ) { $c->potriveste(); }
 		// O tara din care se poate comanda, dar in care nu livreaza nicio zona, il lasa pe client la jumatatea comenzii.
 		foreach ( $tari as $x ) { if ( ! WC_Shipping_Zones::get_zone_matching_package( array( 'destination' => array( 'country' => $x, 'state' => '', 'postcode' => '' ) ) )->get_shipping_methods( true ) ) { WP_CLI::warning( "Tara $x e la livrare.tari, dar nicio zona nu livreaza acolo. Fa-i o zona, cu „tari”: [\"$x\"]." ); } }
 		if ( array_diff( $tari, array( 'RO' ) ) && ! empty( $t['platitor'] ) ) { WP_CLI::warning( 'Vinzi si in afara tarii, iar cotele de TVA sunt puse doar pentru România. Cota pentru ' . implode( ', ', array_diff( $tari, array( 'RO' ) ) ) . ' o hotaraste contabilul; se scrie in WooCommerce > Setari > Taxe.' ); }
+	}
+	/** Curierii legati prin functia lor (module/cargus, gls, packeta, fan), cum se scriu la „livrare”: { "acasa": pret, "punct": pret }. */
+	const CURIERI = array( 'cargus', 'gls', 'packeta', 'fan' );
+	/** Porneste curierii ceruti de fisier si le scrie preturile generale: [cheie => MRO_Curier]. Contul se scrie in panou. Fara pluginul lui, ramane un curier obisnuit, cu acelasi pret. */
+	private function curieri( array &$zone, array $l ): array {
+		$r = array();
+		foreach ( self::CURIERI as $k ) {
+			if ( ! array_filter( $zone, fn( $z ) => ! empty( $z[2][ $k ] ) ) ) { continue; } $cl = 'MRO_' . ucfirst( $k ); $c = class_exists( $cl ) ? new $cl() : null;
+			if ( ! $c || ! $c->e() ) {
+				WP_CLI::warning( $c ? "livrare.$k cere pluginul lui: adauga $c->plugin la integrari." : "livrare.$k: functia lipseste din magazin." );
+				foreach ( $zone as $i => $z ) { if ( ! empty( $z[2][ $k ]['acasa'] ) && empty( $z[2]['curier'] ) && empty( $z[2]['sameday'] ) ) { $zone[ $i ][2]['curier'] = array( 'pret' => $z[2][ $k ]['acasa'] ); } unset( $zone[ $i ][2][ $k ] ); } continue;
+			}
+			mro_comuta( $k, true ); $s = get_option( 'mro_setari', array() ); $s[ $k ] = array( 'pret_acasa' => (float) ( $l[ $k ]['acasa'] ?? 0 ), 'pret_punct' => (float) ( $l[ $k ]['punct'] ?? 0 ) ) + ( $s[ $k ] ?? array() ); update_option( 'mro_setari', $s );
+			// Pornit chiar acum, inca nu si-a pus livrarile in WooCommerce, iar mai jos se pun in zone.
+			if ( ! isset( mro_curieri_legati()[ $k ] ) ) { ( mro_module()[ $k ]['porneste'] )(); } $r[ $k ] = mro_curieri_legati()[ $k ];
+		}
+		return $r;
 	}
 	private function platile( array $j ): void {
 		$p = $j['plati'] ?? array(); $f = $j['firma'] ?? array();

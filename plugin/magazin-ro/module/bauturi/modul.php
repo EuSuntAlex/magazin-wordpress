@@ -13,7 +13,7 @@ return array(
 		'bifa'        => array( 'public' => 1, 'eticheta' => 'Bifa de vârstă de la comandă', 'tip' => 'text', 'implicit' => 'Am împlinit 18 ani' ),
 		'avertisment' => array( 'public' => 1, 'eticheta' => 'Avertismentul de la alcool', 'tip' => 'text', 'implicit' => 'Consumul excesiv de alcool dăunează grav sănătății.' ),
 		'poarta'      => array( 'eticheta' => 'Întreabă de vârstă la intrarea în magazin', 'tip' => 'da_nu', 'implicit' => 0, 'ajutor' => 'Pentru magazine care vând doar alcool. Vizitatorul răspunde o singură dată.' ),
-		'fara_easybox' => array( 'eticheta' => 'Fără easybox la produsele pentru peste 18 ani', 'tip' => 'da_nu', 'implicit' => 0, 'ajutor' => 'Din easybox poate ridica oricine are codul. La curier, îi poți cere să predea coletul doar unui adult.' ),
+		'fara_easybox' => array( 'eticheta' => 'Fără easybox și puncte de ridicare la produsele pentru peste 18 ani', 'tip' => 'da_nu', 'implicit' => 0, 'ajutor' => 'De acolo poate ridica oricine are codul. La curier, îi poți cere să predea coletul doar unui adult.' ),
 	),
 	'porneste' => function () {
 		mro_pret_unitate_porneste();
@@ -45,7 +45,7 @@ return array(
 		add_action( 'mro_comenzi_unite', function ( $o, $x ) { if ( $x->get_meta( '_mro_18' ) && ! $o->get_meta( '_mro_18' ) ) { $o->update_meta_data( '_mro_18', $x->get_meta( '_mro_18' ) ); $o->save(); } }, 10, 2 );
 		add_action( 'woocommerce_admin_order_data_after_shipping_address', fn( $o ) => mro_18_in( $o->get_items() ) ? print '<p><strong>Are produse pentru peste 18 ani.</strong> ' . ( $o->get_meta( '_mro_18' ) ? 'Clientul a bifat că are 18 ani împliniți.' : 'Clientul nu a bifat vârsta: comanda nu e făcută de pe site.' ) . '</p>' : null );
 		add_filter( 'mro_pregatire_note', fn( $l, $o ) => mro_18_in( $o->get_items() ) ? array_merge( $l, array( '18+: coletul se predă doar unui adult.' ) ) : $l, 10, 2 );
-		if ( mro_set( 'bauturi', 'fara_easybox' ) ) { add_filter( 'woocommerce_package_rates', fn( $r, $x ) => mro_18_in( $x['contents'] ?? array() ) ? array_filter( $r, fn( $y ) => ! ( 'samedaycourier' === $y->get_method_id() && 'LN' === ( $y->get_meta_data()['service_code'] ?? '' ) ) ) : $r, 45, 2 ); }
+		if ( mro_set( 'bauturi', 'fara_easybox' ) ) { add_filter( 'woocommerce_package_rates', fn( $r, $x ) => mro_18_in( $x['contents'] ?? array() ) ? array_filter( $r, fn( $y ) => ! mro_e_locker( $y ) ) : $r, 45, 2 ); }
 		// Intrebarea de la intrare sta peste magazin, nu in locul lui: paginile raman la fel pentru Google. Textele legale si contul se pot citi oricum.
 		if ( mro_set( 'bauturi', 'poarta' ) ) { add_action( 'wp_footer', function () { if ( ! is_page() || is_front_page() || is_shop() ) { echo '<template id="mro-poarta">' . mro_tradu_html( '<h2>Ai împlinit 18 ani?</h2><p>Magazinul vinde băuturi alcoolice, doar celor peste 18 ani.</p><p class="mro-rand"><button type="button" class="mro-buton" data-da>Da, am peste 18 ani</button> <button type="button" class="mro-buton mro-buton--contur" data-nu>Nu</button></p><p class="mro-mesaj" data-gata role="status" hidden>Ne pare rău, magazinul e doar pentru cei peste 18 ani.</p>' ) . '</template>'; } } ); } // phpcs:ignore
 	},

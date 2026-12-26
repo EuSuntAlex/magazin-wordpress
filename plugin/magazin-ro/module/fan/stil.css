@@ -1,0 +1,7 @@
+/* FANbox-ul ales, sub livrare, si lista din care se alege */
+.woocommerce-checkout tr.mro-fanbox>*{vertical-align:middle;text-align:left}.woocommerce-checkout tr.mro-fanbox>td{text-align:right;font-weight:400;line-height:1.5}.woocommerce-checkout tr.mro-fanbox .mro-link{min-height:44px;text-decoration:underline;text-underline-offset:3px}
+.mro-fanbox__judet,.mro-fanbox__cauta{display:block;flex:1 1 200px}.mro-fanbox__cauta{flex-grow:2}.mro-fanbox__judet span,.mro-fanbox__cauta span{display:block;margin-bottom:.3rem;font-weight:600}
+.mro-fanbox__lista{list-style:none;margin:1rem 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:.6rem}.mro-fanbox__lista li{margin:0}
+.mro-fanbox__judet .mro-camp,.mro-fanbox__cauta .mro-camp{height:50px}
+.mro-fanbox__lista button{display:flex;flex-direction:column;align-items:flex-start;width:100%;height:100%;min-height:44px;padding:.8rem 1rem;border:1px solid var(--mro-linie);border-radius:var(--mro-raza);background:var(--mro-fundal);color:var(--mro-text);font:inherit;text-align:left;cursor:pointer}.mro-fanbox__lista button:hover,.mro-fanbox__lista button:focus-visible{border-color:var(--mro-primar);outline:2px solid var(--mro-primar);outline-offset:-1px}.mro-fanbox__lista button:disabled{opacity:.55}
+.mro-fanbox__lista strong,.mro-fanbox__lista span,.mro-fanbox__lista small{display:block}.mro-fanbox__lista small{color:var(--mro-slab);font-size:.88rem}

@@ -1,17 +1,17 @@
 <?php
 /**
- * Drumul comenzii dupa ce e platita: Expediata, apoi Finalizata (livrata), Refuzata sau Returnata. Cu contul Sameday conectat, starea se schimba
- * singura dupa colet; la ceilalti curieri o schimbi tu, dintr-un clic. Starile in sine sunt in nucleu/stari.php, urmarirea coletului in sameday.php.
+ * Drumul comenzii dupa ce e platita: Expediata, apoi Finalizata (livrata), Refuzata sau Returnata. Cu contul curierului conectat, starea se schimba
+ * singura dupa colet; la ceilalti curieri o schimbi tu, dintr-un clic. Starile in sine sunt in nucleu/stari.php, urmarirea coletului in colete.php.
  */
 defined( 'ABSPATH' ) || exit;
-require_once __DIR__ . '/sameday.php';
+foreach ( array( 'colete', 'sameday' ) as $f ) { require_once __DIR__ . "/$f.php"; }
 return array(
 	'titlu' => 'Starea comenzii după colet', 'grup' => 'comanda',
-	'descriere' => 'Stări noi: Expediată, Refuzată, Returnată. Magazinul întreabă Sameday la 15 minute ce s-a întâmplat cu coletele și schimbă singur starea: livrat înseamnă Finalizată, refuzat sau neridicat înseamnă Refuzată și nu se mai numără ca vânzare. La alt curier, AWB-ul scris în comandă o trece în Expediată.',
+	'descriere' => 'Stări noi: Expediată, Refuzată, Returnată. Magazinul întreabă curierul la 15 minute ce s-a întâmplat cu coletele și schimbă singur starea: livrat înseamnă Finalizată, refuzat sau neridicat înseamnă Refuzată și nu se mai numără ca vânzare. Merge cu Sameday, Cargus, GLS, Packeta și FAN Courier, dacă au contul conectat. La alt curier, AWB-ul scris în comandă o trece în Expediată.',
 	'setari' => array(
-		'sameday'  => array( 'eticheta' => 'Schimbă starea după Sameday', 'tip' => 'da_nu', 'implicit' => 1, 'ajutor' => 'Cere contul Sameday conectat. Oprit, schimbi tu starea din lista de comenzi.' ),
+		'sameday'  => array( 'eticheta' => 'Schimbă starea după ce spune curierul', 'tip' => 'da_nu', 'implicit' => 1, 'ajutor' => 'Cere contul curierului conectat. Oprit, schimbi tu starea din lista de comenzi.' ),
 		'stoc'     => array( 'eticheta' => 'La „Returnată”, produsele intră înapoi în stoc', 'tip' => 'da_nu', 'implicit' => 1, 'ajutor' => 'Oprește-l dacă verifici întâi produsele întoarse și corectezi stocul de mână.' ),
-		'awb_auto' => array( 'eticheta' => 'AWB făcut singur, la câte minute după comandă (0 = oprit)', 'tip' => 'numar', 'implicit' => 0, 'pas' => '1', 'ajutor' => 'Minutele îți lasă timp să oprești o comandă greșită. Doar pentru livrările Sameday, cu un punct de ridicare implicit ales în setările lor. Dacă nu reușește, apare în „De făcut azi”.' ),
+		'awb_auto' => array( 'eticheta' => 'AWB făcut singur, la câte minute după comandă (0 = oprit)', 'tip' => 'numar', 'implicit' => 0, 'pas' => '1', 'ajutor' => 'Minutele îți lasă timp să oprești o comandă greșită. Doar pentru livrările Sameday, cu un punct de ridicare implicit ales în setările lor, și FAN Courier. Dacă nu reușește, apare în „De făcut azi”.' ),
 	),
 	'porneste' => function () {
 		mro_cron( 'mro_colete', 'mro_15min' ); add_action( 'mro_colete', 'mro_colete_verifica' );
@@ -37,13 +37,12 @@ return array(
 		add_action( 'woocommerce_order_refunded', function ( $id ) { $o = wc_get_order( $id ); if ( $o && $o->get_meta( '_mro_de_rambursat' ) ) { $o->delete_meta_data( '_mro_de_rambursat' ); $o->save(); } } );
 		add_filter( 'mro_liste_comenzi', fn( $l ) => $l + array( 'colete' => array( 'colete cu probleme', '_mro_colet_problema' ), 'de-rambursat' => array( 'anulate sau returnate, cu banii de dat înapoi', '_mro_de_rambursat' ) ) );
 		add_filter( 'mro_de_facut', function ( $l ) {
-			$e = get_option( 'mro_colete_eroare', array() ); $mult = $e && $e['de_la'] < time() - 6 * HOUR_IN_SECONDS;
+			$r = array(); foreach ( mro_colete_curieri() as $k => $c ) { $e = get_option( mro_colete_optiune( $k ), array() ); $mult = $e && $e['de_la'] < time() - 6 * HOUR_IN_SECONDS; $r[] = array( $mult ? 1 : 0, "problemă cu legătura la {$c->nume}", '', $c->cont_url(), $mult ? $e['text'] . ' Până atunci, stările comenzilor nu se schimbă singure.' : '' ); }
 			return array_merge( $l, array(
 				array( mro_numara_comenzi( '_mro_colet_problema' ), 'colet cu probleme', 'colete cu probleme', 'admin.php?page=wc-orders&mro_lista=colete' ),
 				array( mro_numara_comenzi( '_mro_de_rambursat' ), 'comandă plătită și apoi anulată sau returnată, cu banii de dat înapoi', 'comenzi plătite și apoi anulate sau returnate, cu banii de dat înapoi', 'admin.php?page=wc-orders&mro_lista=de-rambursat' ),
 				array( wc_orders_count( 'refuzata' ), 'colet refuzat, pe drumul înapoi', 'colete refuzate, pe drumul înapoi', 'admin.php?page=wc-orders&status=wc-refuzata' ),
-				array( $mult ? 1 : 0, 'problemă cu legătura la Sameday', '', 'admin.php?page=wc-settings&tab=shipping&section=samedaycourier', $mult ? $e['text'] . ' Până atunci, stările comenzilor nu se schimbă singure.' : '' ),
-			) );
+			), $r );
 		} );
 
 		// Butoane: in lista, in fereastra de previzualizare si in actiunile pentru mai multe comenzi odata.
@@ -70,7 +69,7 @@ return array(
 		} );
 		add_action( 'woocommerce_admin_order_data_after_shipping_address', function ( $o ) {
 			$t = mro_colet_text( $o ); $p = (string) $o->get_meta( '_mro_colet_problema' );
-			if ( $t ) { echo '<p class="form-field form-field-wide" style="clear:both"><strong>Ultima veste de la Sameday</strong><br>' . esc_html( $t ) . '</p>'; }
+			if ( $t ) { echo '<p class="form-field form-field-wide" style="clear:both"><strong>Ultima veste de la ' . esc_html( mro_colet( $o )['curier'] ?? 'Sameday' ) . '</strong><br>' . esc_html( $t ) . '</p>'; }
 			if ( $p && ! str_contains( $t, rtrim( $p, '. ' ) ) ) { echo '<p class="form-field form-field-wide" style="clear:both;color:#b32d2e">' . esc_html( $p ) . '</p>'; }
 		}, 20 );
 	},

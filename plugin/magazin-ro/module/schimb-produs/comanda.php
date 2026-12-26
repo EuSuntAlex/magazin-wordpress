@@ -25,7 +25,7 @@ function mro_schimb_total( WC_Order $n ): void { $n->update_taxes(); $n->calcula
 function mro_schimb_fa( WC_Order $o, array $r ): WC_Order {
 	$n = new WC_Order(); $n->set_created_via( 'schimb' ); $n->set_status( 'pending' ); $n->set_customer_id( $o->get_customer_id() ); $n->set_currency( $o->get_currency() ); $n->set_prices_include_tax( $o->get_prices_include_tax() ); $n->set_billing_address( $o->get_address( 'billing' ) ); $n->set_shipping_address( $o->get_address( 'shipping' ) );
 	$n->set_customer_note( $o->get_customer_note() ); $n->set_payment_method( 'other' ); $n->set_payment_method_title( 'Schimb' ); $n->update_meta_data( '_mro_schimb_din', $o->get_id() );
-	foreach ( array( '_billing_tip', '_billing_cui', '_billing_reg_com', '_mro_limba', '_sameday_shipping_locker_id', '_sameday_shipping_hd_address' ) as $k ) { if ( $o->get_meta( $k ) ) { $n->update_meta_data( $k, $o->get_meta( $k ) ); } }
+	foreach ( array_merge( array( '_billing_tip', '_billing_cui', '_billing_reg_com', '_mro_limba', '_sameday_shipping_locker_id', '_sameday_shipping_hd_address' ), mro_curier_al( $o )?->mete ?? array() ) as $k ) { if ( $o->get_meta( $k ) ) { $n->update_meta_data( $k, $o->get_meta( $k ) ); } }
 	foreach ( mro_schimb_randuri( $o, array_intersect_key( $r['acc'], $r['schimb'] ) ) as $id => $x ) {
 		$i = new WC_Order_Item_Product(); $i->set_product( wc_get_product( $r['schimb'][ $id ] ) ); $i->set_tax_class( $o->get_item( $id )->get_tax_class() ); mro_schimb_scrie_rand( $i, $x ); $i->add_meta_data( '_mro_in_locul', $id, true ); $n->add_item( $i );
 	}

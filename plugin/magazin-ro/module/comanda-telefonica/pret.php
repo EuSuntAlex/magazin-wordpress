@@ -30,15 +30,19 @@ function mro_tel_cu_cos( WC_Order $o, array $adresa, callable $f ) {
 
 /**
  * Ce se poate alege la comanda asta: livrari => [id => WC_Shipping_Rate], ramburs => taxa in lei, taxa => randul ei (doar la plata cu ramburs),
- * produse => lei, nu => de ce lipseste easybox-ul.
+ * produse => lei, nu => de ce lipsesc unele livrari, propozitii gata de aratat.
  */
 function mro_tel_oferta( WC_Order $o, array $adresa, string $livrare, string $plata ): array {
-	return mro_tel_cu_cos( $o, $adresa, function ( WC_Cart $c ) use ( $livrare, $plata ) {
-		$r = array(); if ( $c->needs_shipping() ) { $p = WC()->shipping()->calculate_shipping( $c->get_shipping_packages() ); $r = $p[0]['rates'] ?? array(); }
+	return mro_tel_cu_cos( $o, $adresa, function ( WC_Cart $c ) use ( $o, $adresa, $livrare, $plata ) {
+		$r = array(); if ( $c->needs_shipping() ) { $p = WC()->shipping()->calculate_shipping( $c->get_shipping_packages() ); $r = $p[0]['rates'] ?? array(); } $nu = array();
+		$e = function_exists( 'mro_sameday_fara_easybox' ) && mro_activ( 'sameday' ) && $r ? mro_sameday_fara_easybox( $c ) : ''; if ( $e ) { $nu[] = "Easybox nu e disponibil: $e"; } foreach ( $r ? mro_curieri_legati() : array() as $k ) { $e = $k->fara_punct( $c ); if ( $e ) { $nu[] = $k->setare( 'nume_punct' ) . " nu e disponibil: $e"; } }
+		// Harta cu puncte a celorlalti curieri merge doar in pagina de comanda a magazinului.
+		$doar = array(); foreach ( $r as $id => $x ) { $k = mro_curier_ales( (string) $x->get_id() ); if ( $k && 'punct' === $k->fel( (string) $x->get_id() ) && null === $k->optiuni_punct( $o, $adresa['state'] ?? '' ) ) { $doar[] = "„{$x->get_label()}”"; unset( $r[ $id ] ); } }
+		if ( $doar ) { $u = array_pop( $doar ); $nu[] = ( $doar ? implode( ', ', $doar ) . " și $u se aleg" : "$u se alege" ) . ' doar pe site, de către client: harta e în pluginul curierului.'; }
 		$t = function_exists( 'mro_ramburs_taxa' ) && mro_activ( 'taxa-ramburs' ) ? mro_ramburs_taxa( $c, $livrare ) : 0; if ( $t && 'cod' === $plata ) { mro_taxa( $c, 'Taxă ramburs', $t ); }
 		return array(
 			'livrari' => $r, 'ramburs' => $t, 'taxa' => current( $c->fees_api()->get_fees() ) ?: null, 'produse' => (float) $c->get_total( 'edit' ), 'livrat' => $c->needs_shipping(),
-			'nu' => function_exists( 'mro_sameday_fara_easybox' ) && mro_activ( 'sameday' ) && $r ? mro_sameday_fara_easybox( $c ) : '',
+			'nu' => $nu,
 		);
 	} );
 }

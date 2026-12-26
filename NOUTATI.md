@@ -2,6 +2,14 @@
 
 Ce scrii aici apare în panoul magazinelor lansate, la „Vezi detaliile versiunii”. Scrie pentru cel care are magazinul: ce poate face acum, nu ce s-a schimbat în cod. O funcție nouă vine oprită în magazinele lansate, deci spune și unde se pornește.
 
+## 1.18.0
+
+- Cargus, GLS, Packeta și FAN Courier, pe lângă Sameday sau în locul lui: livrare la adresă sau la un punct de ridicare, cu prețurile tale, pe zone, și cu transport gratuit peste prag. Clientul alege curierul la comandă. Ai nevoie de contract cu fiecare. Se pornesc din Magazin > Funcții, iar ce mai lipsește apare în Magazin > Verificare.
+- Starea comenzii se schimbă după colet și la ei, iar AWB-ul ajunge singur la client. La FAN Courier faci AWB-urile, etichetele și chemi curierul direct din comenzi, fără alt plugin.
+- Cu patru feluri de livrare sau mai multe, lista din coș și de la comandă ia toată lățimea, deci se citește ușor și pe telefon. De la cinci în sus, rândul „Unde livrăm” spune doar de la cât pornește livrarea acasă și la punct, cu link spre toate prețurile.
+- Setarea care scoate easybox-ul la produsele pentru peste 18 ani scoate acum și celelalte puncte de ridicare.
+- Când un client cere ștergerea datelor, din comenzile lui dispar și easybox-ul ales, și copia adresei ținută de pluginul Sameday.
+
 ## 1.17.0
 
 - Rate: pe produs, în coș și la comandă apare cât ar plăti clientul pe lună, împreună cu dobânda, DAE și totalul, cum cere legea. Merge cu cardurile care au rate fără dobândă, prin PayU sau Netopia, și cu tbi bank. Pentru amândouă ai nevoie de contract cu ei. Se pornește din Magazin > Funcții.

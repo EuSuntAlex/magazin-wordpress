@@ -8,7 +8,7 @@ return array(
 	'porneste' => function () {
 		mro_ajax( 'telefon', function () {
 			$o = current_user_can( 'edit_shop_orders' ) ? wc_get_order( absint( mro_cere( 'comanda' ) ) ) : null; if ( ! $o instanceof WC_Order || ! mro_tel_se_poate( $o ) ) { return new WP_Error( 'telefon', 'Livrarea acestei comenzi nu se mai poate schimba de aici.' ); }
-			$ales = fn( $k ) => isset( $_POST[ $k ] ) ? mro_cere( $k ) : null; return array( 'html' => mro_tel_optiuni( $o, mro_tel_adresa( 'mro_cere' ), $ales( 'livrare' ), $ales( 'plata' ) ) ); // phpcs:ignore
+			$ales = fn( $k ) => isset( $_POST[ $k ] ) ? mro_cere( $k ) : null; return array( 'html' => mro_tel_optiuni( $o, mro_tel_adresa( 'mro_cere' ), $ales( 'livrare' ), $ales( 'plata' ), $ales( 'punct' ) ) ); // phpcs:ignore
 		} );
 		add_action( 'add_meta_boxes', function ( $e, $x ) {
 			$o = $x instanceof WC_Order ? $x : ( $x instanceof WP_Post && 'shop_order' === $x->post_type ? wc_get_order( $x->ID ) : null ); if ( ! $o || ! mro_tel_se_poate( $o ) ) { return; }
