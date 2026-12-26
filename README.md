@@ -1,6 +1,6 @@
 # Magazin WordPress, șablon
 
-WordPress + WooCommerce, cu 97 de funcții care se opresc dintr-un comutator. Pentru un client nou schimbi aspectul și scoți ce nu îi trebuie.
+WordPress + WooCommerce, cu 98 de funcții care se opresc dintr-un comutator. Pentru un client nou schimbi aspectul și scoți ce nu îi trebuie.
 
 ## Pornire
 
@@ -135,7 +135,7 @@ Pagina Magazin > Funcții e împărțită pe grupurile de mai jos și are căuta
 | `cumparate-impreuna` | Cumpărate împreună | Pe pagina produsului, un set de produse care se adaugă în coș dintr-un clic, cu reducere opțională. Se alege pe produs, în fila Produse legate. |
 | `limbi` (oprit) | Mai multe limbi | Magazinul întreg și în engleză, la adresele care încep cu `/en/`, cu emailurile comenzii în limba clientului. Textele șablonului vin traduse; produsele, paginile și meniul le traduci în Magazin > Traduceri. Vezi „Mai multe limbi și monede”. |
 | `monede` (oprit) | Prețuri și în alte monede | Clientul alege moneda și vede prețurile la cursul BNR al zilei, iar în coș și la comandă și suma exactă în lei. Comanda, plata și factura rămân în lei. Vezi „Mai multe limbi și monede”. |
-| `newsletter` | Newsletter cu cupon de bun venit | Formular [newsletter], bifă la comandă și fereastră opțională. Abonarea se confirmă pe email, apoi vine cuponul. Lista se exportă în CSV. |
+| `newsletter` | Newsletter cu cupon de bun venit | Formular [newsletter], bifă la comandă și fereastră opțională. Abonarea se confirmă pe email, apoi vine cuponul. Lista se exportă în CSV sau ajunge singură în Brevo ori MailPoet, cu funcția `campanii`. |
 | `numaratoare` | Numărătoare la promoții | Arată cât mai ține reducerea, din data reală de sfârșit pusă pe produs. Fără dată de sfârșit, nu apare. |
 | `preturi-firme` (oprit) | Prețuri pentru firme | Revânzătorii, firmele sau colaboratorii văd prețurile lor, cu și fără TVA, după ce intră în cont. Reducerile se scriu pe tip de client. Vezi „Prețuri pentru firme și oferte”. |
 | `promotii` | Promoții pe categorii | Reducere procentuală pe o categorie sau pe tot magazinul, cu dată de început și de sfârșit. Dacă produsul are deja un preț redus, rămâne cel mai mic. |
@@ -147,6 +147,7 @@ Pagina Magazin > Funcții e împărțită pe grupurile de mai jos și are căuta
 | Folder | Funcție | Ce face |
 |---|---|---|
 | `anunt` | Bară de anunț | Un rând deasupra antetului, pentru transport gratuit sau promoții. Se poate programa. Cât ține anunțul de vacanță, îi lasă locul. |
+| `campanii` (oprit) | Campanii pe email și SMS | Abonații care au confirmat ajung singuri în Brevo sau MailPoet. Dezabonările merg în ambele sensuri. Cu Brevo se poate cere la comandă și acordul pentru SMS. Vezi „Campanii pe email și SMS”. |
 | `feed-produse` | Feed Google, Meta, TikTok și Compari | Fișier XML cu toate produsele și variantele, la /feed-produse.xml, cu perioada reducerii și, dacă vrei, costul livrării. Se pune în Merchant Center, Meta Commerce Manager sau TikTok. Cel pentru Compari se pornește separat. Vezi „Google, Meta, TikTok și Compari”. |
 | `masurare` | Evenimente GA4 pentru Tag Manager | Vizualizare produs și listă, adăugare în coș, început de comandă, livrarea și plata alese, achiziție cu valoarea reală. Achiziția se trimite o singură dată. Cu un cod GA4 și cheia lui, vânzările anulate, refuzate sau rambursate se scad singure din rapoarte. |
 | `meta-tiktok` | Meta și TikTok | Pentru pluginurile oficiale Meta și TikTok: pornesc doar cu acordul din banner și numără o vânzare o singură dată, după ce e confirmată. Magazin > Verificare spune dacă o rețea e numărată de două ori sau pornește fără acord. Vezi „Google, Meta, TikTok și Compari”. |
@@ -445,6 +446,8 @@ Se trec în `integrari` în fișierul clientului și se instalează singure. Ce 
 | Meta (Facebook, Instagram) | `facebook-for-woocommerce` | contul de Business, cu pixelul lui |
 | TikTok | `tiktok-for-business` | contul de reclame |
 | Compari | nimic: e în funcția `feed-produse` | contul de magazin de la ei |
+| Campanii, Brevo | nimic: e funcția `campanii` | contul și cheia API; SMS-urile se plătesc la ei |
+| Campanii, MailPoet | nimic: se instalează singur când fișierul îl alege la `campanii` | nimic; peste numărul gratuit de abonați, un plan plătit |
 | Copii de siguranță | `updraftplus` (deja în exemplu) | cont Google Drive sau Dropbox |
 | Autentificare în doi pași | `two-factor` (deja în exemplu) | nimic |
 
@@ -549,6 +552,36 @@ Un colet refuzat sau o comandă rambursată rămâne altfel vânzare în Analyti
 
 Ce nu e probat: conturi adevărate de la Meta, TikTok și Google. Regulile de mai sus sunt încercate cu înlocuitori făcuți după codul public al pluginurilor (Meta for WooCommerce 3.7.10, TikTok 1.4.5). La primul client, urmărește o comandă în „Test Events” din contul fiecăruia. Numele câmpurilor pentru Compari sunt luate din ce se găsește public; la primul client, verifică fișierul în contul lor înainte să îl pornești.
 
+### Campanii pe email și SMS
+
+Newsletter-ul strânge abonații, iar funcția `campanii` îi duce în serviciul din care trimiți mesajele. În fișierul clientului: `"module": { "campanii": 1 }` și
+
+```
+"campanii": { "serviciu": "brevo", "lista": "Abonați magazin", "sms": 1 }
+```
+
+| | Brevo | MailPoet |
+|---|---|---|
+| Trimite | email și SMS | doar email |
+| Unde lucrezi | în contul Brevo | în panoul magazinului |
+| Ce pui | cheia API, în Magazin > Funcții > Campanii | nimic: pluginul se instalează singur |
+
+Lista se face singură, cu numele din setări. Ce s-a trimis, ce așteaptă și cine a fost refuzat se văd în Magazin > Campanii.
+
+- **Pleacă doar cine a confirmat abonarea din email.** Ajung acolo emailul, prenumele și, la un magazin în mai multe limbi, limba.
+- **Dezabonările merg în ambele sensuri.** Cine apasă pe linkul de sub mesaj sau trimite STOP iese și din magazin, în cel mult o oră.
+- **Acordul pentru SMS e separat**: o bifă la comandă, nepusă dinainte (Legea 506/2004, art. 12). Magazinul ține minte când și la ce comandă a fost dat. Fără el, telefonul nu ajunge la Brevo.
+- **Retragerea** se face din linkul mesajului, din cont sau din pagina „Nu mai vreau mesaje” (`/stop`). Pune adresa ei la sfârșitul fiecărui SMS. Pentru cine sună, ai căsuța „Cineva nu mai vrea mesaje” din Magazin > Campanii.
+- **Dacă serviciul nu răspunde**, nu se pierde nimeni: magazinul încearcă din nou la un sfert de oră. După o zi, apare în „De făcut azi”.
+- **Politica de confidențialitate** spune singură unde ajung datele, prin `[campanii]`. La un magazin mai vechi, codul se pune de mână în pagină.
+- **O cerere de ștergere** (GDPR) șterge contactul și din Brevo.
+
+MailPoet cere, din fabrică, încă o confirmare. Oprește-o în MailPoet > Setări, altfel magazinul se oprește și îți spune. Dacă trimiți prin serviciul lor, nu se poate opri: pui `"confirmare": 1`, iar clientul confirmă de două ori.
+
+Pe calculatorul tău nu pleacă nimic la Brevo. Pentru probe cu un cont de test pui în `site/wp-config.php` `define( 'MRO_CAMPANII_LOCAL', true );`.
+
+Legătura e testată doar cu răspunsuri simulate, după documentația lor. La primul client: un abonat nou, o dezabonare din mesaj și un SMS trimis ție.
+
 ## Înainte de lansare
 
 Întâi **Magazin > Verificare** (din terminal: `bin/wp.sh magazin verifica`). Se uită singură la adrese de probă, datele firmei, CUI, IBAN, TVA, plăți, livrare, paginile legale, producătorul pe produse, emailuri, Google, cron, copii de siguranță, autentificarea în doi pași și HTTPS, și spune ce lipsește. Ce scrie la „De reparat acum” oprește exportul; restul se face pe găzduire.
@@ -562,6 +595,7 @@ Pe găzduire, în ordinea asta:
 - [ ] Facturile: cheia scrisă în Magazin > Funcții > Facturi, apoi „Probează legătura” din Magazin > Verificare
 - [ ] Plata cu cardul: cheile reale în WooCommerce > Setări > Plăți, modul de test oprit, apoi o comandă mică plătită cu un card adevărat și rambursată
 - [ ] Google, Meta, TikTok: rândurile lor din Magazin > Verificare în regulă, apoi o comandă de probă cu bannerul acceptat, care apare o singură dată în fiecare cont
+- [ ] Campanii, dacă le are: cheia Brevo scrisă în Magazin > Funcții, apoi „Verifică și trimite acum” din Magazin > Campanii; un abonat de probă, dezabonat din mesajul primit, trebuie să iasă și din Magazin > Abonați
 - [ ] Adresa versiunilor: rândul „Versiunea magazinului” din Magazin > Verificare trebuie să fie în regulă
 - [ ] Google Drive sau Dropbox legat în Setări > UpdraftPlus, o copie făcută și una restaurată de probă
 - [ ] La urmă, Google: `"indexare": true` sau Setări > Citire

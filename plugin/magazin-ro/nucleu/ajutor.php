@@ -120,6 +120,20 @@ function mro_acord( string $fel ): bool {
 	return (bool) apply_filters( 'mro_acord', is_array( $a ) && (int) ( $a['v'] ?? 0 ) === (int) mro_set( 'cookies', 'versiune' ) && ! empty( $a[ $fel ] ), $fel );
 }
 
+/** Mesajul unui serviciu din afara, bun de aratat omului: fara taguri, pe un rand, cel mult $n litere. */
+function mro_text_scurt( string $t, int $n = 240 ): string { return mb_substr( trim( (string) preg_replace( array( '/<.*/s', '/\s+/' ), array( '', ' ' ), $t ) ), 0, $n ); }
+/**
+ * O cerere catre un serviciu din afara: [cod, corp, JSON citit]. Erorile de aici sunt „nesigur” (nu stim daca s-a facut) si „stai” (prea multe cereri):
+ * trec de la sine, deci se incearca iar. Un refuz clar vine cu codul lui si il judeca cine a intrebat. Intre doua cereri catre acelasi serviciu trec $pauza secunde.
+ */
+function mro_http( string $nume, string $u, array $a, float $pauza = 0.4 ) {
+	static $ultima = array(); $p = (float) apply_filters( 'mro_http_pauza', $pauza, $nume ) - ( microtime( true ) - ( $ultima[ $nume ] ?? 0.0 ) ); if ( $p > 0 ) { usleep( (int) ( $p * 1000000 ) ); }
+	$r = wp_remote_request( $u, $a + array( 'timeout' => 25, 'redirection' => 0, 'user-agent' => 'Magazin RO' ) ); $ultima[ $nume ] = microtime( true );
+	if ( is_wp_error( $r ) ) { return new WP_Error( 'nesigur', "$nume nu a răspuns: " . mro_text_scurt( $r->get_error_message() ) ); } $cod = (int) wp_remote_retrieve_response_code( $r );
+	if ( 429 === $cod ) { return new WP_Error( 'stai', "$nume a primit prea multe cereri deodată." ); } if ( $cod >= 500 ) { return new WP_Error( 'nesigur', "$nume are o problemă la el (eroarea $cod)." ); }
+	$c = (string) wp_remote_retrieve_body( $r ); return array( $cod, $c, json_decode( $c, true ) );
+}
+
 /** Un lacat in baza de date, pentru lucruri care nu au voie sa se faca de doua ori deodata (facturi, bani dati inapoi). Expira singur, daca procesul moare. */
 function mro_zavor( string $nume, int $secunde ): bool {
 	global $wpdb; $t = time(); $w = $wpdb->prepare( "INSERT IGNORE INTO {$wpdb->options} (option_name, option_value, autoload) VALUES (%s, %s, 'off')", $nume, $t + $secunde );

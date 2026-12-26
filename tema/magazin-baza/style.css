@@ -2,7 +2,7 @@
 Theme Name: Magazin Bază
 Description: Tema comună a magazinelor WooCommerce. Aspectul fiecărui magazin stă în tema lui, pusă peste asta, sau în Aspect > Editor.
 Author: Tender Digital
-Version: 1.15.0
+Version: 1.16.0
 Requires at least: 6.9
 Requires PHP: 8.1
 Text Domain: magazin-baza
@@ -116,7 +116,7 @@ table.shop_attributes{width:100%;border-collapse:collapse;border:0!important}tab
 @media(min-width:1001px){.umplutura.l0{display:none}.umplutura.l2{grid-column:span 2}}@media(min-width:701px) and (max-width:1000px){.umplutura.l0{display:none}.umplutura.l2{grid-column:span 2}}@media(max-width:700px){.umplutura.m0{display:none}}
 
 /* cos si comanda */
-.woocommerce form .form-row{margin:0 0 1rem;padding:0}.woocommerce form .form-row label{font-weight:600;font-size:.98rem;line-height:1.4;margin-bottom:.25rem;display:block}.woocommerce form .form-row label.checkbox,.woocommerce form .form-row label.woocommerce-form__label-for-checkbox,.woocommerce form .form-row label.radio{font-weight:400;display:inline}
+.woocommerce form .form-row{margin:0 0 1rem;padding:0}.woocommerce form .form-row label{font-weight:600;font-size:.98rem;line-height:1.4;margin-bottom:.25rem;display:block}.woocommerce form .form-row label.checkbox,.woocommerce form .form-row label.woocommerce-form__label-for-checkbox,.woocommerce form .form-row label.radio{font-weight:400;display:inline}.woocommerce form .form-row.mro-nl-bifa label.checkbox{display:flex;gap:.55rem;align-items:flex-start}.woocommerce form .form-row.mro-nl-bifa input{flex:none;margin:.2em 0 0}
 .woocommerce form .form-row :is(.input-text,select,textarea),.select2-container .select2-selection--single{width:100%;min-height:50px!important;padding:.6em .85em!important;border:1px solid var(--wp--preset--color--linie)!important;border-radius:var(--wp--custom--raza)!important;background:var(--wp--preset--color--fundal)!important;color:inherit;font:inherit!important}
 .select2-container .select2-selection--single .select2-selection__rendered{padding:0!important;line-height:1.7!important;color:inherit!important}.select2-container .select2-selection--single .select2-selection__arrow{height:48px!important}
 .woocommerce form .form-row :is(.input-text,select,textarea):focus{outline:2px solid var(--wp--preset--color--primar);outline-offset:1px}.woocommerce form .form-row.woocommerce-invalid .input-text{border-color:var(--wp--preset--color--reducere)!important}
@@ -152,6 +152,8 @@ table.shop_attributes{width:100%;border-collapse:collapse;border:0!important}tab
 @media(min-width:860px){.woocommerce-account .woocommerce:has(>.woocommerce-MyAccount-navigation){display:grid;grid-template-columns:220px minmax(0,1fr);gap:clamp(2rem,4vw,3.5rem);align-items:start}.woocommerce-account .woocommerce:has(>.woocommerce-MyAccount-navigation)::before,.woocommerce-account .woocommerce:has(>.woocommerce-MyAccount-navigation)::after{display:none!important}.woocommerce-account .woocommerce:has(>.woocommerce-MyAccount-navigation)>:not(.woocommerce-MyAccount-navigation,.woocommerce-MyAccount-content){grid-column:1/-1}.woocommerce-MyAccount-navigation a{border-bottom:1px solid var(--wp--preset--color--linie)}.woocommerce-MyAccount-navigation .is-active a{box-shadow:inset 3px 0 var(--wp--preset--color--primar);padding-left:.8rem}}
 /* pe telefon, meniul sta pe cateva randuri scurte, ca sa se vada din prima si comenzile */
 @media(max-width:859px){.woocommerce-account .woocommerce-MyAccount-navigation ul{display:flex;flex-wrap:wrap;column-gap:1.3rem;margin:0 0 1.6rem;padding:0 0 .5rem;border-bottom:1px solid var(--wp--preset--color--linie)}.woocommerce-MyAccount-navigation .is-active a{box-shadow:inset 0 -3px var(--wp--preset--color--primar)}}
+/* grupurile de campuri: parola, mesajele pe care le primeste */
+.woocommerce-EditAccountForm fieldset{border:1px solid var(--wp--preset--color--linie);padding:1rem 1.15rem;margin:0 0 1.5rem}.woocommerce-EditAccountForm legend{padding:0 .4rem;font-weight:600}
 /* mesaj cu buton: textul intai, butonul langa el sau dedesubt, niciodata peste */
 .woocommerce-MyAccount-content .wc-block-components-notice-banner__content,.woocommerce-MyAccount-content :is(.woocommerce-info,.woocommerce-message):has(>.button){display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem 1.4rem}.woocommerce-MyAccount-content :is(.wc-block-components-notice-banner__content,.woocommerce-info,.woocommerce-message)>.button{order:2;float:none!important;margin:0!important;color:inherit!important;opacity:1!important}
 .woocommerce-account .woocommerce-orders-table__cell-order-actions a.button{display:inline-block;margin:0 0 0 .5rem;padding:.6rem 1rem}.woocommerce-account .woocommerce-orders-table__cell-order-actions a.button:not(.view,.pay){background:none;color:inherit;box-shadow:inset 0 0 0 1px currentColor}

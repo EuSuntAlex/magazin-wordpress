@@ -125,6 +125,12 @@ function mro_ghid_teme(): array {
 		), array( 'Un produs fără preț de achiziție nu intră în profit. Dacă nu te-a costat nimic, scrie 0,01.', 'La o comandă rambursată toată, marfa se socotește întoarsă la tine.' ), array( 'admin.php?page=mro-profit', 'Deschide profitul' ) );
 	}
 
+	if ( $sef && function_exists( 'mro_camp_nume' ) && mro_activ( 'campanii' ) && mro_camp_nume() ) {
+		$n = mro_camp_nume(); $sms = mro_camp_sms(); $l['campanie'] = array( $sms ? 'Trimiți o campanie pe email sau SMS' : 'Trimiți o campanie pe email', array(
+			"Abonații care au confirmat ajung singuri în $n. Ca să fii sigur că sunt toți, deschide pagina de mai jos și apasă <b>Verifică și trimite acum</b>.", 'Scrie mesajul în ' . ( 'Brevo' === $n ? 'contul tău Brevo' : 'MailPoet' ) . ' și alege lista scrisă în aceeași pagină.', $sms ? 'La un SMS, pune la sfârșit textul <b>Stop:</b> din pagina aceea, cu linkul lui: legea cere ca oamenii să se poată retrage simplu.' : '', 'Trimite-ți întâi ție o probă și citește-o pe telefon.',
+		), array( 'Te roagă cineva la telefon să nu îi mai scrii? În aceeași pagină, la <b>Cineva nu mai vrea mesaje</b>, scrie-i emailul sau numărul și apasă <b>Scoate din liste</b>.' ), array( 'admin.php?page=mro-campanii', 'Deschide campaniile' ) );
+	}
+
 	if ( $sef && mro_activ( 'vacanta' ) ) {
 		$l['vacanta'] = array( 'Închizi câteva zile', array( 'În setările funcției „Vacanță”, scrie <b>Prima zi în care nu lucrezi</b> și <b>Ultima zi în care nu lucrezi</b>.', 'Dacă nu vrei comenzi cât lipsești, bifează <b>Oprește comenzile cât ține</b>.', 'Apasă <b>Salvează</b>. Clienții văd anunțul, iar ziua de livrare se mută singură.' ), array(), array( 'admin.php?page=magazin-ro#modul-vacanta', 'Deschide setările de vacanță' ) );
 	}

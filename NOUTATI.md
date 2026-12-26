@@ -2,6 +2,12 @@
 
 Ce scrii aici apare în panoul magazinelor lansate, la „Vezi detaliile versiunii”. Scrie pentru cel care are magazinul: ce poate face acum, nu ce s-a schimbat în cod. O funcție nouă vine oprită în magazinele lansate, deci spune și unde se pornește.
 
+## 1.16.0
+
+- Campanii pe email și SMS: abonații care au confirmat ajung singuri în Brevo sau MailPoet, de unde trimiți mesajele. Cine se dezabonează acolo iese și din magazin, și invers. Cu Brevo poți cere la comandă și acordul pentru oferte pe SMS. Alegi serviciul în Magazin > Funcții, iar starea o vezi în Magazin > Campanii.
+- Clientul își alege din cont, la Date cont, ce oferte primește. Pe pagina nouă „Nu mai vreau mesaje” iese de peste tot, doar cu telefonul sau emailul. Amândouă apar după ce pornești campaniile.
+- La comandă, bifa pentru noutăți rămâne pusă și după ce clientul schimbă plata sau livrarea.
+
 ## 1.15.0
 
 - Prețuri pentru firme: revânzătorii și firmele cu care lucrezi văd prețurile lor, cu și fără TVA, după ce intră în cont. Scrii reducerea o singură dată, pe tip de client, iar un produs poate avea și un preț al lui. După ce pornești funcția din Magazin > Funcții, firmele își cer singure contul, iar tu le răspunzi în Magazin > Clienți firme.

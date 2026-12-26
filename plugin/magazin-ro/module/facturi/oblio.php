@@ -22,7 +22,7 @@ final class MRO_Oblio {
 		if ( 'GET' === $m ) { $u .= '?' . http_build_query( $d, '', '&', PHP_QUERY_RFC3986 ); } elseif ( '/docs/einvoice' === $cale ) { $a['body'] = $d; } else { $a['headers']['Content-Type'] = 'application/json'; $a['body'] = mro_facturi_json( $d ); }
 		$r = mro_facturi_http( self::NUME, $u, $a ); if ( is_wp_error( $r ) ) { return $r; } list( $cod, , $x ) = $r;
 		if ( 401 === $cod && $iar ) { $j = self::jeton( true ); return is_wp_error( $j ) ? $j : self::cere( $m, $cale, $d, false ); }
-		if ( $cod >= 400 ) { return new WP_Error( 'definitiv', 'Oblio a refuzat: ' . ( mro_facturi_text( (string) ( $x['statusMessage'] ?? '' ) ) ?: "eroarea $cod" ) ); }
+		if ( $cod >= 400 ) { return new WP_Error( 'definitiv', 'Oblio a refuzat: ' . ( mro_text_scurt( (string) ( $x['statusMessage'] ?? '' ) ) ?: "eroarea $cod" ) ); }
 		return is_array( $x['data'] ?? null ) ? $x['data'] : new WP_Error( 'nesigur', 'Oblio a trimis un răspuns care nu se poate citi.' );
 	}
 
@@ -59,7 +59,7 @@ final class MRO_Oblio {
 	public static function spv( string $de_la, array $caut ) {
 		$r = array(); for ( $p = 0; $p < 50 && array_diff_key( array_flip( $caut ), $r ); $p++ ) {
 			$l = self::cere( 'GET', '/docs/invoice/list', array( 'issuedAfter' => $de_la, 'withEinvoiceStatus' => 1, 'orderBy' => 'id', 'orderDir' => 'DESC', 'limitPerPage' => 100, 'offset' => 100 * $p ) ); if ( is_wp_error( $l ) ) { return $l; }
-			foreach ( $l as $x ) { $s = $x['einvoiceStatus'] ?? array(); $r[ "{$x['seriesName']} {$x['number']}" ] = array( (int) ( $s['code'] ?? -1 ), mro_facturi_text( (string) ( $s['text'] ?? '' ) ), ! empty( $x['canceled'] ) ); } if ( count( $l ) < 100 ) { break; }
+			foreach ( $l as $x ) { $s = $x['einvoiceStatus'] ?? array(); $r[ "{$x['seriesName']} {$x['number']}" ] = array( (int) ( $s['code'] ?? -1 ), mro_text_scurt( (string) ( $s['text'] ?? '' ) ), ! empty( $x['canceled'] ) ); } if ( count( $l ) < 100 ) { break; }
 		} return $r;
 	}
 	public static function trimite_spv( array $d ) { return self::cere( 'POST', '/docs/einvoice', array( 'seriesName' => $d['serie'], 'number' => $d['numar'] ) ); }

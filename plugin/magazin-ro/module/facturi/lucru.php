@@ -24,21 +24,11 @@ function mro_facturi_lipsa(): string {
 	$l = array_keys( array_filter( array( 'emailul contului' => ! mro_set( 'facturi', 'email' ), 'cheia' . ( mro_set( 'facturi', 'cheie' ) ? ' (cea salvată nu se mai poate citi, de exemplu după mutarea pe alt domeniu)' : '' ) => ! mro_facturi_cheie(), 'seria' => ! mro_set( 'facturi', 'serie' ), 'CUI-ul firmei, la „Date firmă”' => ! mro_facturi_cif() ) ) );
 	return $l ? 'Completează în Magazin > Funcții > Facturi: ' . implode( ', ', $l ) . '.' : '';
 }
-function mro_facturi_text( string $t ): string { return mb_substr( trim( (string) preg_replace( array( '/<.*/s', '/\s+/' ), array( '', ' ' ), $t ) ), 0, 240 ); }
 /** Un pret de 33.33 trebuie sa plece 33.33, nu 33.329999999999998, cum il scriu unele gazduiri. */
 function mro_facturi_json( array $d ): string { $p = ini_set( 'serialize_precision', '-1' ); $j = (string) wp_json_encode( $d, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ); if ( false !== $p ) { ini_set( 'serialize_precision', $p ); } return $j; } // phpcs:ignore
 
-/**
- * O cerere catre programul de facturare: [cod, corp, JSON citit]. Erorile au trei feluri: „nesigur” (nu stim daca documentul s-a facut), „stai” (prea
- * multe cereri, il lasam in pace) si „definitiv” (nu trece de la sine, il repara omul). Cererile se raresc, ca sa nu ajungem la limita lor.
- */
-function mro_facturi_http( string $nume, string $u, array $a ) {
-	static $ultima = 0.0; $p = (float) apply_filters( 'mro_facturi_pauza', 0.4 ) - ( microtime( true ) - $ultima ); if ( $p > 0 ) { usleep( (int) ( $p * 1000000 ) ); }
-	$r = wp_remote_request( $u, $a + array( 'timeout' => 25, 'redirection' => 0, 'user-agent' => 'Magazin RO' ) ); $ultima = microtime( true );
-	if ( is_wp_error( $r ) ) { return new WP_Error( 'nesigur', "$nume nu a răspuns: " . mro_facturi_text( $r->get_error_message() ) ); } $cod = (int) wp_remote_retrieve_response_code( $r );
-	if ( 429 === $cod ) { return new WP_Error( 'stai', "$nume a primit prea multe cereri deodată." ); } if ( $cod >= 500 ) { return new WP_Error( 'nesigur', "$nume are o problemă la el (eroarea $cod)." ); }
-	$c = (string) wp_remote_retrieve_body( $r ); return array( $cod, $c, json_decode( $c, true ) );
-}
+/** O cerere catre programul de facturare, prin mro_http(). „nesigur” inseamna aici ca nu stim daca documentul s-a facut; un refuz al lui e „definitiv” si il pune clasa programului. */
+function mro_facturi_http( string $nume, string $u, array $a ) { return mro_http( $nume, $u, $a, (float) apply_filters( 'mro_facturi_pauza', 0.4 ) ); }
 
 function mro_factura_documente( WC_Order $o ): array { $d = $o->get_meta( '_mro_facturi' ); return is_array( $d ) ? array_values( $d ) : array(); }
 /** Documentele de la ultima factura incoace: factura si stornourile ei. */

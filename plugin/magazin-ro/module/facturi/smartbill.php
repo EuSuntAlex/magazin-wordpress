@@ -14,7 +14,7 @@ final class MRO_SmartBill {
 		$u = "https://ws.smartbill.ro/SBORO/api$cale"; $a = array( 'method' => $m, 'headers' => array( 'Authorization' => 'Basic ' . base64_encode( mro_set( 'facturi', 'email' ) . ':' . mro_facturi_cheie() ), 'Accept' => $fisier ? 'application/octet-stream' : 'application/json' ) ); // phpcs:ignore
 		if ( 'GET' === $m ) { $u .= '?' . http_build_query( $d, '', '&', PHP_QUERY_RFC3986 ); } else { $a['headers']['Content-Type'] = 'application/json'; $a['body'] = mro_facturi_json( $d ); }
 		$r = mro_facturi_http( self::NUME, $u, $a ); if ( is_wp_error( $r ) ) { return $r; } list( $cod, $corp, $j ) = $r; if ( $fisier ) { return $corp; }
-		$e = mro_facturi_text( (string) ( $j['errorText'] ?? '' ) ?: implode( ' ', array_map( fn( $x ) => ( $x['message'] ?? '' ) . ( empty( $x['param'] ) ? '' : " ({$x['param']})" ), (array) ( $j['errors'] ?? array() ) ) ) );
+		$e = mro_text_scurt( (string) ( $j['errorText'] ?? '' ) ?: implode( ' ', array_map( fn( $x ) => ( $x['message'] ?? '' ) . ( empty( $x['param'] ) ? '' : " ({$x['param']})" ), (array) ( $j['errors'] ?? array() ) ) ) );
 		if ( in_array( $cod, array( 401, 403 ), true ) ) { return new WP_Error( 'definitiv', 'SmartBill nu a primit datele contului. Verifică emailul, cheia și CUI-ul firmei.' . ( $e ? " Răspunsul lor: „{$e}”" : '' ) ); }
 		if ( $cod >= 400 || $e ) { return new WP_Error( 'definitiv', 'SmartBill a refuzat: ' . ( $e ?: "eroarea $cod" ) ); }
 		return is_array( $j ) ? $j : new WP_Error( 'nesigur', 'SmartBill a trimis un răspuns care nu se poate citi.' );

@@ -52,10 +52,10 @@ class MRO_CLI {
 		$this->ca_admin(); $j = json_decode( (string) file_get_contents( $a[0] ), true ); if ( ! is_array( $j ) ) { WP_CLI::error( 'Fisierul nu este JSON corect: ' . json_last_error_msg() ); }
 		$this->livrarea( $j ); $this->platile( $j ); mro_activari(); WP_CLI::success( 'Am aplicat livrarea din ' . basename( $a[0] ) );
 	}
-	/** Pluginurile cerute de fisierul clientului, unul pe rand: integrarile si, daca se plateste cu cardul, cel al procesatorului. Le instaleaza bin/instaleaza.sh. */
+	/** Pluginurile cerute de fisierul clientului, unul pe rand: integrarile, cel al procesatorului de card si cele de care au nevoie functiile pornite (filtrul mro_integrari). Le instaleaza bin/instaleaza.sh. */
 	public function integrari( $a ) {
 		$j = json_decode( (string) file_get_contents( $a[0] ), true ) ?: array(); $p = function_exists( 'mro_procesatoare' ) ? array_intersect_key( mro_procesatoare(), array_flip( array_slice( $this->procesatoare( $j['plati'] ?? array() ), 0, 1 ) ) ) : array();
-		foreach ( array_unique( array_merge( $j['integrari'] ?? array(), array_values( array_column( $p, 'plugin' ) ) ) ) as $x ) { WP_CLI::line( $x ); }
+		foreach ( array_unique( array_merge( $j['integrari'] ?? array(), array_values( array_column( $p, 'plugin' ) ), (array) apply_filters( 'mro_integrari', array(), $j ) ) ) as $x ) { WP_CLI::line( $x ); }
 	}
 	/** Procesatoarele de card scrise la „plati”, in ordinea din fisier. */
 	private function procesatoare( array $plati ): array { return function_exists( 'mro_procesatoare' ) ? array_values( array_intersect( $plati, array_keys( mro_procesatoare() ) ) ) : array(); }
