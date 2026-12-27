@@ -87,7 +87,7 @@ Pagina Magazin > Funcții e împărțită pe grupurile de mai jos și are căuta
 | `comanda-minima` | Comandă minimă și cantități | Valoare minimă a comenzii, plus cantitate minimă, maximă și multiplu pe produs (fila Inventar). |
 | `comanda-telefonica` | Comandă telefonică | Când scrii tu o comandă în panou, alegi livrarea, easybox-ul pe hartă sau FANbox-ul din listă și plata, iar transportul și taxa de ramburs se calculează ca pe site. Merge și la o comandă care încă nu a plecat și nu e plătită. |
 | `comenzi-duble` | Comenzi duble, unite într-un colet | Când același client comandă de două ori într-o zi, te anunță. Dintr-un buton, a doua comandă intră în prima: un colet, o livrare, stocul și totalul corecte. Vezi „Comenzile cu probleme”. |
-| `comenzi-false` | Protecție la comenzi false | Oprește comenzile trimise de roboți și prea multe comenzi la rând: 5 pe oră cu același telefon sau email, 15 pe oră de la aceeași adresă de internet. Comanda prin API e închisă; o pornești doar pentru butoanele Apple Pay sau Google Pay. |
+| `comenzi-false` | Protecție la comenzi false | Oprește comenzile trimise de roboți și prea multe comenzi la rând: 5 pe oră cu același telefon sau email, 15 pe oră de la aceeași adresă de internet. Comanda prin API e închisă, și pentru asistenții AI; o pornești doar pentru butoanele Apple Pay sau Google Pay. |
 | `cos-lateral` | Coș lateral | Coșul se deschide în lateral când adaugi un produs. Cantitățile se schimbă pe loc. |
 | `firma-checkout` | Facturare pe firmă | Persoană fizică sau firmă la comandă. Verifică CUI-ul și completează datele firmei din ANAF. Dacă clientul se răzgândește și comandă ca persoană fizică, datele firmei nu ajung nici în comandă, nici în cont. CUI-ul și datele firmei se corectează direct în comandă, lângă adresa de facturare. |
 | `facturi` | Facturi prin SmartBill sau Oblio | Factura pleacă singură la starea aleasă, iar clientul o primește pe email și în cont. Rambursarea sau comanda anulată face stornoul. Ce nu poate pleca apare în „De făcut azi”, cu motivul. Vezi „Facturile”. |
@@ -401,7 +401,7 @@ Eticheta GARAN apare doar când scrii o garanție a producătorului de cel puți
 - **Alimente.** Alergenii bifați se îngroașă singuri în lista de ingrediente. Valorile nutriționale se pot scrie și la vrac, și la produsele făcute în cantități mici, dar nu ți le cere.
 - **Electrice.** Timbrul verde e deja în preț: scrii doar cât din el este. Eticheta energetică e poza de la furnizor sau pagina din registrul european (numărul EPREL).
 - **Băuturi.** Garanția SGR e 0,50 lei pe ambalaj, pentru toate felurile de ambalaj. Pe produs scrii câte ambalaje are: 1 la o sticlă, 6 la un bax. Se adună o singură dată, sub produse, fără TVA, și se dă înapoi cu produsul returnat. La un schimb nu se cere încă o dată.
-- **Peste 18 ani.** Alcoolul de peste 1,2% și energizantele cer bifa de vârstă la comandă. Poți porni și întrebarea de la intrarea în magazin sau poți scoate la aceste produse easybox-ul și celelalte puncte de ridicare, unde coletul îl ia oricine are codul.
+- **Peste 18 ani.** Alcoolul de peste 1,2% și energizantele cer bifa de vârstă la comandă. La Apple Pay și Google Pay nu ai unde bifa, deci cu un astfel de produs în coș clientul e trimis la pagina de comandă. Poți porni și întrebarea de la intrarea în magazin sau poți scoate la aceste produse easybox-ul și celelalte puncte de ridicare, unde coletul îl ia oricine are codul.
 - **Cosmetice.** Avertismentele și firma responsabilă se scriu la „Producător și siguranță”.
 
 Textele de lege citite: Regulamentul (UE) 1169/2011, anexele despre eticheta energetică, HG 1074/2021 (SGR), OUG 5/2015. Pentru HG 947/2000 (prețul pe unitate) și pentru cosmetice am avut doar surse secundare, iar că garanția SGR nu are TVA o confirmă contabilul. Încărcătorul comun (pictograma de la telefoane, tablete, laptopuri) nu e făcut: îl pui în pozele produsului.
@@ -618,6 +618,8 @@ Un colet refuzat sau o comandă rambursată rămâne altfel vânzare în Analyti
 
 **Compari** se pornește cu `"compari": 1`, iar în contul lor pui adresa `/feed-compari.xml`. Produsele fără stoc nu intră, fiindcă acolo plătești fiecare clic.
 
+**Asistenții AI.** Într-un magazin nou, WooCommerce pornește singur „Permite asistenților AI să cumpere în magazinul tău” (WooCommerce > Setări > Unelte AI). Aici, asistentul poate căuta produse și poate face un coș. Clientul deschide coșul în magazin și termină comanda din formular, cu termenii și celelalte bife. Comanda făcută direct de asistent e închisă, ca orice comandă prin API. WooCommerce o trece la „Obligatoriu” în „Sănătate cumpărături cu AI”, dar nu e nimic de reparat acolo, cum scrie și pe rândul ei. E probat cu cereri trimise de noi, nu cu un asistent adevărat.
+
 **Găzduire cu cache de pagini** (LiteSpeed, Cloudflare): exclude vizitatorii care au cookie-ul `mro_acord` sau `mro_moneda`. Altfel, cine a acceptat primește pagina făcută pentru cine nu a ales încă, fără Meta și TikTok în ea, iar cine a ales euro vede tot lei.
 
 „Origine”, din pagina unei comenzi, se completează doar la clienții care au acceptat marketingul.
@@ -789,7 +791,9 @@ Drumul întreg e încercat pe calculator, cu un magazin vechi care se actualizea
 
 ## Teste
 
-`teste/ruleaza.sh` lucrează pe o copie a șablonului. Face un magazin nou, plasează comenzi reale în el, verifică emailurile, exportă, îl reface dintr-o copie de siguranță și îl compară cu originalul, îl actualizează din panou de la o versiune veche, oprește pe rând fiecare funcție, șterge foldere de funcții și apoi curăță totul. Durează cam zece minute. Rulează-l după orice modificare în plugin și după actualizări WooCommerce.
+`teste/ruleaza.sh` lucrează pe o copie a șablonului. Face un magazin nou, plasează comenzi reale în el, verifică emailurile, exportă, îl reface dintr-o copie de siguranță și îl compară cu originalul, îl actualizează din panou de la o versiune veche, oprește pe rând fiecare funcție, șterge foldere de funcții și apoi curăță totul. Durează cam un sfert de oră. Rulează-l după orice modificare în plugin și după actualizări WooCommerce.
+
+**Două lucruri deodată.** Aceeași comandă poate fi atinsă în aceeași clipă din panou, de o sarcină programată și de răspunsul băncii. Ce nu are voie să se facă de două ori (facturi, AWB-uri, bani) se ia cu `mro_zavor()`, sau cu `mro_zavor_rand()` dacă merită așteptat puțin, apoi se cheamă `mro_proaspat()` și se citește comanda din nou, fiindcă procesul ține minte ce a citit la început. În lucrările care trec prin multe comenzi, `mro_mai_e()` face asta pentru fiecare. O comandă care nu mai are voie să treacă se oprește cu `mro_opreste_comanda()`: clientul vede de ce, iar magazinul nu primește email. În teste, `in_alt_proces()` ține locul celeilalte ferestre, iar `Client::deodata()` trimite mai multe formulare în aceeași clipă.
 
 ## Foldere
 

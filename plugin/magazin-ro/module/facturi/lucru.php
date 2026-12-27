@@ -117,6 +117,7 @@ function mro_factura_lucreaza( int $id ): ?WP_Error {
 	// Un singur document deodata in tot magazinul.
 	if ( ! mro_zavor( 'mro_facturi_zavor', 300 ) ) { mro_factura_programeaza( $o, wp_rand( 60, 120 ) ); return new WP_Error( 'stai', 'Se trimite altă factură chiar acum.' ); }
 	try {
+		mro_proaspat( $id ); // cat am asteptat, factura poate s-a facut din butonul „Emite factura”
 		for ( $i = 0; $i < 6; $i++ ) {
 			$o = wc_get_order( $id ); $d = mro_factura_urmatoarea( $o ); $semn = is_array( $o->get_meta( '_mro_factura_trimite' ) );
 			// Nu mai lipseste nimic. Un document pe drum trebuie insa lamurit, chiar daca intre timp comanda s-a anulat.
@@ -190,6 +191,7 @@ function mro_efactura_verifica(): void {
 	$are = fn( $d ) => 'oblio' === $d['serviciu'] && empty( $d['spv'] ); $caut = array(); foreach ( $l as $o ) { foreach ( array_filter( mro_factura_documente( $o ), $are ) as $d ) { $caut[ "{$d['serie']} {$d['numar']}" ] = $d['data']; } } if ( ! $caut ) { return; }
 	$s = MRO_Oblio::spv( min( $caut ), array_keys( $caut ) ); if ( is_wp_error( $s ) ) { return; } $azi = current_datetime()->format( 'Y-m-d' );
 	foreach ( $l as $o ) {
+		mro_proaspat( $o->get_id() ); $o = wc_get_order( $o->get_id() ); if ( ! $o instanceof WC_Order ) { continue; } // cat a raspuns Oblio, comanda poate a primit inca un document
 		$docs = mro_factura_documente( $o ); $asteapta = false; $p = '';
 		foreach ( $docs as $i => $d ) {
 			if ( ! $are( $d ) ) { continue; } $k = "{$d['serie']} {$d['numar']}"; list( $cod, $t, $anulata ) = $s[ $k ] ?? array( -1, 'nu apare în Oblio', false ); if ( 1 === $cod || $anulata ) { $docs[ $i ]['spv'] = 1; continue; } $asteapta = true; $zi = new DateTimeImmutable( $d['data'], wp_timezone() );

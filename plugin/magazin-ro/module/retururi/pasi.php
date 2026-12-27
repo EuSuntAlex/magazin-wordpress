@@ -87,7 +87,7 @@ function mro_retur_plateste( WC_Order $o, array $r, array $x ) {
 	$lacat = 'mro_retur_' . $o->get_id(); if ( ! mro_zavor( $lacat, 2 * MINUTE_IN_SECONDS ) ) { return new WP_Error( 'retur', 'Banii se dau înapoi chiar acum. Reîncarcă pagina peste un minut.' ); }
 	mro_retur_lucreaza( true );
 	try {
-		$o = wc_get_order( $o->get_id() ); $a = mro_retur_deschis( $o ); if ( ! $a || $a['nr'] !== $r['nr'] || 'primit' !== $a['pas'] ) { return new WP_Error( 'retur', 'Returul s-a schimbat între timp. Uită-te la starea lui înainte să dai banii.' ); }
+		mro_proaspat( $o->get_id() ); $o = wc_get_order( $o->get_id() ); $a = mro_retur_deschis( $o ); if ( ! $a || $a['nr'] !== $r['nr'] || 'primit' !== $a['pas'] ) { return new WP_Error( 'retur', 'Returul s-a schimbat între timp. Uită-te la starea lui înainte să dai banii.' ); }
 		$i = mro_retur_iban_bun( (string) ( $x['iban'] ?? '' ) ); if ( is_wp_error( $i ) ) { return $i; } if ( $i ) { $a['iban'] = $i; $a['titular'] = sanitize_text_field( $x['titular'] ?? '' ); }
 		$q = mro_retur_pe_bani( $a, $a['pri'] ); $s = mro_retur_socoteala( $o, $q ); $liv = ! empty( $x['livrare'] ); $tot = mro_retur_suma( $s, $liv ); $minus = max( 0, mro_retur_bani( str_replace( ',', '.', (string) ( $x['minus'] ?? '' ) ) ) ); $motiv = trim( sanitize_text_field( $x['motiv_minus'] ?? '' ) ); $parte = mro_retur_card_parte( $o, $q ); $cadou = (int) array_sum( $parte );
 		if ( $minus && '' === $motiv ) { return new WP_Error( 'retur', 'Scrie de ce scazi din sumă. Clientul vede motivul în email.' ); }

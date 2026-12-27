@@ -34,20 +34,23 @@ if ( ! function_exists( 'mro_transferuri' ) ) {
 	 */
 	function mro_transfer_anulare( string $termen ): string { return mro_adauga_zile_lucratoare( new DateTimeImmutable( $termen, wp_timezone() ), 1, true )->format( 'Y-m-d' ); }
 	function mro_transferuri_neplatite(): array { return wc_get_orders( array( 'type' => 'shop_order', 'status' => 'on-hold', 'payment_method' => 'bacs', 'limit' => -1 ) ); }
-	/** In fiecare ora: mementourile, ziua, si anularile, seara. */
+	/** Ce e de facut acum cu o comanda neplatita: „memento”, „anulare” sau nimic. */
+	function mro_transfer_pas( WC_Order $o, DateTimeImmutable $acum ): string {
+		$azi = $acum->format( 'Y-m-d' ); $ora = (int) $acum->format( 'G' ); $t = (string) $o->get_meta( '_mro_plata_pana' ); $m = (string) $o->get_meta( '_mro_memento_la' );
+		if ( $m && '' === (string) $o->get_meta( '_mro_memento' ) && $azi >= $m ) { return $ora < 9 || $ora > 19 ? '' : 'memento'; }
+		$u = $t ? mro_transfer_anulare( $t ) : ''; if ( ! $u || $azi < $u || $azi === $u && $ora < 18 ) { return ''; }
+		return function_exists( 'mro_awb_al' ) && mro_awb_al( $o )[0] ? '' : 'anulare'; // cu coletul facut deja, hotaraste magazinul
+	}
+	/** In fiecare ora: mementourile, ziua, si anularile, seara. Pana ii vine randul, o comanda poate ai trecut-o tu ca platita, deci se citeste din nou. */
 	function mro_transferuri(): void {
-		$acum = current_datetime(); $azi = $acum->format( 'Y-m-d' ); $ora = (int) $acum->format( 'G' );
+		$acum = current_datetime(); $azi = $acum->format( 'Y-m-d' );
 		foreach ( mro_transferuri_neplatite() as $o ) {
-			$t = (string) $o->get_meta( '_mro_plata_pana' ); $m = (string) $o->get_meta( '_mro_memento_la' ); $trimis = '' !== (string) $o->get_meta( '_mro_memento' );
-			if ( $m && ! $trimis && $azi >= $m ) {
-				if ( $ora < 9 || $ora > 19 ) { continue; }
+			$o = '' === mro_transfer_pas( $o, $acum ) ? null : mro_mai_e( $o, 'on-hold' ); $pas = $o ? mro_transfer_pas( $o, $acum ) : '';
+			if ( 'memento' === $pas ) {
 				// Daca mementoul a intarziat (magazinul nu a rulat cateva zile), clientul mai primeste o zi lucratoare: nu anulam pe cineva nepus in garda.
-				if ( $t && $azi >= $t ) { $o->update_meta_data( '_mro_plata_pana', mro_adauga_zile_lucratoare( $acum, 1 )->format( 'Y-m-d' ) ); }
-				$o->update_meta_data( '_mro_memento', $azi ); $o->save(); mro_memento_plata( $o ); $o->add_order_note( 'Am trimis clientului un memento de plată.' ); continue;
-			}
-			$u = $t ? mro_transfer_anulare( $t ) : ''; if ( ! $u || $azi < $u || $azi === $u && $ora < 18 ) { continue; }
-			if ( function_exists( 'mro_awb_al' ) && mro_awb_al( $o )[0] ) { continue; } // coletul e facut deja: hotaraste magazinul
-			$o->update_meta_data( '_mro_neplatita', 1 ); $o->set_status( 'cancelled', 'Plata prin transfer nu a ajuns până ' . mro_plata_pana( $o ) . '.' ); $o->save();
+				$t = (string) $o->get_meta( '_mro_plata_pana' ); if ( $t && $azi >= $t ) { $o->update_meta_data( '_mro_plata_pana', mro_adauga_zile_lucratoare( $acum, 1 )->format( 'Y-m-d' ) ); }
+				$o->update_meta_data( '_mro_memento', $azi ); $o->save(); mro_memento_plata( $o ); $o->add_order_note( 'Am trimis clientului un memento de plată.' );
+			} elseif ( 'anulare' === $pas ) { $o->update_meta_data( '_mro_neplatita', 1 ); $o->set_status( 'cancelled', 'Plata prin transfer nu a ajuns până ' . mro_plata_pana( $o ) . '.' ); $o->save(); }
 		}
 	}
 }

@@ -35,6 +35,10 @@ function mro_oferta_scrie( int $id, array $x ): ?object {
 	global $wpdb; if ( isset( $x['linii'] ) ) { $x['rezumat'] = mro_oferta_rezumat( $x['linii'] ); $x += array( 'produs' => $x['linii'][0]['p'] ?? 0, 'cantitate' => $x['linii'][0]['q'] ?? 0 ); $x['linii'] = wp_json_encode( $x['linii'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ); }
 	$id ? $wpdb->update( $wpdb->prefix . 'mro_oferte', $x, array( 'id' => $id ) ) : $wpdb->insert( $wpdb->prefix . 'mro_oferte', $x ); return mro_oferta( $id ?: (int) $wpdb->insert_id, true );
 }
+/** Leaga oferta de comanda ei, o singura data: fals cand tocmai a fost comandata prin alta parte. $in_locul e comanda care se poate inlocui, cea neplatita a aceluiasi client. */
+function mro_oferta_ia( int $id, int $comanda, int $in_locul = 0 ): bool {
+	global $wpdb; $n = $wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->prefix}mro_oferte SET stare = 'comanda', comanda = %d WHERE id = %d AND ( stare <> 'comanda' OR comanda = %d )", $comanda, $id, $in_locul ) ); mro_oferta( $id, true ); return (bool) $n;
+}
 
 /** Starile, cum le vede magazinul. „expirata” se socoteste din termen, „veche” e o cerere de dinainte ca magazinul sa raspunda din panou. */
 function mro_oferta_stari(): array { return array( 'noua' => 'De răspuns', 'trimisa' => 'Ofertă trimisă', 'expirata' => 'A expirat', 'comanda' => 'Comandată', 'inchisa' => 'Închisă', 'veche' => 'Primită' ); }
@@ -86,13 +90,13 @@ function mro_oferta_trimite_email( object $r ): bool {
 	} );
 }
 
-/** Comanda facuta de magazin din oferta, cand clientul o accepta la telefon sau pe email. Livrarea se poate schimba din comanda. */
-function mro_oferta_comanda( object $r ): WC_Order {
+/** Comanda facuta de magazin din oferta, cand clientul o accepta la telefon sau pe email. Livrarea se poate schimba din comanda. Da null cand clientul a comandat-o din site chiar atunci. */
+function mro_oferta_comanda( object $r ): ?WC_Order {
 	$o = wc_create_order( array( 'customer_id' => (int) $r->client, 'status' => 'pending', 'created_via' => 'oferta' ) ); $k = $r->client ? new WC_Customer( (int) $r->client ) : null; $a = $k && $k->get_billing_city() ? $k->get_billing() : array(); $n = explode( ' ', trim( $r->nume ), 2 );
 	$b = array_filter( $a ) + array_filter( array( 'first_name' => $n[0], 'last_name' => $n[1] ?? '', 'phone' => $r->telefon, 'country' => WC()->countries->get_base_country() ) ); $b['email'] = $r->email; if ( $r->firma ) { $b['company'] = $r->firma; } $o->set_address( $b, 'billing' ); if ( $a ) { $o->set_address( array_filter( $k->get_shipping_city() ? $k->get_shipping() : $a ), 'shipping' ); }
 	if ( $r->firma && $r->cui && function_exists( 'mro_firma_smartbill' ) ) { $o->update_meta_data( '_billing_tip', 'pj' ); $o->update_meta_data( '_billing_cui', $r->cui ); mro_firma_smartbill( $o, true, $r->cui, '' ); }
 	foreach ( $r->linii as $l ) { $p = wc_get_product( $l['p'] ); if ( ! $p ) { continue; } $s = mro_oferta_linie_suma( $l )[1]; $i = $o->get_item( $o->add_product( $p, $l['q'], array( 'subtotal' => $s, 'total' => $s ) ) ); $i->update_meta_data( '_mro_oferta', (int) $r->id ); $i->save(); }
 	if ( null !== $r->transport ) { $k = $o->get_items_tax_classes(); $s = new WC_Order_Item_Shipping(); $s->set_method_title( 'Transport' ); $s->set_total( mro_imparte_tva( (float) $r->transport, $k ? WC_Tax::get_base_tax_rates( in_array( '', $k, true ) ? '' : (string) reset( $k ) ) : array() )[0] ); $o->add_item( $s ); }
 	$o->update_meta_data( '_mro_oferta_nr', (int) $r->id ); if ( $r->limba && 'ro' !== $r->limba ) { $o->update_meta_data( '_mro_limba', $r->limba ); } $o->calculate_totals(); $o->save(); $o->add_order_note( "Din oferta #$r->id. " . ( $r->nota ? "Mesajul către client: $r->nota" : '' ) );
-	mro_oferta_scrie( (int) $r->id, array( 'stare' => 'comanda', 'comanda' => $o->get_id() ) ); return $o;
+	if ( ! mro_oferta_ia( (int) $r->id, $o->get_id() ) ) { $o->delete( true ); return null; } return $o;
 }

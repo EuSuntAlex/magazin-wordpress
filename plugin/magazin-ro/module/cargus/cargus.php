@@ -122,8 +122,9 @@ final class MRO_Cargus extends MRO_Curier {
 	public function ghid(): array { return array( 'Deschide comanda și apasă <b>Generează AWB Cargus</b>, la <b>Expediere</b>.', 'Apasă <b>Printează eticheta</b> și lipește-o pe colet. Dacă ai greșit ceva, apasă <b>Șterge AWB-ul</b> înainte să vină curierul.' ); }
 	/** AWB-ul, facut de plugin. Da motivul pentru care nu s-a putut, sau ''. */
 	public function fa_awb( WC_Order $o ): string {
-		if ( ! $this->e() || ! is_callable( array( 'Cargus_Admin', 'cargus_create_awb' ) ) ) { return 'Lipsește pluginul Cargus sau versiunea lui nu e cunoscută.'; } if ( '' !== $this->awb( $o ) ) { return ''; }
-		unset( self::$sterse[ $o->get_id() ] ); try { $r = Cargus_Admin::cargus_create_awb( $o->get_id() ); } catch ( Throwable $e ) { return mro_text_scurt( $e->getMessage() ); } wp_cache_delete( $o->get_id(), 'post_meta' ); if ( '' !== $this->awb( wc_get_order( $o->get_id() ) ) ) { return ''; }
+		if ( ! $this->e() || ! is_callable( array( 'Cargus_Admin', 'cargus_create_awb' ) ) ) { return 'Lipsește pluginul Cargus sau versiunea lui nu e cunoscută.'; } $z = "mro_cargus_{$o->get_id()}"; if ( ! mro_zavor( $z, 120 ) ) { return 'AWB-ul se face chiar acum. Reîncarcă pagina.'; }
+		try { mro_proaspat( $o->get_id() ); if ( '' !== $this->awb( $o ) ) { return ''; } unset( self::$sterse[ $o->get_id() ] ); $r = Cargus_Admin::cargus_create_awb( $o->get_id() ); wp_cache_delete( $o->get_id(), 'post_meta' ); if ( '' !== $this->awb( $o ) ) { return ''; } }
+		catch ( Throwable $e ) { return mro_text_scurt( $e->getMessage() ); } finally { mro_descuie( $z ); }
 		return is_array( $r ) && ! empty( $r['message'] ) ? mro_text_scurt( wp_strip_all_tags( is_string( $r['message'] ) ? $r['message'] : (string) wp_json_encode( $r['message'], JSON_UNESCAPED_UNICODE ) ) ) : 'Cargus nu a dat un număr de AWB. Verifică adresa și setările contului.';
 	}
 	/** Sterge AWB-ul la Cargus, apoi din comanda. */

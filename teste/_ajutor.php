@@ -11,10 +11,16 @@ class Client {
 	public function pune( int $id, int $q = 1, array $x = array() ) { return $this->cere( get_permalink( wc_get_product( $id )->get_parent_id() ?: $id ), array( 'add-to-cart' => wc_get_product( $id )->get_parent_id() ?: $id, 'quantity' => $q ) + ( wc_get_product( $id )->is_type( 'variation' ) ? array( 'variation_id' => $id ) + wc_get_product( $id )->get_variation_attributes() : array() ) + $x ); }
 	public function intra( string $u, string $p ): bool { $this->cere( '/wp-login.php' ); $this->cere( '/wp-login.php', array( 'log' => $u, 'pwd' => $p, 'wp-submit' => 'x', 'testcookie' => 1, 'redirect_to' => home_url( '/contul-meu/' ) ) ); return ! str_contains( $this->url, 'wp-login' ); }
 	public function cookie( ?array $l = null ): array { foreach ( $l ?? array() as $x ) { curl_setopt( $this->ch, CURLOPT_COOKIELIST, $x ); } return curl_getinfo( $this->ch, CURLINFO_COOKIELIST ); }
-	public function comanda( array $x = array() ) {
+	/** Ce ar trimite formularul de comanda, cu $x completat de client. */
+	public function formular( array $x = array() ): array {
 		$h = $this->cere( '/comanda/' ); preg_match( '/name="woocommerce-process-checkout-nonce" value="([^"]+)"/', $h, $m );
-		$r = $this->cere( '/?wc-ajax=checkout', $x + array( 'woocommerce-process-checkout-nonce' => $m[1] ?? '', 'billing_tip' => 'pf', 'billing_first_name' => 'Ana', 'billing_last_name' => 'Test', 'billing_country' => 'RO', 'billing_address_1' => 'Str. Test 1', 'billing_city' => 'Cluj-Napoca', 'billing_state' => 'CJ', 'billing_postcode' => '400001', 'billing_phone' => '0700000001', 'billing_email' => 'ana@client.test', 'payment_method' => 'cod', 'terms' => 1, 'terms-field' => 1 ) );
-		return json_decode( $r, true ) ?: array( 'result' => 'gol', 'messages' => substr( $r, 0, 300 ) );
+		return $x + array( 'woocommerce-process-checkout-nonce' => $m[1] ?? '', 'billing_tip' => 'pf', 'billing_first_name' => 'Ana', 'billing_last_name' => 'Test', 'billing_country' => 'RO', 'billing_address_1' => 'Str. Test 1', 'billing_city' => 'Cluj-Napoca', 'billing_state' => 'CJ', 'billing_postcode' => '400001', 'billing_phone' => '0700000001', 'billing_email' => 'ana@client.test', 'payment_method' => 'cod', 'terms' => 1, 'terms-field' => 1 );
+	}
+	public function comanda( array $x = array() ) { $r = $this->cere( '/?wc-ajax=checkout', $this->formular( $x ) ); return json_decode( $r, true ) ?: array( 'result' => 'gol', 'messages' => substr( $r, 0, 300 ) ); }
+	/** Mai multe formulare trimise chiar in aceeasi clipa: [[clientul, adresa, datele]]. Da raspunsurile, in aceeasi ordine. */
+	public static function deodata( array $l ): array {
+		$m = curl_multi_init(); foreach ( $l as list( $c, $u, $d ) ) { curl_setopt_array( $c->ch, array( CURLOPT_URL => home_url( $u ), CURLOPT_POST => true, CURLOPT_POSTFIELDS => http_build_query( $d ) ) ); curl_multi_add_handle( $m, $c->ch ); }
+		do { curl_multi_exec( $m, $n ); curl_multi_select( $m, 0.05 ); } while ( $n ); $r = array(); foreach ( $l as list( $c ) ) { $r[] = (string) curl_multi_getcontent( $c->ch ); curl_multi_remove_handle( $m, $c->ch ); } wp_cache_flush(); return $r;
 	}
 }
 /** Ce ar trimite browserul dintr-un formular: campurile lui, cu bifele si alegerile de acolo. In $x pui ce completeaza omul; null scoate un camp sau o bifa. */
@@ -29,6 +35,11 @@ function campuri_formular( string $h, string $xpath, array $x = array() ): array
 }
 /** Limitele de incercari pe adresa IP: testele fac intr-un minut cat zece clienti. */
 function fara_limite(): void { global $wpdb; $wpdb->query( "DELETE FROM {$wpdb->prefix}wc_rate_limits" ); $wpdb->query( "DELETE FROM $wpdb->options WHERE option_name LIKE '%transient%mro\\_l\\_%'" ); wp_cache_flush(); }
+/**
+ * $f se petrece „in alt proces”: baza de date se schimba, dar procesul acesta ramane cu ce tinea minte despre produse, comenzi si cupoane, ca atunci cand apesi un buton
+ * intr-o fereastra cat lucreaza o sarcina programata. Optiunile se recitesc, fiindca in ele isi tin starea serverele simulate.
+ */
+function in_alt_proces( callable $f ) { $mem = clone $GLOBALS['wp_object_cache']; try { return $f(); } finally { $GLOBALS['wp_object_cache'] = $mem; wp_cache_flush_group( 'options' ); } }
 function emailuri( string $cauta = '' ): array { $l = array(); foreach ( glob( MAGAZIN_EMAILURI . '/*.html' ) ?: array() as $f ) { $c = (string) file_get_contents( $f ); if ( '' === $cauta || str_contains( $c, $cauta ) ) { $l[] = $c; } } return $l; }
 function setari( string $m, array $v ) { $s = get_option( 'mro_setari' ); $s[ $m ] = $v + ( $s[ $m ] ?? array() ); update_option( 'mro_setari', $s ); }
 /** Porneste un modul oprit la inceputul probei. Isi pune carligele si aici, nu doar in paginile cerute de la server: altfel emailurile trimise din proba ar pleca fara el. */

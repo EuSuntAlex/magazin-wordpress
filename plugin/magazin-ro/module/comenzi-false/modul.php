@@ -6,7 +6,7 @@ return array(
 	'setari' => array(
 		'persoana' => array( 'eticheta' => 'Comenzi pe oră cu același telefon sau email', 'tip' => 'numar', 'implicit' => 5, 'pas' => 1, 'ajutor' => 'Se numără și încercările de plată eșuate. 0 = fără limită.' ),
 		'adresa'   => array( 'eticheta' => 'Comenzi pe oră de la aceeași adresă de internet', 'tip' => 'numar', 'implicit' => 15, 'pas' => 1, 'ajutor' => '0 = fără limită.' ),
-		'api'      => array( 'eticheta' => 'Permite comenzi prin API', 'tip' => 'da_nu', 'implicit' => 0, 'ajutor' => 'Pe aici intră mulți roboți. Pornește-l doar dacă folosești butoanele Apple Pay sau Google Pay ale procesatorului de plăți.' ),
+		'api'      => array( 'eticheta' => 'Permite comenzi prin API', 'tip' => 'da_nu', 'implicit' => 0, 'ajutor' => 'Pe aici intră mulți roboți. Pornește-l doar dacă folosești butoanele Apple Pay sau Google Pay ale procesatorului de plăți. Cât e oprit, un asistent AI poate căuta produse și face un coș, dar comanda o termină clientul, în magazin.' ),
 	),
 	'activare' => fn() => update_option( 'woocommerce_feature_rate_limit_checkout_enabled', 'yes' ), // limita WooCommerce, pentru comenzile prin API
 	'porneste' => function () {
@@ -32,7 +32,19 @@ return array(
 			$plin( $d ) ? wc_add_notice( 'Ai încercat plata de prea multe ori în ultima oră. Alege altă metodă, ' . $contact( 'sau încearcă mai târziu' ) . '.', 'error' ) : $numara( $d );
 		} );
 		// Magazinul foloseste pagina clasica de comanda. Ruta /wc/store/checkout ar primi comenzi pe langa toate verificarile de aici.
-		if ( ! mro_set( 'comenzi-false', 'api' ) ) { add_filter( 'rest_endpoints', fn( $e ) => array_filter( $e, fn( $r ) => ! preg_match( '#^/wc/store(/v\d+)?/checkout#', $r ), ARRAY_FILTER_USE_KEY ) ); }
+		// La fel comanda directa a asistentilor AI (UCP), pe care WooCommerce o porneste singur in magazinele noi. Ei cauta mai departe produse si fac cosul, iar omul il termina in magazin, din formular.
+		if ( ! mro_set( 'comenzi-false', 'api' ) ) {
+			add_filter( 'rest_endpoints', fn( $e ) => array_filter( $e, fn( $r ) => ! preg_match( '#^/wc/(store(/v\d+)?/checkout|ucp/v\d+/checkout-sessions)#', $r ), ARRAY_FILTER_USE_KEY ) );
+			// Sa nu li se spuna ca pot comanda: WooCommerce scoate comanda din ce le arata doar cand cumparatorul are nevoie de cont. Raspunsul e pentru adresele lor; formularul merge fara cont, ca inainte.
+			add_filter( 'woocommerce_checkout_registration_required', fn( $da ) => $da || preg_match( '#/(\.well-known/ucp|llms\.txt)/?$|/wc/ucp/v\d#', (string) wp_parse_url( $_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH ) ) ); // phpcs:ignore
+			// Pagina „Sanatate cumparaturi cu AI” din WooCommerce ar da vina pe alt modul si ar cere sa il dezactivezi: clientul l-ar opri tocmai pe acesta.
+			$ai = array(
+				'Let AI assistants send shoppers to your checkout' => 'Comanda făcută direct de un asistent AI e închisă',
+				'Another plugin has replaced your store’s connection with one that doesn’t support checkout. AI assistants can still find your products, but shoppers who build a cart with them can’t reach your checkout.' => 'Așa e setat magazinul. Asistentul găsește produsele și face coșul, iar clientul termină comanda aici, din formular. Nu ai nimic de reparat.',
+				'In the other plugin, turn off any setting for AI shopping, UCP, or agentic commerce. Or deactivate the plugin.' => 'Dacă vrei totuși să o deschizi: Magazin > Funcții > Protecție la comenzi false > Permite comenzi prin API. Nu dezactiva niciun modul pentru asta.',
+			);
+			add_filter( 'gettext_woocommerce', fn( $t, $o ) => $ai[ $o ] ?? $t, 10, 2 );
+		}
 		add_filter( 'woocommerce_store_api_rate_limit_id', fn( $id ) => is_user_logged_in() ? $id : md5( mro_ip_cheie() ) );
 	},
 );

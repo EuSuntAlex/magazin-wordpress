@@ -19,7 +19,7 @@ namespace {
 			/** Pluginul scrie AWB-ul in tabelul vechi de comenzi si, daca i-ai cerut asta in setari, schimba starea comenzii. */
 			public static function cargus_create_awb( $id ) {
 				$x = curieri_raspuns( 'cargus', 'face', 'bun' ); if ( 'bun' !== $x ) { return array( 'status' => 'error', 'message' => $x ); }
-				update_post_meta( $id, '_cargus_awb', (string) ( 1100000000 + $id ) ); $s = (string) ( get_option( 'woocommerce_cargus_settings' )['order_status_create_awb'] ?? '' ); if ( $s ) { wc_get_order( $id )->update_status( substr( $s, 3 ) ); } return array( 'status' => 'success' );
+				update_option( 'proba_cargus_awb', 1 + (int) get_option( 'proba_cargus_awb' ) ); update_post_meta( $id, '_cargus_awb', (string) ( 1100000000 + $id ) ); $s = (string) ( get_option( 'woocommerce_cargus_settings' )['order_status_create_awb'] ?? '' ); if ( $s ) { wc_get_order( $id )->update_status( substr( $s, 3 ) ); } return array( 'status' => 'success' );
 			}
 		}
 	}

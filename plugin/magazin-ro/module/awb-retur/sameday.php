@@ -58,6 +58,11 @@ function mro_awb_retur_verifica( bool $acum = false ): void {
 		$r = mro_retur_deschis( $o ); if ( ! $r || empty( $r['awb']['nr'] ) || time() - $start > 40 ) { continue; }
 		try { $j = json_decode( (string) $c->sendRequest( ( new \Sameday\Requests\SamedayGetAwbStatusHistoryRequest( rawurlencode( $r['awb']['nr'] ) ) )->buildRequest() )->getBody(), true ); } catch ( Throwable $e ) { continue; }
 		$e = is_array( $j ) ? mro_sameday_citeste( $j ) : array( 'etapa' => '' ); $s = array( '' => '', 'inregistrat' => '', 'livrat' => 'sosit', 'returnat' => 'problema', 'anulat' => 'problema', 'problema' => 'problema', 'refuzat' => 'problema' )[ $e['etapa'] ] ?? 'drum'; if ( ! $s || $s === ( $r['awb']['stare'] ?? '' ) ) { continue; }
-		$r['awb'] = array( 'stare' => $s, 'text' => $e['text'], 'cand' => $e['cand'] ) + $r['awb']; mro_retur_salveaza( $o, $r, 'coletul de retur: ' . rtrim( $e['text'], '. ' ) . '.' );
+		// Cat a raspuns Sameday, poate ai apasat tu ceva la returul asta: vestea se scrie peste cum e el acum, nu peste cum era.
+		$nr = $r['awb']['nr']; $z = "mro_retur_pas_{$o->get_id()}"; if ( ! mro_zavor( $z, 60 ) ) { continue; }
+		try {
+			mro_proaspat( $o->get_id() ); $o = wc_get_order( $o->get_id() ); $r = $o instanceof WC_Order ? mro_retur_deschis( $o ) : null; if ( ! $r || 'acceptat' !== $r['pas'] || $nr !== ( $r['awb']['nr'] ?? '' ) ) { continue; }
+			$r['awb'] = array( 'stare' => $s, 'text' => $e['text'], 'cand' => $e['cand'] ) + $r['awb']; mro_retur_salveaza( $o, $r, 'coletul de retur: ' . rtrim( $e['text'], '. ' ) . '.' );
+		} finally { mro_descuie( $z ); }
 	}
 }

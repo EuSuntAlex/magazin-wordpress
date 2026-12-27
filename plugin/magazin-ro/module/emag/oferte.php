@@ -114,7 +114,8 @@ function mro_emag_trimite( int $secunde = 200 ): void {
 		foreach ( array( array( 1, MRO_Emag::BUCATA, 'mro_emag_trimite_bucata' ), array( 0, 10, 'mro_emag_publica' ) ) as list( $pe, $cate, $f ) ) {
 			while ( ! $iar && $l = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM $t WHERE de_trimis>0 AND pe_emag=%d ORDER BY id LIMIT %d", $pe, $cate ) ) ) { // phpcs:ignore
 				$l = array_filter( $l, function ( $r ) use ( &$vazute ) { $vazute[ $r->id ] = ( $vazute[ $r->id ] ?? 0 ) + 1; return $vazute[ $r->id ] <= 3; } ); if ( ! $l ) { break; } // un rand schimbat mereu nu ne tine aici la nesfarsit
-				$f( $l ); if ( time() > $pana ) { $iar = 5; }
+				// Cat pleaca preturile, clientii cumpara prin alte procese: un rand schimbat intre timp nu se judeca dupa stocul vechi, altfel pe eMAG s-ar vinde o bucata care nu mai e.
+				mro_proaspat( ...array_map( 'intval', array_column( $l, 'produs' ) ) ); $f( $l ); if ( time() > $pana ) { $iar = 5; }
 			}
 		}
 		// Daca nu a avut ce trimite, o problema mai veche nu a trecut: o citire spune daca merge iar.

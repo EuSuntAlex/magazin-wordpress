@@ -76,17 +76,24 @@ function mro_oferta_din_formular( object $r, bool $pleaca ) {
 	return array( 'linii' => $l, 'fara_tva' => (int) $f, 'transport' => $tr, 'pana' => $d, 'nota' => mb_substr( sanitize_textarea_field( wp_unslash( $_POST['nota'] ?? '' ) ), 0, 2000 ) ); // phpcs:ignore
 }
 
+/** Butoanele de sub oferta. Da adresa la care se merge. */
+function mro_oferta_apasat( object $r ): string {
+	$id = (int) $r->id; $u = mro_oferta_panou( $id ); $ce = mro_cere( 'ce' );
+	if ( 'comanda' === $r->stare ) { mro_panou_spune( 'Oferta e deja comandată. Schimbările se fac în comandă.' ); return $u; }
+	if ( 'inchide' === $ce ) { mro_oferta_scrie( $id, array( 'stare' => 'inchisa' ) ); mro_panou_spune( 'Am închis cererea. Linkul trimis clientului nu mai merge.', true ); return mro_oferta_panou(); }
+	$x = mro_oferta_din_formular( $r, 'salveaza' !== $ce ); if ( is_wp_error( $x ) ) { mro_panou_spune( $x->get_error_message() ); return $u; }
+	if ( 'trimite' === $ce ) {
+		$r = mro_oferta_scrie( $id, $x + array( 'stare' => 'trimisa', 'trimis' => current_time( 'mysql', true ) ) ); $ok = mro_oferta_trimite_email( $r );
+		mro_panou_spune( $ok ? "Am trimis oferta la $r->email." : "Emailul către $r->email nu a plecat, dar oferta e gata: trimite clientului linkul de mai jos.", $ok ); return $u;
+	}
+	$r = mro_oferta_scrie( $id, $x + ( 'inchisa' === $r->stare ? array( 'stare' => $r->trimis ? 'trimisa' : 'noua' ) : array() ) ); if ( 'comanda' === $ce ) { $o = mro_oferta_comanda( $r ); if ( ! $o ) { mro_panou_spune( 'Clientul tocmai a comandat din oferta asta, din site.' ); } return $o ? $o->get_edit_order_url() : $u; }
+	mro_panou_spune( 'Am salvat.' . ( 'trimisa' === $r->stare ? ' Oferta e deja la client: prețurile noi se văd din linkul lui.' : '' ), true ); return $u;
+}
+
 function mro_oferte_porneste_pagina(): void {
 	mro_panou_actiune( 'mro_oferta_salveaza', function () {
-		$r = mro_oferta( absint( mro_cere( 'id' ) ), true ); if ( ! $r ) { return mro_oferta_panou(); } $id = (int) $r->id; $u = mro_oferta_panou( $id ); $ce = mro_cere( 'ce' );
-		if ( 'comanda' === $r->stare ) { mro_panou_spune( 'Oferta e deja comandată. Schimbările se fac în comandă.' ); return $u; }
-		if ( 'inchide' === $ce ) { mro_oferta_scrie( $id, array( 'stare' => 'inchisa' ) ); mro_panou_spune( 'Am închis cererea. Linkul trimis clientului nu mai merge.', true ); return mro_oferta_panou(); }
-		$x = mro_oferta_din_formular( $r, 'salveaza' !== $ce ); if ( is_wp_error( $x ) ) { mro_panou_spune( $x->get_error_message() ); return $u; }
-		if ( 'trimite' === $ce ) {
-			$r = mro_oferta_scrie( $id, $x + array( 'stare' => 'trimisa', 'trimis' => current_time( 'mysql', true ) ) ); $ok = mro_oferta_trimite_email( $r );
-			mro_panou_spune( $ok ? "Am trimis oferta la $r->email." : "Emailul către $r->email nu a plecat, dar oferta e gata: trimite clientului linkul de mai jos.", $ok ); return $u;
-		}
-		$r = mro_oferta_scrie( $id, $x + ( 'inchisa' === $r->stare ? array( 'stare' => $r->trimis ? 'trimisa' : 'noua' ) : array() ) ); if ( 'comanda' === $ce ) { $o = mro_oferta_comanda( $r ); return $o->get_edit_order_url(); }
-		mro_panou_spune( 'Am salvat.' . ( 'trimisa' === $r->stare ? ' Oferta e deja la client: prețurile noi se văd din linkul lui.' : '' ), true ); return $u;
+		$id = absint( mro_cere( 'id' ) ); if ( ! mro_oferta( $id ) ) { return mro_oferta_panou(); } $z = "mro_oferta_$id";
+		if ( ! mro_zavor( $z, 60 ) ) { if ( mro_zavor_rand( $z, 60 ) ) { mro_descuie( $z ); } return mro_oferta_panou( $id ); } // apasat de doua ori: al doilea doar asteapta, apoi arata ce a facut primul
+		try { return mro_oferta_apasat( mro_oferta( $id, true ) ); } finally { mro_descuie( $z ); }
 	} );
 }

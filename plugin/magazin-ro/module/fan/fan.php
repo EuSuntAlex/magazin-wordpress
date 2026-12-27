@@ -103,7 +103,7 @@ final class MRO_Fan extends MRO_Curier {
 	public function fa_awb( WC_Order $o, array $x = array() ): string {
 		if ( mro_local() && ! ( defined( 'MRO_FAN_LOCAL' ) && MRO_FAN_LOCAL ) ) { return 'Magazinul rulează pe calculatorul tău, deci nu face AWB-uri adevărate.'; } if ( ! $this->cont() ) { return 'Lipsesc datele contului FAN Courier din setări.'; }
 		$z = "mro_fan_{$o->get_id()}"; if ( ! mro_zavor( $z, 120 ) ) { return 'AWB-ul se face chiar acum. Reîncarcă pagina.'; }
-		try { $o = wc_get_order( $o->get_id() ); return $o->get_meta( '_mro_awb' ) ? '' : $this->cere_awb( $o, $x + $this->propune( $o ) ); } catch ( MRO_Curier_Eroare $e ) { return $e->getMessage(); } finally { mro_descuie( $z ); }
+		try { mro_proaspat( $o->get_id() ); $o = wc_get_order( $o->get_id() ); return $o->get_meta( '_mro_awb' ) ? '' : $this->cere_awb( $o, $x + $this->propune( $o ) ); } catch ( MRO_Curier_Eroare $e ) { return $e->getMessage(); } finally { mro_descuie( $z ); }
 	}
 	private function cere_awb( WC_Order $o, array $x ): string {
 		$punct = $this->la_punct( $o ); $fb = $punct ? (array) $o->get_meta( '_mro_fanbox' ) : array(); $a = $o->get_shipping_address_1() ? 'shipping' : 'billing'; $ia = fn( $k ) => trim( (string) $o->{"get_{$a}_$k"}() );

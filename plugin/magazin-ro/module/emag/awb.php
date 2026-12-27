@@ -47,7 +47,7 @@ final class MRO_Emag_Curier extends MRO_Curier {
 	public function fa_awb( WC_Order $o, array $x = array() ): string {
 		if ( ! mro_emag_pornit() ) { return 'Legătura cu ' . MRO_Emag::nume() . ' nu merge acum, deci AWB-ul nu se poate face.'; } $z = "mro_emag_awb_{$o->get_id()}"; if ( ! mro_zavor( $z, 120 ) ) { return 'AWB-ul se face chiar acum. Reîncarcă pagina.'; }
 		$this->cazut = false; $t = ''; try {
-			$e = MRO_Emag::incearca( "AWB la comanda {$o->get_id()}", function () use ( &$t, $o, $x ) { $o = mro_emag_a_noastra( $o->get_id() ); $t = ! $o ? 'Comanda nu e în contul de vânzător conectat acum.' : ( $o->get_meta( '_mro_awb' ) ? '' : $this->cere_awb( $o, $x + $this->propune( $o ) ) ); } );
+			$e = MRO_Emag::incearca( "AWB la comanda {$o->get_id()}", function () use ( &$t, $o, $x ) { mro_proaspat( $o->get_id() ); $o = mro_emag_a_noastra( $o->get_id() ); $t = ! $o ? 'Comanda nu e în contul de vânzător conectat acum.' : ( $o->get_meta( '_mro_awb' ) ? '' : $this->cere_awb( $o, $x + $this->propune( $o ) ) ); } );
 			return '' === $e ? $t : "S-a oprit la o eroare din magazin: $e. Mai încearcă o dată: dacă AWB-ul s-a făcut totuși, îți spunem.";
 		} catch ( MRO_Curier_Eroare $e ) { $this->cazut = ! $e instanceof MRO_Curier_Refuz; return $e->getMessage(); } finally { mro_descuie( $z ); }
 	}

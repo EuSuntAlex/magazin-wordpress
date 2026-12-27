@@ -146,7 +146,25 @@ function mro_zavor( string $nume, int $secunde ): bool {
 	global $wpdb; $t = time(); $w = $wpdb->prepare( "INSERT IGNORE INTO {$wpdb->options} (option_name, option_value, autoload) VALUES (%s, %s, 'off')", $nume, $t + $secunde );
 	return $wpdb->query( $w ) || $wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->options} SET option_value=%s WHERE option_name=%s AND CAST(option_value AS UNSIGNED) < %d", $t + $secunde, $nume, $t ) ); // phpcs:ignore
 }
+/** Ca mro_zavor(), dar isi asteapta randul, cel mult $rabdare secunde: pentru lucrurile scurte, la care nu merita trimis omul inapoi. */
+function mro_zavor_rand( string $nume, int $secunde, int $rabdare = 5 ): bool { for ( $n = 0; ! ( $am = mro_zavor( $nume, $secunde ) ) && $n < 10 * $rabdare; $n++ ) { usleep( 100000 ); } return $am; }
 function mro_descuie( string $nume ): void { global $wpdb; $wpdb->delete( $wpdb->options, array( 'option_name' => $nume ) ); }
+/**
+ * Uita ce a citit deja procesul. WordPress si WooCommerce citesc o comanda, un produs sau un cupon o singura data si raman cu el pana la sfarsit, deci nu vad ce s-a
+ * schimbat intre timp din alta fereastra. De chemat dupa ce ai prins un zavor si, in lucrarile lungi, inainte de fiecare hotarare; apoi citesti din nou.
+ * $ids: ce citesti acum, pentru serverele care nu pot goli doar memoria procesului (golite de tot, ar incetini magazinul).
+ */
+function mro_proaspat( int ...$ids ): void {
+	if ( wp_cache_supports( 'flush_runtime' ) ) { wp_cache_flush_runtime(); return; }
+	foreach ( $ids as $x ) { foreach ( array( $x, (int) wp_get_post_parent_id( $x ) ) as $id ) { wp_cache_delete( $id, 'posts' ); wp_cache_delete( $id, 'post_meta' ); } }
+	foreach ( array( 'orders', 'order_objects', 'orders_data', 'orders_meta', 'products', 'product_objects', 'coupons' ) as $g ) { WC_Cache_Helper::invalidate_cache_group( $g ); }
+}
+/** Comanda, cum e acum in baza de date, daca mai are una dintre stari. Pentru lucrarile care trec prin multe: pana ii vine randul, poate ai schimbat-o tu. */
+function mro_mai_e( WC_Order $o, string ...$stari ): ?WC_Order { mro_proaspat( $o->get_id() ); $o = wc_get_order( $o->get_id() ); return $o instanceof WC_Order && $o->has_status( $stari ) ? $o : null; }
+/** Opreste o comanda chiar cand o trimite clientul: el citeste $mesaj in formular, iar magazinul nu primeste email de anulare. Doar din drumul comenzii, unde WooCommerce asteapta exceptia. */
+function mro_opreste_comanda( WC_Order $o, string $de_ce, string $mesaj ): never {
+	add_filter( 'woocommerce_email_enabled_cancelled_order', '__return_false', 99 ); $o->update_status( 'cancelled', "Oprită la trimitere: $de_ce Clientul nu a plătit nimic." ); remove_filter( 'woocommerce_email_enabled_cancelled_order', '__return_false', 99 ); throw new Exception( esc_html( $mesaj ) );
+}
 
 /** Trimite un email in sablonul WooCommerce, cu aceleasi culori ca emailurile de comanda. */
 function mro_email( string $catre, string $subiect, string $titlu, string $html, array $antete = array(), array $atasamente = array() ): bool {

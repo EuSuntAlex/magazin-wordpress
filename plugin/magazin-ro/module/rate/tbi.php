@@ -17,7 +17,7 @@ function mro_tbi_raspuns( WC_Order $o ): string {
 }
 /** Pune raspunsul in starea comenzii, o singura data. Unul venit prea tarziu ca sa mai schimbe ceva singur ajunge in „De făcut azi”. */
 function mro_tbi_aplica( int $id ): void {
-	if ( ! mro_zavor( "mro_tbi_$id", 60 ) ) { return; } try { $o = wc_get_order( $id ); if ( $o instanceof WC_Order && mro_tbi_nou( $o ) ) { mro_tbi_pune( $o, mro_tbi_raspuns( $o ) ); } } finally { mro_descuie( "mro_tbi_$id" ); }
+	if ( ! mro_zavor( "mro_tbi_$id", 60 ) ) { return; } try { mro_proaspat( $id ); $o = wc_get_order( $id ); if ( $o instanceof WC_Order && mro_tbi_nou( $o ) ) { mro_tbi_pune( $o, mro_tbi_raspuns( $o ) ); } } finally { mro_descuie( "mro_tbi_$id" ); }
 }
 function mro_tbi_nou( WC_Order $o ): bool { $r = mro_tbi_e( $o ) ? mro_tbi_raspuns( $o ) : ''; return $r && $r !== $o->get_meta( '_mro_tbi' ); }
 function mro_tbi_pune( WC_Order $o, string $r ): void {
@@ -33,7 +33,8 @@ function mro_tbi_ora(): void {
 	$z = (int) mro_set( 'rate', 'zile' );
 	foreach ( wc_get_orders( array( 'type' => 'shop_order', 'status' => array( 'on-hold', 'pending' ), 'payment_method' => 'tbi_bank', 'limit' => -1 ) ) as $o ) {
 		if ( mro_tbi_nou( $o ) ) { mro_tbi_aplica( $o->get_id() ); continue; } $d = $o->get_date_created();
-		if ( $z < 1 || ! $d || $d->getTimestamp() > time() - $z * DAY_IN_SECONDS || function_exists( 'mro_awb_al' ) && mro_awb_al( $o )[0] ) { continue; } // cu AWB facut, hotaraste magazinul
+		if ( $z < 1 || ! $d || $d->getTimestamp() > time() - $z * DAY_IN_SECONDS ) { continue; } $o = mro_mai_e( $o, 'on-hold', 'pending' ); // poate a raspuns chiar cat treceam prin celelalte
+		if ( ! $o || mro_tbi_nou( $o ) || function_exists( 'mro_awb_al' ) && mro_awb_al( $o )[0] ) { continue; } // cu AWB facut, hotaraste magazinul
 		$o->update_status( 'failed', 'tbi bank nu a răspuns în ' . mro_cate( $z, 'zi', 'zile' ) . '.' );
 	}
 }

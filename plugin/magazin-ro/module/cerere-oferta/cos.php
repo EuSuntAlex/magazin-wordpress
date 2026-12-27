@@ -78,7 +78,10 @@ function mro_oferta_porneste_cosul(): void {
 	add_action( 'woocommerce_after_checkout_validation', function ( $d, $e ) { $r = mro_oferta_din( WC()->cart->get_cart() ); $m = $r ? mro_oferta_de_ce_nu( mro_oferta( (int) $r->id, true ) ) : ''; if ( $m ) { $e->add( 'mro_oferta', $m ); } }, 10, 2 );
 	add_action( 'woocommerce_checkout_create_order_line_item', function ( $i, $k, $x ) use ( $are ) { if ( $are( $x ) ) { $i->update_meta_data( '_mro_oferta', (int) $x['mro_oferta'] ); } }, 10, 3 );
 	add_action( 'woocommerce_checkout_create_order', function ( $o ) { $r = mro_oferta_din( WC()->cart->get_cart() ); if ( $r ) { $o->update_meta_data( '_mro_oferta_nr', (int) $r->id ); } else { $o->delete_meta_data( '_mro_oferta_nr' ); } } );
-	add_action( 'woocommerce_checkout_order_created', function ( $o ) { $r = mro_oferta( (int) $o->get_meta( '_mro_oferta_nr' ) ); if ( $r && $o->get_id() !== (int) $r->comanda ) { mro_oferta_scrie( (int) $r->id, array( 'stare' => 'comanda', 'comanda' => $o->get_id() ) ); $o->add_order_note( "Din oferta #$r->id." ); } } );
+	add_action( 'woocommerce_checkout_order_created', function ( $o ) {
+		$r = mro_oferta( (int) $o->get_meta( '_mro_oferta_nr' ) ); if ( ! $r || $o->get_id() === (int) $r->comanda ) { return; }
+		if ( ! mro_oferta_ia( (int) $r->id, $o->get_id(), (int) $r->comanda ) ) { mro_opreste_comanda( $o, "din oferta #$r->id tocmai se făcuse altă comandă.", 'Ai comandat deja produsele din oferta asta.' ); } $o->add_order_note( "Din oferta #$r->id." );
+	} );
 	add_action( 'woocommerce_order_status_cancelled', function ( $id, $o ) { $r = mro_oferta( (int) $o->get_meta( '_mro_oferta_nr' ), true ); if ( $r && 'comanda' === $r->stare && (int) $id === (int) $r->comanda ) { mro_oferta_scrie( (int) $r->id, array( 'stare' => $r->trimis ? 'trimisa' : 'noua', 'comanda' => 0 ) ); } }, 10, 2 );
 	add_filter( 'woocommerce_hidden_order_itemmeta', fn( $l ) => array_merge( $l, array( '_mro_oferta' ) ) );
 	add_action( 'woocommerce_admin_order_data_after_order_details', function ( $o ) { $n = (int) $o->get_meta( '_mro_oferta_nr' ); if ( $n ) { echo '<p class="form-field form-field-wide" style="clear:both"><a href="' . esc_url( mro_oferta_panou( $n ) ) . "\">Din oferta #$n</a></p>"; } } ); // phpcs:ignore

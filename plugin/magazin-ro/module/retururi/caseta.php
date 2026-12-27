@@ -95,7 +95,7 @@ function mro_retur_din_caseta( int $id ): void {
 	$x = isset( $_POST['mro_retur'] ) && is_array( $_POST['mro_retur'] ) ? wp_unslash( $_POST['mro_retur'] ) : array(); $fa = sanitize_key( $x['fa'] ?? '' ); if ( ! $fa ) { return; } // phpcs:ignore
 	// Un singur buton deodata pe comanda: la dublu clic, a doua cerere nu mai face inca o comanda sau inca un AWB.
 	$lacat = "mro_retur_pas_$id"; if ( ! mro_zavor( $lacat, 2 * MINUTE_IN_SECONDS ) ) { $e = new WP_Error( 'retur', 'Ai apăsat deja un buton la returul ăsta. Reîncarcă pagina peste câteva secunde.' ); }
-	else { try { if ( wp_cache_supports( 'flush_runtime' ) ) { wp_cache_flush_runtime(); } $e = mro_retur_apasat( $id, $fa, $x ); } finally { mro_descuie( $lacat ); } }
+	else { try { mro_proaspat( $id ); $e = mro_retur_apasat( $id, $fa, $x ); } finally { mro_descuie( $lacat ); } }
 	if ( is_wp_error( $e ) && class_exists( 'WC_Admin_Meta_Boxes' ) ) { WC_Admin_Meta_Boxes::add_error( $e->get_error_message() ); }
 }
 /** Pasul cerut de buton, daca returul e inca unde il arata pagina. */

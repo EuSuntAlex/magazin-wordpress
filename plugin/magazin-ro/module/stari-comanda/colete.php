@@ -80,7 +80,7 @@ function mro_colete_intreaba( string $k, object $c, array $l, array $cand, int $
 			// Un singur colet la care raspunde cu eroare nu le tine pe loc pe celelalte: trece la coada si incearca urmatorul.
 			$eroare = $e->getMessage(); if ( $e->cont || ++$esec > 1 ) { break; } foreach ( $b as $id => $awb ) { $cand[ $id ] = time() - 30 * MINUTE_IN_SECONDS; } continue;
 		}
-		$esec = 0; $eroare = ''; foreach ( $b as $id => $awb ) { $cand[ $id ] = time(); $o = isset( $v[ $id ] ) ? wc_get_order( $id ) : null; if ( $o ) { mro_colet_aplica( $o, $awb, $v[ $id ], $c->nume ); } }
+		$esec = 0; $eroare = ''; mro_proaspat( ...array_keys( $b ) ); foreach ( $b as $id => $awb ) { $cand[ $id ] = time(); $o = isset( $v[ $id ] ) ? wc_get_order( $id ) : null; if ( $o ) { mro_colet_aplica( $o, $awb, $v[ $id ], $c->nume ); } }
 	}
 	$op = mro_colete_optiune( $k ); if ( $eroare ) { $x = get_option( $op, array() ); update_option( $op, array( 'de_la' => $x['de_la'] ?? time(), 'text' => $eroare ), false ); } elseif ( $n ) { delete_option( $op ); } return $cand;
 }

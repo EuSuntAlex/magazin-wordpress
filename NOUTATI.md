@@ -2,6 +2,15 @@
 
 Ce scrii aici apare în panoul magazinelor lansate, la „Vezi detaliile versiunii”. Scrie pentru cel care are magazinul: ce poate face acum, nu ce s-a schimbat în cod. O funcție nouă vine oprită în magazinele lansate, deci spune și unde se pornește.
 
+## 1.19.1
+
+- Un asistent AI nu mai poate lăsa o comandă direct, pe lângă formularul magazinului. WooCommerce pornise singur posibilitatea asta. El poate căuta în continuare produse și poate face un coș, iar clientul termină comanda la tine în magazin.
+- Un produs pentru peste 18 ani nu se mai poate comanda fără bifa de vârstă nici prin Apple Pay sau Google Pay. Clientul e trimis la pagina de comandă.
+- eMAG: o bucată vândută în magazin chiar când pleacă stocurile ajunge și ea pe eMAG. Înainte, acolo putea rămâne o bucată în plus până a doua zi.
+- Când lucrezi la o comandă chiar în clipa în care se ocupă și magazinul de ea, nu mai iese a doua factură sau al doilea AWB. Iar o comandă pe care tocmai ai trecut-o ca plătită sau anulată rămâne cum ai pus-o.
+- Un card cadou nu mai poate fi cheltuit de două ori, cu două comenzi trimise în aceeași clipă. A doua se oprește, iar clientul află de ce.
+- O ofertă pentru firme devine o singură comandă, chiar dacă apeși de două ori pe „Fă comanda acum” sau clientul comandă din site în aceeași clipă.
+
 ## 1.19.0
 
 - eMAG și Fashion Days: vinzi și acolo fără să ții două evidențe. Prețurile și stocurile pleacă singure din magazin, iar comenzile intră în lista ta, de unde faci AWB-ul, eticheta și factura. Ai nevoie de un cont de vânzător. Se pornește din Magazin > Funcții; în Magazin > eMAG vezi întâi ce s-ar schimba, iar acolo nu se mișcă nimic până nu apeși tu.
