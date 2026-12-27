@@ -1,6 +1,6 @@
 # Magazin WordPress, șablon
 
-WordPress + WooCommerce, cu 103 funcții care se opresc dintr-un comutator. Pentru un client nou schimbi aspectul și scoți ce nu îi trebuie.
+WordPress + WooCommerce, cu 104 funcții care se opresc dintr-un comutator. Pentru un client nou schimbi aspectul și scoți ce nu îi trebuie.
 
 ## Pornire
 
@@ -137,6 +137,7 @@ Pagina Magazin > Funcții e împărțită pe grupurile de mai jos și are căuta
 | `cerere-oferta` (oprit) | Cerere de ofertă | Pentru firme sau produse la comandă: în loc de coș apare „Cere ofertă”. Clientul strânge mai multe produse într-o cerere, tu îi răspunzi cu prețuri din panou, iar oferta acceptată devine comandă. Vezi „Prețuri pentru firme și oferte”. |
 | `cos-abandonat` | Recuperare coș abandonat | Două emailuri către cine a început comanda și nu a terminat-o, cu link care reface coșul. Opțional, reducere în al doilea. |
 | `cumparate-impreuna` | Cumpărate împreună | Pe pagina produsului, un set de produse care se adaugă în coș dintr-un clic, cu reducere opțională. Se alege pe produs, în fila Produse legate. |
+| `emag` (oprit) | eMAG Marketplace | Vinzi și pe eMAG sau Fashion Days, fără două evidențe: prețurile și stocurile pleacă singure din magazin, comenzile de acolo intră în lista ta, iar AWB-ul și factura se fac din ele. Vezi „eMAG Marketplace”. |
 | `limbi` (oprit) | Mai multe limbi | Magazinul întreg și în engleză, la adresele care încep cu `/en/`, cu emailurile comenzii în limba clientului. Textele șablonului vin traduse; produsele, paginile și meniul le traduci în Magazin > Traduceri. Vezi „Mai multe limbi și monede”. |
 | `monede` (oprit) | Prețuri și în alte monede | Clientul alege moneda și vede prețurile la cursul BNR al zilei, iar în coș și la comandă și suma exactă în lei. Comanda, plata și factura rămân în lei. Vezi „Mai multe limbi și monede”. |
 | `newsletter` | Newsletter cu cupon de bun venit | Formular [newsletter], bifă la comandă și fereastră opțională. Abonarea se confirmă pe email, apoi vine cuponul. Lista se exportă în CSV sau ajunge singură în Brevo ori MailPoet, cu funcția `campanii`. |
@@ -453,6 +454,7 @@ Se trec în `integrari` în fișierul clientului și se instalează singure. Ce 
 | Curier GLS | nimic: la fel, cu `gls` | numărul de client, utilizator și parolă MyGLS |
 | Curier Packeta | nimic: la fel, cu `packeta` | parola API și expeditorul |
 | Curier FAN | nimic: e funcția `fan`, fără plugin | ID-ul de client, utilizator și parolă selfAWB |
+| eMAG Marketplace, Fashion Days | nimic: e funcția `emag`, vezi „eMAG Marketplace” | cont de vânzător, un utilizator cu drept la API și adresa IP a serverului trecută în cont |
 | Google: Analytics, Ads, Merchant Center | nimic: codul GTM se scrie la `cookies` | containerul Tag Manager, contul Merchant Center |
 | Meta (Facebook, Instagram) | `facebook-for-woocommerce` | contul de Business, cu pixelul lui |
 | TikTok | `tiktok-for-business` | contul de reclame |
@@ -652,6 +654,40 @@ Pe calculatorul tău nu pleacă nimic la Brevo. Pentru probe cu un cont de test 
 
 Legătura e testată doar cu răspunsuri simulate, după documentația lor. La primul client: un abonat nou, o dezabonare din mesaj și un SMS trimis ție.
 
+### eMAG Marketplace
+
+În fișierul clientului: `"module": { "emag": 1 }` și
+
+```
+"emag": { "platforma": "emag", "adaos": 15, "rezerva": 1 }
+```
+
+`platforma` e `emag` sau `fd` (Fashion Days), `adaos` e procentul pus peste prețul din magazin, pentru comisionul lor, iar `rezerva` câte bucăți păstrezi doar pentru magazin.
+
+Pe găzduire, după mutare:
+
+1. În contul de vânzător faci un utilizator separat, cu drept la API. La Contul meu > Detalii tehnice treci adresa IP cu care serverul iese în internet: o știe firma de găzduire.
+2. Scrii utilizatorul și parola în Magazin > Funcții > eMAG Marketplace. Parola se păstrează criptată și nu merge pe alt domeniu, deci o copie a magazinului nu poate schimba ofertele clientului; după o mutare o scrii din nou.
+3. Magazin > eMAG citește ofertele pe care le are deja și le potrivește cu produsele din magazin, după cod sau codul de bare. Vezi unde diferă prețul și stocul și alegi ale cui prețuri rămân. O ofertă care se potrivește cu un produs nepublicat sau cu altă cotă de TVA rămâne cum e: o legi tot de acolo, după ce îndrepți produsul. Dacă alt program trimite deja prețuri, stocuri sau facturi la eMAG, oprește-l întâi. Până nu apeși „Pornește sincronizarea”, pe eMAG nu se schimbă nimic.
+4. Tot acolo e o adresă de pus în contul de vânzător, ca eMAG să anunțe fiecare comandă nouă. Fără ea, magazinul întreabă la 15 minute.
+
+Cum lucrează:
+
+- **Prețul și stocul** pleacă singure după orice schimbare: o vânzare, o promoție, un import. Pe produs, în fila eMAG, se poate scrie alt preț. Prețul tăiat și zilele de predare puse în contul de vânzător rămân, până când magazinul are o reducere a lui sau scrii tu zilele în setări. Prețul minim și cel maxim, cerute de eMAG, se pun singure, la jumătatea și la dublul prețului. În vacanță, cu comenzile oprite, stocul de acolo devine 0.
+- **Produsele noi**: legi o dată categoriile magazinului de ale lor, în Magazin > eMAG > Categorii, și alegi de unde se iau caracteristicile. Apoi alegi „Da” în fila eMAG a produsului sau bifezi mai multe în listă. Ce îi lipsește unui produs ori de ce l-au respins scrie în Magazin > eMAG. Nu ajung acolo cardurile cadou, produsele care nu se livrează și cele cu un câmp de personalizare obligatoriu. Cele vândute doar la cerere sau de la mai multe bucăți ajung numai dacă le scrii un preț pentru eMAG.
+- **Produsele care sunt doar pe eMAG** se pot aduce în magazin, ca ciorne, cu poze și descriere. După ce le publici, pe eMAG își țin prețul de acolo.
+- **Comenzile** intră în lista obișnuită, cu „(eMAG)” lângă nume, și scad stocul. eMAG nu dă emailul clientului, deci magazinul nu îi scrie nimic: îl anunță ei. Cele aflate în lucru înainte de pornire se termină în contul de vânzător.
+- **AWB-ul și eticheta** se fac din comandă sau din listă, pentru mai multe. Curierul e cel legat în contul de vânzător; la easybox îl alege eMAG. Starea comenzii se schimbă apoi după colet.
+- **Factura** făcută de funcția `facturi` ajunge singură în comanda de pe eMAG, la fel stornoul.
+- **Anularea** se face din comandă, cu un motiv din lista lor. **Retururile, schimbările de produse și banii înapoi** se fac doar în contul de vânzător; cele deschise apar în „De făcut azi”.
+- **Când ceva se strică în magazin** la o comandă sau la un produs, celelalte merg mai departe. Comanda rămâne nouă pe eMAG, apare în „De făcut azi” și în Magazin > eMAG, cu motivul, și se mai încearcă singură. Eroarea întreagă e în WooCommerce > Stare > Jurnale, la sursa „emag”.
+- **Magazin > Profit** nu știe comisionul eMAG: câștigul de acolo e mai mic decât cel arătat.
+- **Dacă oprești funcția**, ofertele rămân pe eMAG cu ultimul stoc trimis. Scoate-le întâi de la vânzare.
+
+Pe calculatorul tău nu pleacă și nu vine nimic. Există `define( 'MRO_EMAG_LOCAL', true );` pentru `site/wp-config.php`, dar nu am găsit la ei un cont de probă: cu ea lucrezi pe ofertele și comenzile adevărate.
+
+Legătura e scrisă după documentația lor publică (API 4.4.9, septembrie 2025) și probată doar cu răspunsuri simulate. Documentația nu spune tot, așa că la primul client compară cu contul de vânzător: totalul și transportul fiecărui fel de comandă, garanția SGR, eticheta la o comandă cu mai multe colete, motivul anulării. Numele stărilor de colet nu sunt publice: unul necunoscut nu schimbă nimic și apare în Magazin > Verificare, iar ce înseamnă scrii în setări.
+
 ## Înainte de lansare
 
 Întâi **Magazin > Verificare** (din terminal: `bin/wp.sh magazin verifica`). Se uită singură la adrese de probă, datele firmei, CUI, IBAN, TVA, plăți, livrare, paginile legale, producătorul pe produse, emailuri, Google, cron, copii de siguranță, autentificarea în doi pași și HTTPS, și spune ce lipsește. Ce scrie la „De reparat acum” oprește exportul; restul se face pe găzduire.
@@ -667,6 +703,7 @@ Pe găzduire, în ordinea asta:
 - [ ] Rate, dacă le are: cardurile, numărul de rate și textul despre dobândă sunt cele din contractul cu procesatorul, iar exemplul de calcul e cel primit de la tbi bank; apoi o comandă prin tbi dusă până la aprobare și una respinsă
 - [ ] Google, Meta, TikTok: rândurile lor din Magazin > Verificare în regulă, apoi o comandă de probă cu bannerul acceptat, care apare o singură dată în fiecare cont
 - [ ] Campanii, dacă le are: cheia Brevo scrisă în Magazin > Funcții, apoi „Verifică și trimite acum” din Magazin > Campanii; un abonat de probă, dezabonat din mesajul primit, trebuie să iasă și din Magazin > Abonați
+- [ ] eMAG, dacă vinde acolo: utilizatorul cu drept la API, adresa IP a serverului trecută în cont, categoriile legate; apoi diferențele din Magazin > eMAG citite împreună cu clientul, înainte de „Pornește sincronizarea”
 - [ ] Adresa versiunilor: rândul „Versiunea magazinului” din Magazin > Verificare trebuie să fie în regulă
 - [ ] Google Drive sau Dropbox legat în Setări > UpdraftPlus, o copie făcută și una restaurată de probă
 - [ ] La urmă, Google: `"indexare": true` sau Setări > Citire
@@ -680,6 +717,8 @@ Ce nu poate vedea verificarea:
 - [ ] Cargus, GLS, Packeta sau FAN: contul scris, apoi, la fiecare, o comandă la adresă și una la punct, AWB-ul, eticheta și anularea lui. Urmărește primele colete până la „Finalizată” și compară suma încasată cu cea din comandă
 - [ ] Locker GLS sau punct Packeta: dimensiunile și greutatea maximă din contract, scrise în Magazin > Funcții
 - [ ] Cargus: după primele colete, textele necunoscute din Magazin > Verificare, lămurite în setări
+- [ ] eMAG: primele comenzi urmărite până la capăt, una cu ramburs, una cu cardul, una la easybox și una anulată. Totalul, AWB-ul, eticheta și factura sunt la fel și în contul de vânzător
+- [ ] eMAG și contabilul: voucherele date de eMAG apar pe factură ca un rând cu minus, iar banii vin de la ei, fără comision. Întreabă-l dacă e bine așa
 - [ ] Produsele care nu se pot returna (făcute la comandă, igienă, perisabile): alese pe produs, la „Se poate returna?”
 - [ ] Magazin mutat de pe alt site: istoricul prețurilor pornește de la zero. În primele 30 de zile, prețul obișnuit trebuie să fie cel mai mic preț practicat înainte de reducere
 - [ ] Textele legale citite de un avocat: sunt un punct de plecare, nu consultanță

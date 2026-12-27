@@ -95,7 +95,7 @@ return array(
 		add_filter( 'mro_liste_comenzi', fn( $l ) => $l + array( 'ridicare' => array( 'gata, așteaptă clientul', '_mro_de_ridicat' ) ) );
 		add_filter( 'mro_de_facut', function ( $l ) {
 			$n = mro_numara_comenzi( '_mro_de_ridicat' ); if ( ! $n ) { return $l; } $t = count( array_filter( wc_get_orders( array( 'type' => 'shop_order', 'limit' => 200, 'meta_query' => array( mro_semn_comanda( '_mro_de_ridicat' ) ) ) ), fn( $o ) => mro_ridicare_pana( $o ) < current_datetime() ) ); // phpcs:ignore
-			$l[] = array( $n, 'comandă gata de ridicat', 'comenzi gata de ridicat', 'admin.php?page=wc-orders&mro_lista=ridicare', $t ? mro_cate( $t, 'a trecut de termen', 'au trecut de termen' ) : '' ); return $l;
+			$l[] = array( $n, 'comandă gata de ridicat', 'comenzi gata de ridicat', 'admin.php?page=wc-orders&mro_lista=ridicare', $t ? $t . ( 1 === $t ? ' a trecut de termen' : ' au trecut de termen' ) : '' ); return $l;
 		} );
 		add_filter( 'mro_verificare', function ( $r ) {
 			if ( ! mro_ridicare_exista() ) { return $r; } $p = array_filter( WC()->payment_gateways()->payment_gateways(), fn( $g ) => 'yes' === $g->enabled && ( 'cod' !== $g->id || mro_ridicare_plata() ) );

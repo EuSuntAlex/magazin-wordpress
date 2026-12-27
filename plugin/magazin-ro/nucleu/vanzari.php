@@ -71,9 +71,19 @@ function mro_schimbata( WC_Order $o ): bool { return (bool) array_filter( $o->ge
 /** Cat s-a dat inapoi in bani, fara produsele schimbate cu altele. */
 function mro_dat_inapoi( WC_Order $o ): float { $s = 0.0; foreach ( $o->get_refunds() as $r ) { $s += mro_rambursare_schimb( $r ) ? 0 : (float) $r->get_amount(); } return $s; }
 
-/** Au venit banii? Un ramburs trecut ca livrat si apoi refuzat are data platii, dar curierul n-a luat nimic. */
+/**
+ * Comanda vine de pe eMAG: clientul le plateste lor, iar tot ei ii dau banii inapoi. Semnele ei, ca si cele de la schimb, se citesc de aici, ca starile si
+ * socotelile sa ramana bune si dupa ce functia „eMAG Marketplace” e oprita sau stearsa.
+ */
+function mro_e_emag( ?WC_Order $o ): bool { return $o && $o->get_meta( '_mro_emag_id' ); }
+/** Se plateste la livrare? In magazin sau pe eMAG. */
+function mro_e_ramburs( WC_Order $o ): bool { return 'cod' === $o->get_payment_method() || ( 'emag' === $o->get_payment_method() && 'ramburs' === $o->get_meta( '_mro_emag_plata' ) ); }
+// Rambursul de pe eMAG se incaseaza ca al nostru: la „Finalizată”, nu cand comanda intra in lucru.
+add_filter( 'woocommerce_payment_complete_order_status', fn( $s, $id, $o = null ) => $o instanceof WC_Order && 'emag' === $o->get_payment_method() && mro_e_ramburs( $o ) ? 'completed' : $s, 10, 3 );
+
+/** Au venit banii? Un ramburs trecut ca livrat si apoi refuzat are data platii, dar curierul n-a luat nimic; pe cei ai unei comenzi eMAG anulate i-a dat inapoi eMAG. */
 function mro_vanzare_incasata( WC_Order $o ): bool {
-	return $o->get_date_paid() && ! $o->has_status( array( 'pending', 'failed', 'on-hold' ) ) && ! mro_schimb_neincheiat( $o ) && ! ( 'cod' === $o->get_payment_method() && $o->has_status( array( 'cancelled', 'refuzata', 'returnata' ) ) && ! $o->get_refunds() && ! $o->get_meta( '_mro_ramburs_primit' ) );
+	return $o->get_date_paid() && ! $o->has_status( array( 'pending', 'failed', 'on-hold' ) ) && ! mro_schimb_neincheiat( $o ) && ! ( ( 'cod' === $o->get_payment_method() || mro_e_emag( $o ) ) && $o->has_status( array( 'cancelled', 'refuzata', 'returnata' ) ) && ! $o->get_refunds() && ! $o->get_meta( '_mro_ramburs_primit' ) );
 }
 
 /** Pe pagina de multumire: vanzarea e buna de numarat? Nu si cand plata n-a mers ori banca nu a confirmat-o inca. */

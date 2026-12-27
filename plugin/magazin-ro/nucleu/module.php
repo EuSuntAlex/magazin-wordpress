@@ -127,7 +127,7 @@ add_filter( 'cron_schedules', function ( $r ) {
 
 // Un modul oprit sau sters nu lasa in pagini codul scurt nescris, de tipul [newsletter].
 add_action( 'init', function () {
-	foreach ( array( 'firma', 'firma_bloc', 'buton_retragere', 'formular_retragere', 'garantie_legala', 'plata_livrare', 'preturi_livrare', 'durata_livrare', 'ridicare_personala', 'setari_cookies', 'favorite', 'vazute_recent', 'newsletter', 'contact', 'urmarire_comanda', 'urmarire_link', 'termen_transfer', 'plata_card', 'cookies_plata', 'cookie_moneda', 'colete_refuzate', 'schimb_produs', 'personalizare', 'cont_firma', 'cerere_oferta', 'campanii', 'stop_mesaje', 'rate', 'rate_date' ) as $s ) {
+	foreach ( array( 'firma', 'firma_bloc', 'buton_retragere', 'formular_retragere', 'garantie_legala', 'plata_livrare', 'preturi_livrare', 'durata_livrare', 'ridicare_personala', 'setari_cookies', 'favorite', 'vazute_recent', 'newsletter', 'contact', 'urmarire_comanda', 'urmarire_link', 'termen_transfer', 'plata_card', 'cookies_plata', 'cookie_moneda', 'colete_refuzate', 'schimb_produs', 'personalizare', 'cont_firma', 'cerere_oferta', 'campanii', 'stop_mesaje', 'rate', 'rate_date', 'emag' ) as $s ) {
 		if ( ! shortcode_exists( $s ) ) {
 			add_shortcode( $s, '__return_empty_string' );
 		}

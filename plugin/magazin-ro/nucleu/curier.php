@@ -131,6 +131,8 @@ abstract class MRO_Curier {
 	public bool $awb_singur = false;
 	/** Pluginul lui nu ii arata clientului punctul ales, deci il aratam noi. */
 	public bool $arata_punct = false;
+	/** Etapele unui colet, cu numele pe care le scrii in setari cand un curier trimite un text necunoscut. „nimic” = nu spune unde e coletul. */
+	const ETAPE = array( 'drum' => 'pe drum', 'livrare' => 'în livrare', 'punct' => 'la punct', 'esuat' => 'negăsit', 'adresa' => 'adresă greșită', 'livrat' => 'livrat', 'refuzat' => 'refuzat', 'retur' => 'se întoarce', 'returnat' => 'întors', 'problema' => 'problemă', '-' => 'nimic' );
 	/** Ce scrie in comanda despre punctul ales. Se copiaza in comanda facuta la un schimb si se sterg cand treci comanda pe alta livrare. */
 	public array $mete = array();
 
@@ -259,5 +261,27 @@ abstract class MRO_Curier {
 		foreach ( array( 'cart_totals', 'review_order' ) as $unde ) {
 			add_action( "woocommerce_{$unde}_after_shipping", function () { $m = $this->fara_punct( WC()->cart ); echo $m ? '<tr class="mro-punct-nu"><td colspan="2">' . esc_html( $this->setare( 'nume_punct' ) . " nu e disponibil: $m" ) . '</td></tr>' : ''; }, 6 );
 		}
+	}
+}
+
+/**
+ * Pentru cei care spun unde e coletul doar in cuvinte, fara o lista publica de stari. Un text neinteles nu schimba nimic: apare in Magazin > Verificare, iar ce inseamna scrii
+ * tu in setari, la „texte”. Clasa are etapa( $text ), care se uita intai in ale_tale() si abia apoi la cuvintele ei.
+ */
+trait MRO_Curier_Texte {
+	private function simplu( string $t ): string { return trim( preg_replace( '/[^a-z0-9]+/', ' ', strtolower( remove_accents( $t ) ) ) ); }
+	/** Randurile „textul lor | etapa” din setari. */
+	private function ale_tale(): array {
+		static $r = array(); $s = (string) $this->setare( 'texte' ); if ( isset( $r[ $s ] ) ) { return $r[ $s ]; } $l = array();
+		foreach ( preg_split( '/\R/', $s ) as $x ) { $p = array_map( 'trim', explode( '|', $x ) ); $e = isset( $p[1] ) ? array_search( $this->simplu( $p[1] ), array_map( array( $this, 'simplu' ), self::ETAPE ), true ) : false; if ( $e && '' !== $p[0] ) { $l[ $this->simplu( $p[0] ) ] = $e; } } return $r[ $s ] = $l;
+	}
+	private function necunoscut( string $t ): void { $n = "mro_{$this->cheie}_necunoscute"; $l = (array) get_option( $n, array() ); $k = $this->simplu( $t ); if ( '' === $k || isset( $l[ $k ] ) || isset( $this->ale_tale()[ $k ] ) ) { return; } $l[ $k ] = array( $t, time() ); update_option( $n, array_slice( $l, -20, null, true ), false ); }
+	/** Textele primite de la ei pe care nu le stim si la care nu ai raspuns inca. */
+	public function de_lamurit(): array { return array_values( array_filter( array_map( fn( $x ) => (string) $x[0], (array) get_option( "mro_{$this->cheie}_necunoscute", array() ) ), fn( $t ) => '' === $this->etapa( $t ) ) ); }
+	/** Randurile din setari in care etapa nu e scrisa ca in lista. */
+	private function randuri_gresite(): array { $r = array(); foreach ( preg_split( '/\R/', (string) $this->setare( 'texte' ) ) as $x ) { if ( '' !== trim( $x ) && ! isset( $this->ale_tale()[ $this->simplu( explode( '|', $x )[0] ) ] ) ) { $r[] = trim( $x ); } } return $r; }
+	private function verifica_texte( array $r ): array {
+		$n = $this->de_lamurit(); $g = $this->randuri_gresite(); if ( ! $n && ! $g ) { return $r; }
+		$r[] = mro_rand( "Stările de la {$this->nume}", array( $g ? "Rânduri scrise greșit la „Texte de la {$this->nume}”: " . implode( '; ', $g ) . '.' : '', $n ? "{$this->nume} a trimis " . mro_cate( count( $n ), 'text pe care nu îl cunoaștem', 'texte pe care nu le cunoaștem' ) . ', deci nu schimbă starea comenzii: „' . implode( '”, „', array_slice( $n, 0, 5 ) ) . '”. Scrie în setări ce înseamnă.' : '' ), '', 'lansare', "admin.php?page=magazin-ro#modul-{$this->cheie}" ); return $r;
 	}
 }

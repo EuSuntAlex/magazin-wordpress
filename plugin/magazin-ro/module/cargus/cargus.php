@@ -8,6 +8,7 @@ defined( 'ABSPATH' ) || exit;
 if ( class_exists( 'MRO_Cargus', false ) ) { return; }
 
 final class MRO_Cargus extends MRO_Curier {
+	use MRO_Curier_Texte;
 	public string $cheie = 'cargus'; public string $nume = 'Cargus'; public string $plugin = 'cargus';
 	public array $mete = array( '_selected_cargus_location', '_selected_cargus_location_name' ); private static ?string $jeton = null;
 
@@ -79,7 +80,7 @@ final class MRO_Cargus extends MRO_Curier {
 			if ( ! is_array( $c ) ) { continue; } $l = array();
 			foreach ( (array) ( $c['Event'] ?? array() ) as $x ) {
 				$t = mro_text_scurt( sanitize_text_field( (string) ( $x['Description'] ?? '' ) ) ); if ( '' === $t ) { continue; } $e = $this->etapa( $t ); if ( '' === $e ) { $this->necunoscut( $t ); }
-				$l[] = array( 'cod' => (string) ( $x['EventId'] ?? '' ) ?: $t, 'etapa' => $e, 'text' => $t, 'cand' => $this->ora( (string) ( $x['Date'] ?? '' ) ) );
+				$l[] = array( 'cod' => (string) ( $x['EventId'] ?? '' ) ?: $t, 'etapa' => '-' === $e ? '' : $e, 'text' => $t, 'cand' => $this->ora( (string) ( $x['Date'] ?? '' ) ) );
 			}
 			$fiecare[] = mro_colet_din_istoric( $l );
 		}
@@ -109,24 +110,7 @@ final class MRO_Cargus extends MRO_Curier {
 		) as $e => $r ) { if ( preg_match( $r, $t ) ) { return $e; } }
 		return '';
 	}
-	private function simplu( string $t ): string { return trim( preg_replace( '/[^a-z0-9]+/', ' ', strtolower( remove_accents( $t ) ) ) ); }
-	/** Randurile „textul de la Cargus | etapa” din setari. */
-	private function ale_tale(): array {
-		static $r = array(); $s = (string) $this->setare( 'texte' ); if ( isset( $r[ $s ] ) ) { return $r[ $s ]; } $l = array();
-		foreach ( preg_split( '/\R/', $s ) as $x ) { $p = array_map( 'trim', explode( '|', $x ) ); $e = isset( $p[1] ) ? array_search( $this->simplu( $p[1] ), array_map( array( $this, 'simplu' ), self::ETAPE ), true ) : false; if ( $e && '' !== $p[0] ) { $l[ $this->simplu( $p[0] ) ] = $e; } } return $r[ $s ] = $l;
-	}
-	/** Etapele, cu numele pe care le scrii in setari. „nimic” = text care nu spune unde e coletul. */
-	const ETAPE = array( 'drum' => 'pe drum', 'livrare' => 'în livrare', 'punct' => 'la punct', 'esuat' => 'negăsit', 'adresa' => 'adresă greșită', 'livrat' => 'livrat', 'refuzat' => 'refuzat', 'retur' => 'se întoarce', 'returnat' => 'întors', 'problema' => 'problemă', '-' => 'nimic' );
-	private function necunoscut( string $t ): void { $l = (array) get_option( 'mro_cargus_necunoscute', array() ); $k = $this->simplu( $t ); if ( isset( $l[ $k ] ) || isset( $this->ale_tale()[ $k ] ) ) { return; } $l[ $k ] = array( $t, time() ); update_option( 'mro_cargus_necunoscute', array_slice( $l, -20, null, true ), false ); }
-	/** Textele primite de la ei pe care nu le stim si la care nu ai raspuns inca. */
-	public function de_lamurit(): array { return array_values( array_filter( array_map( fn( $x ) => (string) $x[0], (array) get_option( 'mro_cargus_necunoscute', array() ) ), fn( $t ) => '' === $this->etapa( $t ) ) ); }
-	/** Randurile din setari in care etapa nu e scrisa ca in lista. */
-	private function randuri_gresite(): array { $r = array(); foreach ( preg_split( '/\R/', (string) $this->setare( 'texte' ) ) as $x ) { if ( '' !== trim( $x ) && ! isset( $this->ale_tale()[ $this->simplu( explode( '|', $x )[0] ) ] ) ) { $r[] = trim( $x ); } } return $r; }
-
-	public function verifica( array $r ): array {
-		$r = parent::verifica( $r ); $n = $this->de_lamurit(); $g = $this->randuri_gresite(); if ( ! $n && ! $g ) { return $r; }
-		$r[] = mro_rand( 'Stările de la Cargus', array( $g ? 'Rânduri scrise greșit la „Texte de la Cargus”: ' . implode( '; ', $g ) . '.' : '', $n ? 'Cargus a trimis ' . mro_cate( count( $n ), 'text pe care nu îl cunoaștem', 'texte pe care nu le cunoaștem' ) . ', deci nu schimbă starea comenzii: „' . implode( '”, „', array_slice( $n, 0, 5 ) ) . '”. Scrie în setări ce înseamnă.' : '' ), '', 'lansare', 'admin.php?page=magazin-ro#modul-cargus' ); return $r;
-	}
+	public function verifica( array $r ): array { return $this->verifica_texte( parent::verifica( $r ) ); }
 
 	/** Butonul de AWB al pluginului e legat de pagina veche de comanda, deci in cea de acum nu apare. Le punem pe ale noastre, care cheama aceeasi functie. */
 	public function expediere( WC_Order $o ): void {

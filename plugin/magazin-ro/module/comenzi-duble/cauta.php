@@ -8,9 +8,9 @@ if ( function_exists( 'mro_dubla_chei' ) ) { return; }
 
 function mro_dubla_chei( WC_Order $o ): array { $t = substr( (string) preg_replace( '/\D/', '', $o->get_billing_phone() ), -9 ); $e = strtolower( trim( $o->get_billing_email() ) ); return array_merge( 9 === strlen( $t ) ? array( "t$t" ) : array(), $e ? array( "e$e" ) : array() ); }
 
-/** Mai poate fi pusa in colet cu alta: are ce sa plece, nu a plecat, nu are AWB si nu e deja unita. Schimburile au drumul lor. */
+/** Mai poate fi pusa in colet cu alta: are ce sa plece, nu a plecat, nu are AWB si nu e deja unita. Schimburile si comenzile de pe eMAG au drumul lor. */
 function mro_dubla_libera( WC_Order $o ): bool {
-	return $o->has_status( array( 'processing', 'on-hold' ) ) && $o->get_shipping_methods() && ! $o->get_meta( '_mro_unita_in' ) && ! $o->get_meta( '_mro_schimb_din' ) && ! $o->get_meta( '_mro_colet_cu' ) && ! $o->get_meta( '_mro_awb' ) && ! ( function_exists( 'mro_awb_al' ) && mro_awb_al( $o )[0] );
+	return $o->has_status( array( 'processing', 'on-hold' ) ) && $o->get_shipping_methods() && ! mro_e_emag( $o ) && ! $o->get_meta( '_mro_unita_in' ) && ! $o->get_meta( '_mro_schimb_din' ) && ! $o->get_meta( '_mro_colet_cu' ) && ! $o->get_meta( '_mro_awb' ) && ! ( function_exists( 'mro_awb_al' ) && mro_awb_al( $o )[0] );
 }
 function mro_dubla_cu_semn( string $s ): array { return '' === $s ? array() : wc_get_orders( array( 'type' => 'shop_order', 'limit' => 50, 'orderby' => 'ID', 'order' => 'ASC', 'meta_key' => '_mro_dubla', 'meta_value' => $s ) ); } // phpcs:ignore
 

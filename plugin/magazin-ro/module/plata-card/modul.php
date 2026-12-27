@@ -7,7 +7,7 @@ defined( 'ABSPATH' ) || exit;
 require_once __DIR__ . '/procesatoare.php';
 if ( ! function_exists( 'mro_plata_online' ) ) {
 	/** Comanda se plateste prin internet, nu la livrare sau prin transfer. */
-	function mro_plata_online( WC_Order $o ): bool { return ! in_array( $o->get_payment_method(), array( '', 'cod', 'bacs', 'cheque' ), true ); }
+	function mro_plata_online( WC_Order $o ): bool { return ! in_array( $o->get_payment_method(), array( '', 'cod', 'bacs', 'cheque', 'emag' ), true ); }
 	/** Linkul de plata din emailuri. Semnatura arata ca a primit emailul, deci nu mai scrie adresa si nu se mai autentifica. */
 	function mro_plata_url( WC_Order $o ): string { return add_query_arg( 'mro_p', mro_plata_semn( $o ), $o->get_checkout_payment_url() ); }
 	function mro_plata_semn( WC_Order $o ): string { return mro_semneaza( 'plata|' . $o->get_id() . '|' . $o->get_order_key() ); }

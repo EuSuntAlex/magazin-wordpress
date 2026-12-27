@@ -44,7 +44,7 @@ add_action( 'woocommerce_order_status_changed', function ( $id, $din, $in, $o ) 
 		wc_maybe_reduce_stock_levels( $id ); wc_release_stock_for_order( $o ); wc_update_total_sales_counts( $id ); wc_update_coupon_usage_counts( $id );
 		if ( 'yes' === get_option( 'woocommerce_downloads_grant_access_after_payment' ) ) { wc_downloadable_product_permissions( $id ); }
 		if ( ! $o->get_meta( '_mro_plecata' ) ) { $o->update_meta_data( '_mro_plecata', time() ); }
-		if ( ! $o->get_date_paid() && 'cod' !== $o->get_payment_method() ) { $o->set_date_paid( time() ); }
+		if ( ! $o->get_date_paid() && ! mro_e_ramburs( $o ) ) { $o->set_date_paid( time() ); }
 		$o->save(); return;
 	}
 	// Produsele nu mai sunt socotite vandute, iar cuponul se poate folosi din nou.

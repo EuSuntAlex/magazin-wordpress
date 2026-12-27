@@ -3,8 +3,8 @@
 defined( 'ABSPATH' ) || exit;
 if ( function_exists( 'mro_retur_caseta' ) ) { return; }
 
-/** Comenzile in care un retur are sens: au plecat, au fost livrate sau asteapta la noi. */
-function mro_retur_se_poate( WC_Order $o ): bool { return $o->has_status( array( 'on-hold', 'processing', 'expediata', 'completed', 'refuzata', 'returnata' ) ) && mro_retur_ramase( $o ); }
+/** Comenzile in care un retur are sens: au plecat, au fost livrate sau asteapta la noi. La cele de pe eMAG, returul si banii trec prin contul de vanzator. */
+function mro_retur_se_poate( WC_Order $o ): bool { return ! mro_e_emag( $o ) && $o->has_status( array( 'on-hold', 'processing', 'expediata', 'completed', 'refuzata', 'returnata' ) ) && mro_retur_ramase( $o ); }
 
 /** Cererea a venit la timp? Termenul curge de la livrare; la o comanda inca nelivrata, clientul se poate retrage oricand. */
 function mro_retur_la_timp( WC_Order $o, array $r ): array {

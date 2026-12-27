@@ -121,10 +121,11 @@ function mro_acord( string $fel ): bool {
 }
 
 /**
- * Cum s-a platit comanda: „ramburs”, „transfer”, „card” (orice plata prin internet), „credit” (o banca plateste magazinul, iar clientul ii da ei ratele) sau ''.
+ * Cum s-a platit comanda: „ramburs”, „transfer”, „card” (orice plata prin internet), „credit” (o banca plateste magazinul, iar clientul ii da ei ratele), „emag”
+ * (banii ii ia si ii da inapoi eMAG, oricum ar fi platit clientul) sau ''.
  * De aici se stie unde se intorc banii la un retur si daca factura e deja incasata.
  */
-function mro_fel_plata( WC_Order $o ): string { return (string) apply_filters( 'mro_fel_plata', array( '' => '', 'other' => '', 'cod' => 'ramburs', 'bacs' => 'transfer', 'cheque' => 'transfer' )[ $o->get_payment_method() ] ?? 'card', $o ); }
+function mro_fel_plata( WC_Order $o ): string { return (string) apply_filters( 'mro_fel_plata', array( '' => '', 'other' => '', 'cod' => 'ramburs', 'bacs' => 'transfer', 'cheque' => 'transfer', 'emag' => 'emag' )[ $o->get_payment_method() ] ?? 'card', $o ); }
 
 /** Mesajul unui serviciu din afara, bun de aratat omului: fara taguri, pe un rand, cel mult $n litere. */
 function mro_text_scurt( string $t, int $n = 240 ): string { return mb_substr( trim( (string) preg_replace( array( '/<.*/s', '/\s+/' ), array( '', ' ' ), $t ) ), 0, $n ); }

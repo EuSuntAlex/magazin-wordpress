@@ -2,6 +2,11 @@
 
 Ce scrii aici apare în panoul magazinelor lansate, la „Vezi detaliile versiunii”. Scrie pentru cel care are magazinul: ce poate face acum, nu ce s-a schimbat în cod. O funcție nouă vine oprită în magazinele lansate, deci spune și unde se pornește.
 
+## 1.19.0
+
+- eMAG și Fashion Days: vinzi și acolo fără să ții două evidențe. Prețurile și stocurile pleacă singure din magazin, iar comenzile intră în lista ta, de unde faci AWB-ul, eticheta și factura. Ai nevoie de un cont de vânzător. Se pornește din Magazin > Funcții; în Magazin > eMAG vezi întâi ce s-ar schimba, iar acolo nu se mișcă nimic până nu apeși tu.
+- Un produs nou îl pui pe eMAG din fila lui sau mai multe deodată, din lista de produse. Ce îi lipsește ori de ce l-au respins scrie lângă el, în Magazin > eMAG.
+
 ## 1.18.0
 
 - Cargus, GLS, Packeta și FAN Courier, pe lângă Sameday sau în locul lui: livrare la adresă sau la un punct de ridicare, cu prețurile tale, pe zone, și cu transport gratuit peste prag. Clientul alege curierul la comandă. Ai nevoie de contract cu fiecare. Se pornesc din Magazin > Funcții, iar ce mai lipsește apare în Magazin > Verificare.

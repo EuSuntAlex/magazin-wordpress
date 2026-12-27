@@ -7,11 +7,11 @@ defined( 'ABSPATH' ) || exit;
 foreach ( array( 'colete', 'sameday' ) as $f ) { require_once __DIR__ . "/$f.php"; }
 return array(
 	'titlu' => 'Starea comenzii după colet', 'grup' => 'comanda',
-	'descriere' => 'Stări noi: Expediată, Refuzată, Returnată. Magazinul întreabă curierul la 15 minute ce s-a întâmplat cu coletele și schimbă singur starea: livrat înseamnă Finalizată, refuzat sau neridicat înseamnă Refuzată și nu se mai numără ca vânzare. Merge cu Sameday, Cargus, GLS, Packeta și FAN Courier, dacă au contul conectat. La alt curier, AWB-ul scris în comandă o trece în Expediată.',
+	'descriere' => 'Stări noi: Expediată, Refuzată, Returnată. Magazinul întreabă curierul la 15 minute ce s-a întâmplat cu coletele și schimbă singur starea: livrat înseamnă Finalizată, refuzat sau neridicat înseamnă Refuzată și nu se mai numără ca vânzare. Merge cu Sameday, Cargus, GLS, Packeta și FAN Courier, dacă au contul conectat, și la comenzile de pe eMAG. La alt curier, AWB-ul scris în comandă o trece în Expediată.',
 	'setari' => array(
 		'sameday'  => array( 'eticheta' => 'Schimbă starea după ce spune curierul', 'tip' => 'da_nu', 'implicit' => 1, 'ajutor' => 'Cere contul curierului conectat. Oprit, schimbi tu starea din lista de comenzi.' ),
 		'stoc'     => array( 'eticheta' => 'La „Returnată”, produsele intră înapoi în stoc', 'tip' => 'da_nu', 'implicit' => 1, 'ajutor' => 'Oprește-l dacă verifici întâi produsele întoarse și corectezi stocul de mână.' ),
-		'awb_auto' => array( 'eticheta' => 'AWB făcut singur, la câte minute după comandă (0 = oprit)', 'tip' => 'numar', 'implicit' => 0, 'pas' => '1', 'ajutor' => 'Minutele îți lasă timp să oprești o comandă greșită. Doar pentru livrările Sameday, cu un punct de ridicare implicit ales în setările lor, și FAN Courier. Dacă nu reușește, apare în „De făcut azi”.' ),
+		'awb_auto' => array( 'eticheta' => 'AWB făcut singur, la câte minute după comandă (0 = oprit)', 'tip' => 'numar', 'implicit' => 0, 'pas' => '1', 'ajutor' => 'Minutele îți lasă timp să oprești o comandă greșită. Doar pentru livrările Sameday, cu un punct de ridicare implicit ales în setările lor, FAN Courier și comenzile de pe eMAG. Dacă nu reușește, apare în „De făcut azi”.' ),
 	),
 	'porneste' => function () {
 		mro_cron( 'mro_colete', 'mro_15min' ); add_action( 'mro_colete', 'mro_colete_verifica' );
@@ -31,7 +31,7 @@ return array(
 		// Ce ramane de facut la o comanda. Semnele se sterg cand schimbi starea, adica dupa ce te-ai ocupat de ea.
 		add_action( 'woocommerce_order_status_changed', function ( $id, $din, $in, $o ) {
 			$semne = array_filter( array( '_mro_colet_problema', '_mro_de_rambursat' ), fn( $k ) => '' !== $o->get_meta( $k ) );
-			$datorie = in_array( $in, array( 'returnata', 'cancelled' ), true ) && 'cod' !== $o->get_payment_method() && $o->get_date_paid() && (float) $o->get_total() - (float) $o->get_total_refunded() > 0 && ! mro_schimb_neincheiat( $o );
+			$datorie = in_array( $in, array( 'returnata', 'cancelled' ), true ) && 'cod' !== $o->get_payment_method() && ! mro_e_emag( $o ) && $o->get_date_paid() && (float) $o->get_total() - (float) $o->get_total_refunded() > 0 && ! mro_schimb_neincheiat( $o );
 			foreach ( $semne as $k ) { $o->delete_meta_data( $k ); } if ( $datorie ) { $o->update_meta_data( '_mro_de_rambursat', 1 ); } if ( $semne || $datorie ) { $o->save(); }
 		}, 20, 4 );
 		add_action( 'woocommerce_order_refunded', function ( $id ) { $o = wc_get_order( $id ); if ( $o && $o->get_meta( '_mro_de_rambursat' ) ) { $o->delete_meta_data( '_mro_de_rambursat' ); $o->save(); } } );

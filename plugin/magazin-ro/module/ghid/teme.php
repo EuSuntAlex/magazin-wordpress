@@ -8,6 +8,7 @@ function mro_ghid_teme(): array {
 	$a = fn( string $u, string $t ) => '<a href="' . esc_url( str_starts_with( $u, '#' ) ? $u : admin_url( $u ) ) . '">' . $t . '</a>'; $l = array();
 	$sameday = function_exists( 'mro_sameday_cont' ) && mro_activ( 'sameday' ) && mro_sameday_e() && mro_sameday_cont(); $stari = mro_activ( 'stari-comanda' ); $awb = mro_activ( 'awb' ); $liste = mro_activ( 'lista-pregatire' ); $facturi = function_exists( 'mro_facturi_merg' ) && mro_activ( 'facturi' ) && mro_facturi_merg(); $ridicare = function_exists( 'mro_ridicare_exista' ) && mro_activ( 'ridicare' ) && mro_ridicare_exista();
 	$bani = ! ( function_exists( 'mro_angajat_fara_bani' ) && mro_activ( 'angajati' ) ) || ! mro_angajat_fara_bani(); $produse = current_user_can( 'edit_products' ); $sef = current_user_can( 'manage_woocommerce' ); $comenzi = 'admin.php?page=wc-orders'; $legati = array_filter( mro_curieri_legati(), fn( $c ) => $c->e() && $c->cont() ); $singur = ( $sameday || $legati ) && $stari && mro_set( 'stari-comanda', 'sameday' ); $tbi = function_exists( 'mro_tbi_e' ) && mro_activ( 'rate' ) && mro_set( 'rate', 'tbi' );
+	$emag = function_exists( 'mro_emag_pornit' ) && mro_activ( 'emag' ) && mro_emag_pornit();
 
 	$l['comanda'] = array( 'Pregătești o comandă', array(
 		'De pregătit sunt comenzile <b>În procesare</b>. Cele <b>În așteptare</b> își așteaptă banii prin transfer: când îi vezi în cont, treci comanda în <b>În procesare</b>.' . ( $tbi ? ' Pe cele în rate nu le muta: ' . $a( '#ghid-rate', 'trec singure' ) . ' când răspunde banca.' : '' ),
@@ -52,6 +53,14 @@ function mro_ghid_teme(): array {
 		), array( 'Banca s-a răzgândit după ce comanda a pornit? O găsești în <b>De făcut azi</b>, iar pe ea scrie ce ai de făcut.' ), array( "$comenzi&status=wc-on-hold", 'Deschide comenzile care așteaptă' ) );
 	}
 
+	if ( $emag && mro_set( 'emag', 'comenzi' ) ) {
+		$l['emag'] = array( 'Vine o comandă de pe eMAG', array(
+			'Intră singură în lista de comenzi, cu numele clientului și „eMAG” lângă el. O pregătești ca pe oricare.',
+			$awb ? 'Deschide comanda. La <b>Expediere</b> verifică greutatea și numărul de colete, apoi apasă <b>Generează AWB</b>. Curierul și suma de încasat le știe eMAG.' : 'AWB-ul îl faci din contul de vânzător.', $awb ? 'Apasă <b>Printează eticheta</b> și lipește-o pe colet. La mai multe comenzi, bifează-le în listă și alege <b>eMAG: generează AWB-urile</b>, apoi <b>eMAG: printează etichetele</b>.' : '',
+			$facturi && mro_set( 'emag', 'factura' ) ? 'Factura ajunge singură în comanda de pe eMAG.' : 'Factura o încarci în comandă, din contul de vânzător.',
+		), array( 'Nu o poți trimite? Deschide comanda și, în caseta <b>eMAG</b>, alege motivul și apasă <b>Anulează comanda</b>. Se anulează și acolo.', 'Clientul vrea alt produs, altă adresă sau banii înapoi? Toate se fac din contul de vânzător, iar schimbările ajung singure aici.', 'Ce ai de verificat apare în <b>De făcut azi</b>.' ), array( "$comenzi&mro_lista=emag-toate", 'Deschide comenzile de pe eMAG' ) );
+	}
+
 	if ( $ridicare ) {
 		$l['ridicare'] = array( 'Clientul vine după comandă', array( 'Pregătește produsele ca la orice comandă, dar fără AWB.', 'Deschide comanda și apasă <b>E gata, anunță clientul</b>. Primește pe email adresa, programul și ziua până la care îi păstrezi produsele.', 'După ce le ia, treci comanda în <b>Finalizată</b>.' ), array( 'Comenzile neluate la timp apar în <b>De făcut azi</b>.' ), array() );
 	}
@@ -74,15 +83,20 @@ function mro_ghid_teme(): array {
 	}
 
 	if ( $produse ) {
-		$tva = wc_tax_enabled() && wc_prices_include_tax() ? ', cu TVA' : ''; $prod = mro_activ( 'siguranta-produs' ); $fise = array_map( fn( $f ) => '<b>' . $f['fila'] . '</b>', array_values( mro_fise() ) );
+		$tva = wc_tax_enabled() && wc_prices_include_tax() ? ', cu TVA' : ''; $prod = mro_activ( 'siguranta-produs' ); $fise = array_map( fn( $f ) => '<b>' . $f['fila'] . '</b>', array_values( array_filter( mro_fise(), fn( $f ) => $f['lipsa'] ) ) );
 		$l['produs'] = array( 'Adaugi un produs', array(
 			'Scrie numele, apoi descrierea: din ce e făcut, cât e de mare, cum se îngrijește.', 'La <b>Imagine produs</b> pui poza principală, iar la <b>Galerie cu produse</b> pe celelalte.', "La <b>Date produs</b>, în <b>Generale</b>, scrie <b>Preț obișnuit</b>, în lei$tva.",
-			'În <b>Inventar</b> bifează <b>Urmărește cantitatea din stoc pentru acest produs</b> și scrie câte ai. În <b>Livrare</b> scrie greutatea și dimensiunile' . ( mro_curieri_legati() ? ': după ele magazinul știe dacă încape la un punct de ridicare.' : ( mro_activ( 'sameday' ) ? ': după ele magazinul știe dacă încape la easybox.' : '.' ) ),
+			'În <b>Inventar</b> bifează <b>Urmărește cantitatea din stoc pentru acest produs</b> și scrie câte ai. În <b>Livrare</b> scrie greutatea și dimensiunile' . ( array_filter( mro_curieri_legati(), fn( $c ) => $c->e() ) ? ': după ele magazinul știe dacă încape la un punct de ridicare.' : ( mro_activ( 'sameday' ) ? ': după ele magazinul știe dacă încape la easybox.' : '.' ) ),
 			$prod ? 'În <b>Producător și siguranță</b> scrie producătorul' . ( mro_set( 'siguranta-produs', 'producator' ) ? ', dacă e altul decât cel obișnuit.' : ': legea îl cere la orice produs vândut online.' ) : '', $fise ? 'În ' . implode( ', ', $fise ) . ' scrie ce e pe ambalaj. Ce lipsește vezi la „Verificare”, în meniul Magazin.' : '', 'Alege categoria și apasă <b>Publică</b>.',
 		), array( 'Are mărimi sau culori? La <b>Date produs</b> alege <b>Produse variabile</b>. În <b>Atribute</b> adaugă, de exemplu, Culoare, cu valorile ei, bifează <b>Folosite pentru variații</b> și apasă <b>Salvează atributele</b>. Apoi, în <b>Variații</b>, apasă <b>Generează variații</b> și pune prețul și stocul la fiecare.' ), array( 'post-new.php?post_type=product', 'Adaugă un produs' ) );
 		$l['pret'] = array( 'Schimbi un preț sau un stoc', array(
 			'Deschide produsul. Prețul e în <b>Generale</b>, la <b>Preț obișnuit</b>, iar stocul în <b>Inventar</b>, la <b>Cantitate</b>. La un produs cu mărimi sau culori, deschide <b>Variații</b>: fiecare are prețul și stocul ei.', 'Pentru o reducere, scrie <b>Preț promoțional</b>. Cu <b>Programează</b> alegi din ce zi până în ce zi ține.', 'Apasă <b>Actualizează</b>.',
 		), array( mro_activ( 'pret-30-zile' ) ? 'Procentul reducerii se socotește de la cel mai mic preț din ultimele 30 de zile, cum cere legea. Dacă prețul nou nu e mai mic decât acela, produsul nu apare ca redus.' : '' ), array( 'edit.php?post_type=product', 'Deschide produsele' ) );
+		if ( $emag ) {
+			$l['emag-produs'] = array( 'Pui un produs pe eMAG', array(
+				$sef ? 'O singură dată pentru fiecare categorie din magazin: în Magazin > eMAG > ' . $a( 'admin.php?page=mro-emag&ce=categorii', 'Categorii' ) . ' alege în ce categorie eMAG merge și ce caracteristici are.' : '', 'Deschide produsul. În fila <b>eMAG</b> alege „Da” la <b>Se vinde pe eMAG</b>. Dacă vrei acolo alt preț decât în magazin, scrie-l la <b>Preț pe eMAG</b>.', 'Apasă <b>Actualizează</b>. În câteva minute, tot acolo scrie cum stă: dacă e la verificare, dacă se vinde sau ce îi lipsește.',
+			), array( 'Pentru mai multe deodată, bifează-le în lista de produse și alege <b>Pune pe eMAG</b>.', 'Prețul și stocul le schimbi doar în magazin. Pe eMAG ajung singure, în câteva minute.' ), $sef ? array( 'admin.php?page=mro-emag', 'Vezi produsele de pe eMAG' ) : array( 'edit.php?post_type=product', 'Deschide produsele' ) );
+		}
 		if ( mro_activ( 'personalizare' ) ) {
 			$l['personalizat'] = array( 'Vinzi un produs cu text sau poză de la client', array(
 				'Deschide produsul. La <b>Date produs</b>, în <b>Personalizare</b>, apasă <b>Adaugă un câmp</b>.', 'Alege ce ceri: un text, o alegere din lista ta sau o poză. Scrie numele câmpului, cum îl vede clientul, și prețul în plus, dacă are.', 'Apasă <b>Actualizează</b>. Pe pagina produsului apare caseta de completat.', 'Când vine o comandă, textul și poza sunt în ea, sub numele produsului. Lângă poză e linkul din care o descarci întreagă.',

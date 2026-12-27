@@ -28,16 +28,18 @@ function mro_categorii( string $t ): array {
 function mro_fise( ?array $una = null ): array { static $l = array(); if ( $una ) { $l += $una; } return $l; }
 /**
  * Porneste o fisa. $x: „fila” (numele ei in panou), „titlu” (randul din Verificare), „nota” (deasupra campurilor), „campuri”, „lipsa” (functie: ce lipseste unui
- * produs, pe nume) si „html” (functie: sectiunea de pe pagina produsului, din care se strang si textele de tradus).
+ * produs, pe nume), „html” (functie: sectiunea de pe pagina produsului, din care se strang si textele de tradus) si „stare” (functie: ce se stie acum despre
+ * produs, ca HTML, sus in fila din panou).
  * Un camp: [eticheta, tip, ajutor] si, dupa caz, „optiuni”, „grup” (titlul unui grup nou), „varianta” => 1 (se poate schimba pe varianta), „exemplu”.
  * Tipuri: text, zona, numar, alege, bife, poza.
  */
 function mro_fisa( string $slug, array $x ): void {
-	if ( isset( mro_fise()[ $slug ] ) ) { return; } mro_fise( array( $slug => $x + array( 'nota' => '', 'lipsa' => null, 'html' => null ) ) ); $pe_varianta = array_filter( $x['campuri'], fn( $c ) => ! empty( $c['varianta'] ) );
+	if ( isset( mro_fise()[ $slug ] ) ) { return; } $x += array( 'nota' => '', 'lipsa' => null, 'html' => null, 'stare' => null ); mro_fise( array( $slug => $x ) ); $pe_varianta = array_filter( $x['campuri'], fn( $c ) => ! empty( $c['varianta'] ) );
 	add_filter( 'woocommerce_product_data_tabs', fn( $l ) => $l + array( "mro_fisa_$slug" => array( 'label' => $x['fila'], 'target' => "mro_fisa_$slug", 'class' => array( 'hide_if_virtual', 'hide_if_grouped' ), 'priority' => 64 ) ) );
 	add_action( 'woocommerce_product_data_panels', function () use ( $slug, $x ) {
 		global $product_object; $p = $product_object; $lipsa = $p && $x['lipsa'] && $p->get_id() && 'auto-draft' !== $p->get_status() && mro_fisa_tine( $slug, $p ) ? ( $x['lipsa'] )( $p ) : array();
 		echo '<div id="mro_fisa_' . esc_attr( $slug ) . '" class="panel woocommerce_options_panel hidden"><div class="options_group">';
+		$stare = $p && $x['stare'] ? (string) $x['stare']( $p ) : ''; if ( '' !== $stare ) { echo '<p class="form-field" style="padding-left:12px!important">' . wp_kses_post( $stare ) . '</p>'; }
 		if ( ! empty( $x['nota'] ) || $lipsa ) { echo '<p class="form-field" style="padding-left:12px!important">' . wp_kses_post( $x['nota'] ?? '' ) . ( $lipsa ? ' <span style="color:#b32d2e">Lipsește: ' . esc_html( implode( ', ', $lipsa ) ) . '.</span>' : '' ) . '</p>'; }
 		foreach ( $x['campuri'] as $k => $c ) { if ( ! empty( $c['grup'] ) ) { echo '</div><div class="options_group"><p class="form-field" style="padding-left:12px!important"><strong>' . esc_html( $c['grup'] ) . '</strong></p>'; } mro_fisa_camp( $k, $c, $k, $k, $p ? (string) $p->get_meta( $k ) : '' ); }
 		echo '</div></div>';
