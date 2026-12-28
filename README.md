@@ -2,6 +2,26 @@
 
 WordPress + WooCommerce, cu 104 funcții care se opresc dintr-un comutator. Pentru un client nou schimbi aspectul și scoți ce nu îi trebuie.
 
+[Ce oferim](#ce-oferim) · [Pornire](#pornire) · [Client nou](#client-nou) · [Aspectul](#aspectul) · [Funcțiile](#funcțiile) · [Integrări](#integrări) · [Înainte de lansare](#înainte-de-lansare) · [Versiuni noi](#versiuni-noi-pentru-magazinele-lansate)
+
+## Ce oferim
+
+- **Vânzare:** catalog cu variante și filtre, coș, comandă fără cont, cont de client, cupoane, puncte, carduri cadou, promoții, prețuri pentru firme, cereri de ofertă
+- **Plată:** ramburs, transfer bancar, card prin Stripe, PayU sau Netopia, rate cu cardul și prin tbi bank
+- **Livrare:** Sameday, Cargus, GLS, Packeta și FAN Courier, la adresă sau la punct, plus ridicare personală
+- **După comandă:** AWB și etichetă din panou, starea comenzii schimbată singură după colet, facturi și stornouri prin SmartBill sau Oblio, retururi și schimburi
+- **Obligații legale:** retragere din contract, cel mai mic preț din 30 de zile, garanția legală, producător și siguranță, cookies, GDPR, ANPC și SAL
+- **Alte canale:** eMAG și Fashion Days, feeduri pentru Google, Meta, TikTok și Compari, campanii pe email și SMS
+- **Administrare:** panou simplificat, roluri pentru angajați, import din Excel, raport contabil, profit, copii de siguranță
+
+Fiecare dintre cele 104 funcții, cu ce face, e la [Funcțiile](#funcțiile). Cele marcate „(oprit)” se pornesc doar la cine are nevoie de ele.
+
+**Din WooCommerce și din temă:** produse simple și cu variante, stocuri, categorii, branduri, etichete și atribute, filtre după categorie, preț, atribute și disponibilitate, cupoane, conturi, rambursări, rapoarte, articole. Paginile obișnuite vin scrise: termeni, confidențialitate, cookies, livrare, retur, întrebări frecvente, contact, despre noi. Sunt patru stiluri gata făcute, iar așezarea paginilor se schimbă din editorul WordPress.
+
+**De știut înainte să promiți ceva:** curierii, cardul, ratele, facturile, eMAG, campaniile, Meta, TikTok și Google Analytics sunt încercate cu răspunsuri simulate, niciuna pe un cont adevărat. La primul client cu fiecare, lasă timp pentru probele din [Înainte de lansare](#înainte-de-lansare).
+
+**Ce nu vine gata făcut:** abonamente cu plată lunară, stoc pe mai multe depozite, aplicație de telefon, alte marketplace-uri în afară de eMAG și Fashion Days, texte traduse în altă limbă decât engleza. Unele se pot adăuga cu pluginuri, dar nu sunt încercate cu șablonul.
+
 ## Pornire
 
 ```
